@@ -95,18 +95,19 @@ End Sub
 Private Sub AppendLineToLog(ByVal lineText As String)
     On Error Resume Next
 
-    Dim fso As Object
-    Dim logPath As String
-    Dim stream As Object
+    Static logStream As Object
+    Static activeLogPath As String
 
-    Set fso = CreateObject("Scripting.FileSystemObject")
-    logPath = Environ$("TEMP") & "\BeaverAddin_" & GetCurrentProcessId() & ".log"
-    Set stream = fso.OpenTextFile(logPath, 8, True)
-    stream.WriteLine lineText
-    stream.Close
+    If logStream Is Nothing Or activeLogPath = "" Then
+        Dim fso As Object
+        Set fso = CreateObject("Scripting.FileSystemObject")
+        activeLogPath = Environ$("TEMP") & "\BeaverAddin_" & GetCurrentProcessId() & ".log"
+        Set logStream = fso.OpenTextFile(activeLogPath, 8, True)
+    End If
 
-    Set stream = Nothing
-    Set fso = Nothing
+    If Not logStream Is Nothing Then
+        logStream.WriteLine lineText
+    End If
     On Error GoTo 0
 End Sub
 

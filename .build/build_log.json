@@ -1,5 +1,5 @@
 ﻿{
-  "timestamp": "2026-08-07T01:36:23+05:30",
+  "timestamp": "2026-08-12T14:23:15+05:30",
   "status": "success",
   "commandLine": ". (Join-Path $PSScriptRoot \"lib\\Logging.ps1\")\n",
   "buildMode": "full",
@@ -7,15 +7,17 @@
     "os": "Microsoft Windows NT 10.0.26200.0",
     "powershellVersion": "7.6.3",
     "excelProcess": {
-      "pid": 18272,
+      "pid": 18632,
       "wasAlreadyOpen": false,
       "reusedSession": true,
       "lockRecovered": false
     }
   },
   "changes": {
-    "hasChanges": false,
-    "changedFiles": [],
+    "hasChanges": true,
+    "changedFiles": [
+      "Modules/Infrastructure/Infra_HotkeyRegistry.bas"
+    ],
     "deletedFiles": [],
     "manifestChanged": false,
     "manifestStructureChanged": false
@@ -24,60 +26,63 @@
     {
       "name": "manifest_sync",
       "status": "success",
-      "durationMs": 72.39,
+      "durationMs": 78.79,
       "details": "features synced from features.json"
     },
     {
       "name": "command_registry_generation",
       "status": "success",
-      "durationMs": 120.0,
+      "durationMs": 92.13,
       "details": "command registry, help manifest, UDF registry, config manifest refreshed"
     },
     {
       "name": "ui_entry_generation",
       "status": "success",
-      "durationMs": 18.01,
+      "durationMs": 19.08,
       "details": "UI entry modules refreshed"
     },
     {
       "name": "test_manifest_generation",
       "status": "success",
-      "durationMs": 30.91,
+      "durationMs": 41.73,
       "details": "test manifest refreshed"
     },
     {
       "name": "validation",
       "status": "success",
-      "durationMs": 865.9,
+      "durationMs": 996.6,
       "details": "ribbon, syntax, lint, and form checks passed"
     },
     {
       "name": "environment_checks",
       "status": "success",
-      "durationMs": 15.11,
+      "durationMs": 19.41,
       "details": "workbook available"
     },
     {
       "name": "workbook_update",
       "status": "success",
-      "durationMs": 5757.71,
+      "durationMs": 7017.79,
       "details": "modules imported and workbook saved"
     },
     {
       "name": "ribbon_injection",
       "status": "success",
-      "durationMs": 59.04,
+      "durationMs": 48.7,
       "details": "customUI14.xml refreshed"
     },
     {
       "name": "runtime_tests",
       "status": "success",
-      "durationMs": 6013.22,
+      "durationMs": 6008.32,
       "details": ""
     }
   ],
   "lintResults": {
     "checkedFiles": [
+      "Modules/Infrastructure/Infra_AppStateGuard.cls",
+      "Modules/Infrastructure/Infra_Diagnostics.bas",
+      "Modules/Infrastructure/Infra_HotkeyRegistry.bas",
       "Modules/UI/UI_HelpCenter.frm",
       "Modules/UI/UI_OptionPicker.frm"
     ],
@@ -98,7 +103,7 @@
       "total": 635,
       "passed": 635,
       "failed": 0,
-      "durationMs": 5359,
+      "durationMs": 5469,
       "failures": []
     },
     "headlessCallbacks": {
@@ -107,5 +112,5 @@
       "failures": []
     }
   },
-  "totalDurationMs": 21450.33
+  "totalDurationMs": 24484.48
 }

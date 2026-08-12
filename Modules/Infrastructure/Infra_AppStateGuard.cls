@@ -31,48 +31,31 @@ Private Sub Class_Initialize()
     Dim tracker As Object: Set tracker = Infra_Error.Track("Infra_AppStateGuard.Class_Initialize")
     On Error GoTo ErrHandler
 
-    ' Capture Current State
-    With Application
-        m_OriginalScreenUpdating = .ScreenUpdating
-        m_OriginalEnableEvents = .EnableEvents
-        m_OriginalDisplayAlerts = .DisplayAlerts
-        m_OriginalCalculation = .Calculation
-    End With
-    
-    ' Capture DisplayPageBreaks on ActiveSheet if valid
-    On Error Resume Next
-    If Not ActiveSheet Is Nothing Then
-        If TypeName(ActiveSheet) = "Worksheet" Then
-            Set m_ActiveSheetRef = ActiveSheet
-            m_OriginalDisplayPageBreaks = m_ActiveSheetRef.DisplayPageBreaks
-            m_ActiveSheetRef.DisplayPageBreaks = False
-        End If
+    ' Capture Current State (Only query Excel Application object on outer-most guard level)
+    If Infra_AppState.GuardNestingLevel = 0 Then
+        With Application
+            m_OriginalScreenUpdating = .ScreenUpdating
+            m_OriginalEnableEvents = .EnableEvents
+            m_OriginalDisplayAlerts = .DisplayAlerts
+            m_OriginalCalculation = .Calculation
+        End With
+        Infra_AppState.OriginalScreenUpdating = m_OriginalScreenUpdating
+        Infra_AppState.OriginalEnableEvents = m_OriginalEnableEvents
+        Infra_AppState.OriginalDisplayAlerts = m_OriginalDisplayAlerts
+        Infra_AppState.OriginalCalculation = m_OriginalCalculation
+    Else
+        m_OriginalScreenUpdating = Infra_AppState.OriginalScreenUpdating
+        m_OriginalEnableEvents = Infra_AppState.OriginalEnableEvents
+        m_OriginalDisplayAlerts = Infra_AppState.OriginalDisplayAlerts
+        m_OriginalCalculation = Infra_AppState.OriginalCalculation
     End If
-    
-    ' Capture ActiveWindow View to toggle off Page Break Preview rendering lag
-    m_HasActiveWindow = False
-    If Not ActiveWindow Is Nothing Then
-        m_OriginalView = ActiveWindow.View
-        If m_OriginalView <> xlNormalView Then
-            ActiveWindow.View = xlNormalView
-        End If
-        m_HasActiveWindow = True
-    End If
-    On Error GoTo ErrHandler
-    
+
     ' Default to "Silent Mode" (Everything disabled/manual)
     m_ScreenUpdating = False
     m_EnableEvents = False
     m_DisplayAlerts = False
     m_Calculation = xlCalculationManual
-    
-    ' Register nested level and capture outer-most states
-    If Infra_AppState.GuardNestingLevel = 0 Then
-        Infra_AppState.OriginalScreenUpdating = m_OriginalScreenUpdating
-        Infra_AppState.OriginalEnableEvents = m_OriginalEnableEvents
-        Infra_AppState.OriginalDisplayAlerts = m_OriginalDisplayAlerts
-        Infra_AppState.OriginalCalculation = m_OriginalCalculation
-    End If
+
     Infra_AppState.GuardNestingLevel = Infra_AppState.GuardNestingLevel + 1
 
 CleanExit:

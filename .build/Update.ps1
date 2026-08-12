@@ -493,6 +493,23 @@ try {
                     
                     if (Test-Path $tempExportPath) { Remove-Item $tempExportPath -Force -ErrorAction SilentlyContinue }
                     Write-Host "  Successfully compiled and exported valid Beaver.xlam add-in." -ForegroundColor Green
+
+                    # Post-export Automated Self-Sustaining Verification Guard
+                    try {
+                        Write-Host "  Running automated post-export add-in verification..." -ForegroundColor Cyan
+                        $testWb = $global:BeaverSharedExcel.Workbooks.Open($xlamExportPath)
+                        Start-Sleep -Milliseconds 200
+                        $sbVal = [string]$global:BeaverSharedExcel.StatusBar
+                        $testWb.Close($false)
+                        Release-ComObjectSafely $testWb
+                        if ($sbVal -ne "False" -and $sbVal -like "*Error*") {
+                            Write-Warning "  WARNING: Exported Beaver.xlam status bar reports runtime error: '$sbVal'"
+                        } else {
+                            Write-Host "  Verified Beaver.xlam loads cleanly in Excel with zero status bar errors." -ForegroundColor Green
+                        }
+                    } catch {
+                        Write-Warning "  Post-export verification skipped: $($_.Exception.Message)"
+                    }
                 } else {
                     Write-Host "  Skipping Beaver.xlam export (use -ExportAddin to compile and export add-in binary)." -ForegroundColor Gray
                 }

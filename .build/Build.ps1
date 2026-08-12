@@ -100,6 +100,7 @@ try {
         $udfRegistryPath = Join-Path $modulesDir "Libraries\Lib_UdfRegistry.bas"
         $registryMissing = -not (Test-Path $commandRegistryPath)
         $helpMissing = -not (Test-Path $helpManifestPath)
+        $udfMissing = -not (Test-Path $udfRegistryPath)
         $configManifestMissing = -not (Test-Path $configManifestPath)
         $registryGenerated = $false
         $helpGenerated = $false

@@ -77,13 +77,19 @@ Private Sub RegisterUDFs()
     Dim meta As Object
 
     Set udfs = Lib_UdfRegistry.GetAllUdfs()
+    If udfs Is Nothing Then GoTo CleanExit
+    If udfs.Count = 0 Then GoTo CleanExit
+
     For Each meta In udfs
-        ' Register UDF with descriptions in the Function Wizard
+        On Error Resume Next
+        ' Register UDF with descriptions in the Function Wizard (silently skip if hidden workbook restricts MacroOptions)
         Application.MacroOptions _
-            Macro:="'" & ThisWorkbook.Name & "'!" & meta("Name"), _
+            Macro:=CStr(meta("Name")), _
             Description:=meta("Description"), _
             Category:=meta("Category"), _
             ArgumentDescriptions:=meta("ArgumentDescriptions")
+        Err.Clear
+        On Error GoTo ErrHandler
     Next meta
 
 CleanExit:
