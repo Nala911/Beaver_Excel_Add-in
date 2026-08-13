@@ -11,7 +11,7 @@
       <tab id="BeaverTab" label="Beaver" keytip="K">
         <group id="GrpFormatting" label="Formatting">
           <button id="BtnWrap" label="Wrap" imageMso="FunctionWizard" size="large" onAction="Ribbon_OnAction" keytip="W" screentip="Wrap Selection" supertip="Choose whether to wrap the selection by reusing a wrapper formula from another cell or by typing a formula pattern with [value]." />
-          <button id="BtnStaticSheetWorkbook" label="Static Sheet/WB" imageMso="CalculateNow" size="large" onAction="Ribbon_OnAction" keytip="S" screentip="Convert Formulas to Static Values" supertip="Permanently replaces all formulas with their current values across the active sheet or the entire workbook. Handles spill ranges correctly." />
+          <button id="BtnStaticSheetWorkbook" label="Static Sheet/WB" imageMso="CalculateNow" size="large" onAction="Ribbon_OnAction" keytip="V" screentip="Convert Formulas to Static Values" supertip="Permanently replaces all formulas with their current values across the active sheet or the entire workbook. Handles spill ranges correctly." />
         </group>
         <group id="GrpCleanup" label="Data Tools">
           <button id="BtnCleanData" label="Clean Data" imageMso="Clear" size="large" onAction="Ribbon_OnAction" keytip="C" screentip="Clean Data" supertip="Trims spaces and removes non-printable characters for the selected scope (Range, Sheet, or Workbook)." />
@@ -36,7 +36,11 @@
           <button id="BtnCreateNamedRanges" label="Bulk Named Ranges" imageMso="NameDefine" size="large" onAction="Ribbon_OnAction" keytip="N" screentip="Bulk Named Ranges" supertip="Create Excel named ranges in bulk from non-adjacent value and label ranges. Automatically sanitizes labels." />
         </group>
         <group id="GrpExport" label="File Actions">
-          <button id="BtnDuplicate" label="Duplicate Workbook" imageMso="FileSaveAs" size="large" onAction="Ribbon_OnAction" keytip="D" screentip="Duplicate Active Workbook" supertip="Duplicates the active workbook to your Desktop, opens it, and closes the original so you can work safely on the copy." />
+          <menu id="BtnSheetManager" label="Sheet Manager" imageMso="TableProperties" size="large" keytip="S" screentip="Sheet Manager" supertip="Duplicate active workbook, add sheets from other workbooks, or separate sheets into a standalone workbook.">
+            <button id="BtnDuplicate" label="Duplicate Workbook" imageMso="FileSaveAs" onAction="Ribbon_OnAction" keytip="D" screentip="Duplicate Active Workbook" supertip="Duplicates the active workbook to your Desktop, opens it, and closes the original so you can work safely on the copy." />
+            <button id="BtnAddSheet" label="Add Sheet" imageMso="SheetInsert" onAction="Ribbon_OnAction" keytip="A" screentip="Add Sheet" supertip="Import sheets from an external workbook into the current active workbook (Copy or Cut)." />
+            <button id="BtnSeparateSheet" label="Separate Sheet" imageMso="MoveToFolder" onAction="Ribbon_OnAction" keytip="S" screentip="Separate Sheet" supertip="Separate sheets from the active workbook into a new or existing target workbook (Copy or Cut)." />
+          </menu>
           <menu id="BtnExport" label="Export" imageMso="Export" size="large" keytip="E" screentip="Export" supertip="Exports the selected range as a PNG image or a PDF document.">
             <button id="BtnExportPng" label="Export as PNG" imageMso="FileSaveAs" onAction="Ribbon_OnAction" keytip="P" screentip="Export as PNG" supertip="Exports the selected range as a PNG image." />
             <button id="BtnExportPdf" label="Export as PDF" imageMso="Export" onAction="Ribbon_OnAction" keytip="D" screentip="Export as PDF" supertip="Exports the selected range as a PDF document." />

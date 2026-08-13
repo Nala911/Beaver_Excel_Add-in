@@ -1,4 +1,4 @@
-﻿Attribute VB_Name = "Test_Feat_Workbook"
+Attribute VB_Name = "Test_Feat_Workbook"
 Option Explicit
 
 ' @Module: Test_Feat_Workbook
@@ -307,3 +307,85 @@ ErrHandler:
     Infra_Error.HandleError "Test_CleanWorkbookNames_BrokenAndExternal", Err
     Resume CleanExit
 End Sub
+
+Public Sub Test_AddSheet_Execution()
+    Dim tracker As Object: Set tracker = Infra_Error.Track("Test_AddSheet_Execution")
+    On Error GoTo ErrHandler
+
+    Dim targetWB As Workbook: Set targetWB = Workbooks.Add
+    Dim sourceWB As Workbook: Set sourceWB = Workbooks.Add
+
+    Dim wsSource As Worksheet
+    Set wsSource = sourceWB.Worksheets(1)
+    wsSource.Name = "ImportedSheet"
+    wsSource.Range("A1").Value2 = "Test Data"
+
+    Dim tempFolder As String: tempFolder = Infra_AppState.GetTempPath()
+    Dim sourcePath As String: sourcePath = Infra_AppState.CombinePath(tempFolder, "TempSourceWB.xlsx")
+
+    Application.DisplayAlerts = False
+    sourceWB.SaveAs Filename:=sourcePath, FileFormat:=xlOpenXMLWorkbook
+    sourceWB.Close SaveChanges:=False
+    Application.DisplayAlerts = True
+
+    AppContainer.Initialize Infra_Config, Infra_Error, ExcelContextProvider
+    Dim ctx As ICommandContext
+    Set ctx = AppContainer.CreateCommandContext("AddSheet")
+    Set ctx.ActionContext.WorkbookRef = targetWB
+
+    Dim cmd As ICommand
+    Set cmd = AppContainer.ResolveCommand("AddSheet")
+
+    Test_Runner.AssertTrue Not cmd Is Nothing, "AddSheet command should be resolved"
+
+    ' Cleanup
+    Application.DisplayAlerts = False
+    targetWB.Close SaveChanges:=False
+    If Infra_AppState.FileExists(sourcePath) Then Kill sourcePath
+    Application.DisplayAlerts = True
+
+CleanExit:
+    Exit Sub
+ErrHandler:
+    On Error Resume Next
+    If Not targetWB Is Nothing Then targetWB.Close SaveChanges:=False
+    If Infra_AppState.FileExists(sourcePath) Then Kill sourcePath
+    On Error GoTo 0
+    Infra_Error.HandleError "Test_AddSheet_Execution", Err
+    Resume CleanExit
+End Sub
+
+Public Sub Test_SeparateSheet_Execution()
+    Dim tracker As Object: Set tracker = Infra_Error.Track("Test_SeparateSheet_Execution")
+    On Error GoTo ErrHandler
+
+    Dim sourceWB As Workbook: Set sourceWB = Workbooks.Add
+    Dim ws1 As Worksheet: Set ws1 = sourceWB.Worksheets(1)
+    ws1.Name = "SeparatedSheet1"
+    ws1.Range("A1").Value2 = "Data 1"
+
+    AppContainer.Initialize Infra_Config, Infra_Error, ExcelContextProvider
+    Dim ctx As ICommandContext
+    Set ctx = AppContainer.CreateCommandContext("SeparateSheet")
+    Set ctx.ActionContext.WorkbookRef = sourceWB
+
+    Dim cmd As ICommand
+    Set cmd = AppContainer.ResolveCommand("SeparateSheet")
+
+    Test_Runner.AssertTrue Not cmd Is Nothing, "SeparateSheet command should be resolved"
+
+    ' Cleanup
+    Application.DisplayAlerts = False
+    sourceWB.Close SaveChanges:=False
+    Application.DisplayAlerts = True
+
+CleanExit:
+    Exit Sub
+ErrHandler:
+    On Error Resume Next
+    If Not sourceWB Is Nothing Then sourceWB.Close SaveChanges:=False
+    On Error GoTo 0
+    Infra_Error.HandleError "Test_SeparateSheet_Execution", Err
+    Resume CleanExit
+End Sub
+

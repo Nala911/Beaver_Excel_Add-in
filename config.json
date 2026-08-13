@@ -28,7 +28,7 @@
   },
   "FeatureFlags": {
     "ManifestFile": "features.json",
-    "GeneratedFeatureCount": 28
+    "GeneratedFeatureCount": 31
   },
   "Hotkeys": [
     {
@@ -116,7 +116,10 @@
     "BtnHighlightFinancialModelling": "FontColorCycle",
     "BtnClearHighlights": "Clear",
     "BtnBreakLinks": "WorkbookLinks",
+    "BtnSheetManager": "TableProperties",
     "BtnDuplicate": "FileSaveAs",
+    "BtnAddSheet": "SheetInsert",
+    "BtnSeparateSheet": "MoveToFolder",
     "BtnExport": "Export",
     "BtnExportPng": "FileSaveAs",
     "BtnExportPdf": "Export",

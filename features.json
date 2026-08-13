@@ -30,7 +30,7 @@
       "Id": "GrpExport",
       "Label": "File Actions",
       "Features": [
-        "BtnDuplicate",
+        "BtnSheetManager",
         "BtnExport"
       ]
     },
@@ -69,7 +69,7 @@
       "Macro": "UI_Ribbon.Ribbon_OnStaticSheetWorkbook",
       "CommandName": "StaticSheetWorkbook",
       "Icon": "CalculateNow",
-      "Keytip": "S",
+      "Keytip": "V",
       "Screentip": "Convert Formulas to Static Values",
       "Supertip": "Permanently replaces all formulas with their current values across the active sheet or the entire workbook. Handles spill ranges correctly.",
       "RuntimeTestMode": "interactive"
@@ -279,15 +279,56 @@
       "RuntimeTestMode": "interactive"
     },
     {
+      "ControlId": "BtnSheetManager",
+      "Label": "Sheet Manager",
+      "Type": "Menu",
+      "Icon": "TableProperties",
+      "Keytip": "S",
+      "Screentip": "Sheet Manager",
+      "Supertip": "Duplicate active workbook, add sheets from other workbooks, or separate sheets into a standalone workbook.",
+      "MenuItems": [
+        "BtnDuplicate",
+        "BtnAddSheet",
+        "BtnSeparateSheet"
+      ]
+    },
+    {
       "ControlId": "BtnDuplicate",
       "Label": "Duplicate Workbook",
       "OnAction": "Ribbon_OnDuplicate",
       "Macro": "UI_Ribbon.Ribbon_OnDuplicate",
       "CommandName": "Duplicate",
+      "CommandClass": "FeatCmd_Duplicate",
       "Icon": "FileSaveAs",
       "Keytip": "D",
       "Screentip": "Duplicate Active Workbook",
       "Supertip": "Duplicates the active workbook to your Desktop, opens it, and closes the original so you can work safely on the copy.",
+      "RuntimeTestMode": "interactive"
+    },
+    {
+      "ControlId": "BtnAddSheet",
+      "Label": "Add Sheet",
+      "OnAction": "Ribbon_OnAddSheet",
+      "Macro": "UI_Ribbon.Ribbon_OnAddSheet",
+      "CommandName": "AddSheet",
+      "CommandClass": "FeatCmd_AddSheet",
+      "Icon": "SheetInsert",
+      "Keytip": "A",
+      "Screentip": "Add Sheet",
+      "Supertip": "Import sheets from an external workbook into the current active workbook (Copy or Cut).",
+      "RuntimeTestMode": "interactive"
+    },
+    {
+      "ControlId": "BtnSeparateSheet",
+      "Label": "Separate Sheet",
+      "OnAction": "Ribbon_OnSeparateSheet",
+      "Macro": "UI_Ribbon.Ribbon_OnSeparateSheet",
+      "CommandName": "SeparateSheet",
+      "CommandClass": "FeatCmd_SeparateSheet",
+      "Icon": "MoveToFolder",
+      "Keytip": "S",
+      "Screentip": "Separate Sheet",
+      "Supertip": "Separate sheets from the active workbook into a new or existing target workbook (Copy or Cut).",
       "RuntimeTestMode": "interactive"
     },
     {

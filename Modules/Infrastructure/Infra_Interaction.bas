@@ -347,6 +347,38 @@ ErrHandler:
     Resume CleanExit
 End Function
 
+Public Function PromptOpenPath(ByVal dialogTitle As String, ByVal initialPath As String, ByVal fileFilter As String, ByRef outPath As String) As Boolean
+    Dim tracker As Object: Set tracker = Infra_Error.Track("PromptOpenPath")
+    On Error GoTo ErrHandler
+
+    Dim isTestRunning As Boolean: isTestRunning = False
+    On Error Resume Next
+    isTestRunning = Test_Runner.IsRunning
+    On Error GoTo ErrHandler
+
+    If isTestRunning Then
+        outPath = initialPath
+        PromptOpenPath = (Len(Trim$(outPath)) > 0)
+        GoTo CleanExit
+    End If
+
+    Dim selectedPath As Variant
+    selectedPath = Application.GetOpenFilename(FileFilter:=fileFilter, Title:=ResolveTitle(dialogTitle))
+    If VarType(selectedPath) = vbBoolean Then
+        If selectedPath = False Then GoTo CleanExit
+    End If
+
+    outPath = CStr(selectedPath)
+    PromptOpenPath = (Len(Trim$(outPath)) > 0)
+
+CleanExit:
+    Exit Function
+
+ErrHandler:
+    Infra_Error.HandleError "PromptOpenPath", Err
+    Resume CleanExit
+End Function
+
 ' Formats a dialog or message box title consistently with the Add-in brand name.
 ' If dialogName is provided, returns "Add-in Name - dialogName"
 ' Otherwise returns "Add-in Name"

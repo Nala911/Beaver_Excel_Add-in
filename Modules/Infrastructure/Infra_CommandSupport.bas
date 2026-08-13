@@ -573,6 +573,36 @@ ErrHandler:
     Resume CleanExit
 End Sub
 
+' Closes a workbook by name and deletes its underlying file from disk in a deferred manner.
+' Useful when closing and deleting the active workbook during active Ribbon/Hotkey callbacks.
+Public Sub CloseAndDeleteWorkbookDeferred(ByVal wbName As String, ByVal filePath As String)
+    Dim tracker As Object: Set tracker = Infra_Error.Track("CloseAndDeleteWorkbookDeferred")
+    Dim guard As New Infra_AppStateGuard
+    On Error GoTo ErrHandler
+
+    Dim wb As Workbook
+    On Error Resume Next
+    Set wb = Workbooks(wbName)
+    On Error GoTo ErrHandler
+
+    If Not wb Is Nothing Then
+        wb.Close SaveChanges:=False
+    End If
+
+    If Infra_AppState.FileExists(filePath) Then
+        On Error Resume Next
+        Kill filePath
+        On Error GoTo ErrHandler
+    End If
+
+CleanExit:
+    Exit Sub
+
+ErrHandler:
+    Infra_Error.HandleError "CloseAndDeleteWorkbookDeferred", Err
+    Resume CleanExit
+End Sub
+
 ' Helper to loop backwards and delete workbook or sheet named ranges that meet criteria.
 Public Sub CleanWorkbookNames(ByVal wb As Workbook, ByVal ws As Worksheet, ByVal criteria As NameCleanCriteria, ByRef outCount As Long)
     Dim tracker As Object: Set tracker = Infra_Error.Track("CleanWorkbookNames")

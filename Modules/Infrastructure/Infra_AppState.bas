@@ -77,6 +77,26 @@ ErrHandler:
     Resume CleanExit
 End Function
 
+' Returns the path to the current user's Temp folder.
+Public Function GetTempPath() As String
+    Dim tracker As Object: Set tracker = Infra_Error.Track("GetTempPath")
+    On Error GoTo ErrHandler
+
+    Dim path As String
+    path = Environ("TEMP")
+    If Len(path) = 0 Then path = Environ("TMP")
+    If Len(path) = 0 Then path = "C:\Windows\Temp"
+
+    GetTempPath = path
+
+CleanExit:
+    Exit Function
+
+ErrHandler:
+    Infra_Error.HandleError "GetTempPath", Err
+    Resume CleanExit
+End Function
+
 ' Returns True if the specified file exists.
 Public Function FileExists(ByVal filePath As String) As Boolean
     Dim tracker As Object: Set tracker = Infra_Error.Track("FileExists")

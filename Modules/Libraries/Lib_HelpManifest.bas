@@ -118,9 +118,27 @@ Public Function GetFeatureHelp() As Collection
     col.Add dict
 
     Set dict = CreateObject("Scripting.Dictionary")
+    dict.Add "Label", "Sheet Manager"
+    dict.Add "Screentip", "Sheet Manager"
+    dict.Add "Supertip", "Duplicate active workbook, add sheets from other workbooks, or separate sheets into a standalone workbook."
+    col.Add dict
+
+    Set dict = CreateObject("Scripting.Dictionary")
     dict.Add "Label", "Duplicate Workbook"
     dict.Add "Screentip", "Duplicate Active Workbook"
     dict.Add "Supertip", "Duplicates the active workbook to your Desktop, opens it, and closes the original so you can work safely on the copy."
+    col.Add dict
+
+    Set dict = CreateObject("Scripting.Dictionary")
+    dict.Add "Label", "Add Sheet"
+    dict.Add "Screentip", "Add Sheet"
+    dict.Add "Supertip", "Import sheets from an external workbook into the current active workbook (Copy or Cut)."
+    col.Add dict
+
+    Set dict = CreateObject("Scripting.Dictionary")
+    dict.Add "Label", "Separate Sheet"
+    dict.Add "Screentip", "Separate Sheet"
+    dict.Add "Supertip", "Separate sheets from the active workbook into a new or existing target workbook (Copy or Cut)."
     col.Add dict
 
     Set dict = CreateObject("Scripting.Dictionary")

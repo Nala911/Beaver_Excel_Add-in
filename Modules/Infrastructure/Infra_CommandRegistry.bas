@@ -80,6 +80,14 @@ Public Function ResolveCommandName(ByVal entryMacro As String) As String
             ResolveCommandName = "Duplicate"
         Case "BTNDUPLICATE"
             ResolveCommandName = "Duplicate"
+        Case "UI_RIBBON.RIBBON_ONADDSHEET"
+            ResolveCommandName = "AddSheet"
+        Case "BTNADDSHEET"
+            ResolveCommandName = "AddSheet"
+        Case "UI_RIBBON.RIBBON_ONSEPARATESHEET"
+            ResolveCommandName = "SeparateSheet"
+        Case "BTNSEPARATESHEET"
+            ResolveCommandName = "SeparateSheet"
         Case "BTNEXPORT"
             ResolveCommandName = "ExportImageOrPdf"
         Case "UI_RIBBON.RIBBON_ONEXPORTPNG"
@@ -187,6 +195,10 @@ Public Function CreateCommand(ByVal commandName As String) As ICommand
             Set CreateCommand = New FeatCmd_BreakExternalLinks
         Case "DUPLICATE"
             Set CreateCommand = New FeatCmd_Duplicate
+        Case "ADDSHEET"
+            Set CreateCommand = New FeatCmd_AddSheet
+        Case "SEPARATESHEET"
+            Set CreateCommand = New FeatCmd_SeparateSheet
         Case "EXPORTIMAGEORPDF"
             Set CreateCommand = New FeatCmd_ExportImageOrPdf
         Case "EXPORTPNG"

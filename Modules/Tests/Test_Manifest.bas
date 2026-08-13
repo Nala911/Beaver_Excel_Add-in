@@ -76,9 +76,11 @@ Public Sub RunGeneratedTests(Optional ByVal filterPattern As String = "")
     If MatchesFilter("Test_Feat_ModifyData.Test_ModifyData_MixedFormats", filterPattern) Then Test_Feat_ModifyData.Test_ModifyData_MixedFormats
     If MatchesFilter("Test_Feat_ModifyData.Test_ModifyData_MixedFormats_DateStandardization", filterPattern) Then Test_Feat_ModifyData.Test_ModifyData_MixedFormats_DateStandardization
     If MatchesFilter("Test_Feat_ModifyData.Test_ModifyData_Undo", filterPattern) Then Test_Feat_ModifyData.Test_ModifyData_Undo
+    If MatchesFilter("Test_Feat_Workbook.Test_AddSheet_Execution", filterPattern) Then Test_Feat_Workbook.Test_AddSheet_Execution
     If MatchesFilter("Test_Feat_Workbook.Test_CleanWorkbookNames_BrokenAndExternal", filterPattern) Then Test_Feat_Workbook.Test_CleanWorkbookNames_BrokenAndExternal
     If MatchesFilter("Test_Feat_Workbook.Test_CreateSheet_PlacementAndNaming", filterPattern) Then Test_Feat_Workbook.Test_CreateSheet_PlacementAndNaming
     If MatchesFilter("Test_Feat_Workbook.Test_Export_Pdf_Backup_And_MultiRange", filterPattern) Then Test_Feat_Workbook.Test_Export_Pdf_Backup_And_MultiRange
+    If MatchesFilter("Test_Feat_Workbook.Test_SeparateSheet_Execution", filterPattern) Then Test_Feat_Workbook.Test_SeparateSheet_Execution
     If MatchesFilter("Test_Feat_Workbook.Test_StaticSheetWorkbook_Execution", filterPattern) Then Test_Feat_Workbook.Test_StaticSheetWorkbook_Execution
     If MatchesFilter("Test_Feat_Workbook.Test_TableOfContents_Generation", filterPattern) Then Test_Feat_Workbook.Test_TableOfContents_Generation
     If MatchesFilter("Test_Feat_Wrap.Test_Wrap_CellAndPatternModes", filterPattern) Then Test_Feat_Wrap.Test_Wrap_CellAndPatternModes
