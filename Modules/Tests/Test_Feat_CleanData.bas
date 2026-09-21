@@ -1,4 +1,4 @@
-﻿Attribute VB_Name = "Test_Feat_CleanData"
+Attribute VB_Name = "Test_Feat_CleanData"
 Option Explicit
 
 ' @Module: Test_Feat_CleanData
@@ -453,7 +453,10 @@ Public Sub Test_ForceNumber_Execution_And_Undo()
     ws.Range("A4").NumberFormat = "@"
     ws.Range("A4").Value = "5%"
     
-    ws.Range("A1:A4").Select
+    ws.Range("A5").NumberFormat = "@"
+    ws.Range("A5").Value = ChrW$(8377) & "69,927.00"
+    
+    ws.Range("A1:A5").Select
     
     ' Execute
     AppContainer.Initialize Infra_Config, Infra_Error, ExcelContextProvider
@@ -473,6 +476,10 @@ Public Sub Test_ForceNumber_Execution_And_Undo()
     Test_Runner.AssertEqual VarType(ws.Range("A4").Value), vbDouble, "A4 is Double"
     Test_Runner.AssertEqual ws.Range("A4").Value, 0.05, "A4 value is 0.05"
     
+    Test_Runner.AssertEqual VarType(ws.Range("A5").Value), vbDouble, "A5 is Double"
+    Test_Runner.AssertEqual ws.Range("A5").Value, 69927#, "A5 value is 69927"
+    Test_Runner.AssertEqual ws.Range("A5").NumberFormat, "General", "A5 format is General"
+    
     ' Test Undo
     Infra_Undo.RegisterPendingUndo
     Infra_Undo.PerformUndo
@@ -481,6 +488,7 @@ Public Sub Test_ForceNumber_Execution_And_Undo()
     Test_Runner.AssertEqual ws.Range("A1").NumberFormat, "@", "A1 format is text again"
     Test_Runner.AssertEqual ws.Range("A1").Value, "1250.50", "A1 value is text again"
     Test_Runner.AssertEqual ws.Range("A4").Value, "5%", "A4 value is text again"
+    Test_Runner.AssertEqual ws.Range("A5").Value, ChrW$(8377) & "69,927.00", "A5 value is text again"
     
     wb.Close SaveChanges:=False
     
@@ -639,11 +647,24 @@ Public Sub Test_TryConvertToNumber_Unification()
     Test_Runner.AssertTrue success, "Should successfully convert formatted currency string"
     Test_Runner.AssertEqual outVal, 1234.5, "Should return 1234.5"
 
-    ' 5. Hex/Octal exclusion
+    ' 5. Rupee, Rs., INR, and /- suffix
+    success = Infra_ValueConversion.TryConvertToNumber(ChrW$(8377) & "69,927.00", outVal)
+    Test_Runner.AssertTrue success, "Should successfully convert Rupee string"
+    Test_Runner.AssertEqual outVal, 69927#, "Should return 69927"
+
+    success = Infra_ValueConversion.TryConvertToNumber("Rs. 69,927.00", outVal)
+    Test_Runner.AssertTrue success, "Should successfully convert Rs. string"
+    Test_Runner.AssertEqual outVal, 69927#, "Should return 69927"
+
+    success = Infra_ValueConversion.TryConvertToNumber("69,927/-", outVal)
+    Test_Runner.AssertTrue success, "Should successfully convert /- suffix string"
+    Test_Runner.AssertEqual outVal, 69927#, "Should return 69927"
+
+    ' 6. Hex/Octal exclusion
     success = Infra_ValueConversion.TryConvertToNumber("&HFF", outVal)
     Test_Runner.AssertTrue Not success, "Should reject hexadecimal strings"
 
-    ' 6. Non-numeric
+    ' 7. Non-numeric
     success = Infra_ValueConversion.TryConvertToNumber("hello", outVal)
     Test_Runner.AssertTrue Not success, "Should reject non-numeric string"
 

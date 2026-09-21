@@ -42,6 +42,13 @@
       ]
     },
     {
+      "Id": "GrpOfficeTools",
+      "Label": "Office Tools",
+      "Features": [
+        "BtnOfficeTools"
+      ]
+    },
+    {
       "Id": "BeaverHelpGroup",
       "Label": "Support",
       "Features": [
@@ -457,6 +464,31 @@
       "Keytip": "N",
       "Screentip": "Bulk Named Ranges",
       "Supertip": "Create Excel named ranges in bulk from non-adjacent value and label ranges. Automatically sanitizes labels.",
+      "RuntimeTestMode": "interactive"
+    },
+    {
+      "ControlId": "BtnOfficeTools",
+      "Label": "Office Tools",
+      "Type": "Menu",
+      "Icon": "Organizer",
+      "Keytip": "O",
+      "Screentip": "Office Tools",
+      "Supertip": "Specialized internal office workflows and utilities.",
+      "MenuItems": [
+        "BtnBankStatementCleaner"
+      ]
+    },
+    {
+      "ControlId": "BtnBankStatementCleaner",
+      "Label": "Bank Statement Cleaner",
+      "OnAction": "Ribbon_OnBankStatementCleaner",
+      "Macro": "UI_Ribbon.Ribbon_OnBankStatementCleaner",
+      "CommandName": "BankStatementCleaner",
+      "CommandClass": "FeatCmd_BankStatementCleaner",
+      "Icon": "Clear",
+      "Keytip": "B",
+      "Screentip": "Bank Statement Cleaner",
+      "Supertip": "Cleans downloaded bank statement for Zoho Books import by trimming rows outside the Column E data range and saving the file.",
       "RuntimeTestMode": "interactive"
     }
   ],

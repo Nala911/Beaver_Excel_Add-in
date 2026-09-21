@@ -51,6 +51,11 @@
             <button id="BtnTableOfContents" label="Table of Contents" imageMso="TableOfContentsDialog" onAction="Ribbon_OnAction" keytip="T" screentip="Table of Contents" supertip="Creates a hyperlinked index sheet at the beginning of the workbook." />
           </menu>
         </group>
+        <group id="GrpOfficeTools" label="Office Tools">
+          <menu id="BtnOfficeTools" label="Office Tools" imageMso="Organizer" size="large" keytip="O" screentip="Office Tools" supertip="Specialized internal office workflows and utilities.">
+            <button id="BtnBankStatementCleaner" label="Bank Statement Cleaner" imageMso="Clear" onAction="Ribbon_OnAction" keytip="B" screentip="Bank Statement Cleaner" supertip="Cleans downloaded bank statement for Zoho Books import by trimming rows outside the Column E data range and saving the file." />
+          </menu>
+        </group>
         <group id="BeaverHelpGroup" label="Support">
           <button id="BtnHelpCenter" label="Help Center" imageMso="Help" size="large" onAction="Ribbon_OnAction" keytip="I" screentip="Show Help Center" supertip="Opens the Beaver Help Center, listing all registered hotkeys, user-defined functions, and their descriptions." />
         </group>

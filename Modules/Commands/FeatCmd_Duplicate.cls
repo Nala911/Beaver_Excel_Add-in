@@ -80,12 +80,7 @@ Private Sub ICommand_Execute(ByVal context As ICommandContext)
     Set copyWB = Workbooks.Open(fullPath)
 
     ' --- Close the Original Workbook (Deferred) ---
-    ' We defer this using Application.OnTime because closing the workbook that initiated a
-    ' Ribbon/Hotkey callback during execution causes Excel to throw an Application-defined
-    ' or object-defined error (1004) when the callback returns.
-    Dim originalName As String
-    originalName = sourceWB.Name
-    Application.OnTime EarliestTime:=Now, Procedure:="'Infra_CommandSupport.CloseWorkbookDeferred """ & Replace(originalName, "'", "''") & """'"
+    Infra_CommandSupport.ScheduleWorkbookClose sourceWB
 
     Infra_Interaction.ShowInfo "Duplicate workbook opened:" & vbCrLf & fullPath
 

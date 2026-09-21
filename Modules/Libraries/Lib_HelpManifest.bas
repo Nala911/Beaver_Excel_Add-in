@@ -201,6 +201,18 @@ Public Function GetFeatureHelp() As Collection
     dict.Add "Supertip", "Create Excel named ranges in bulk from non-adjacent value and label ranges. Automatically sanitizes labels."
     col.Add dict
 
+    Set dict = CreateObject("Scripting.Dictionary")
+    dict.Add "Label", "Office Tools"
+    dict.Add "Screentip", "Office Tools"
+    dict.Add "Supertip", "Specialized internal office workflows and utilities."
+    col.Add dict
+
+    Set dict = CreateObject("Scripting.Dictionary")
+    dict.Add "Label", "Bank Statement Cleaner"
+    dict.Add "Screentip", "Bank Statement Cleaner"
+    dict.Add "Supertip", "Cleans downloaded bank statement for Zoho Books import by trimming rows outside the Column E data range and saving the file."
+    col.Add dict
+
     Set GetFeatureHelp = col
 
 CleanExit:

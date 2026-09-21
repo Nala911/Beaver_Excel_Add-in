@@ -6,6 +6,9 @@ Public Enum NameCleanCriteria
     NameCleanCriteriaExternal = 2
 End Enum
 
+Private m_PendingCloseWorkbookName As String
+Private m_PendingCloseQuitIfLast As Boolean
+
 ' @Module: Infra_CommandSupport
 ' @Category: Infrastructure
 ' @Description: Shared helpers for command validation, execution policy, and typed command context access.
@@ -549,20 +552,102 @@ ErrHandler:
     Resume CleanExit
 End Sub
 
+' Schedules deferred closing of a workbook cleanly without OnTime argument parsing issues.
+' If quitIfLast is True and this was the only visible user workbook, Excel itself will cleanly quit.
+Public Sub ScheduleWorkbookClose(ByVal wb As Workbook, Optional ByVal quitIfLast As Boolean = False)
+    Dim tracker As Object: Set tracker = Infra_Error.Track("ScheduleWorkbookClose")
+    On Error GoTo ErrHandler
+
+    If wb Is Nothing Then Exit Sub
+    m_PendingCloseWorkbookName = wb.Name
+    m_PendingCloseQuitIfLast = quitIfLast
+
+    Dim macroName As String
+    macroName = "'" & ThisWorkbook.Name & "'!Infra_CommandSupport.ExecutePendingClose"
+    Application.OnTime EarliestTime:=Now, Procedure:=macroName
+
+CleanExit:
+    Exit Sub
+
+ErrHandler:
+    Infra_Error.HandleError "ScheduleWorkbookClose", Err
+    Resume CleanExit
+End Sub
+
+' Parameterless callback triggered by Application.OnTime to close the scheduled workbook safely.
+Public Sub ExecutePendingClose()
+    Dim tracker As Object: Set tracker = Infra_Error.Track("ExecutePendingClose")
+    On Error GoTo ErrHandler
+
+    If Len(m_PendingCloseWorkbookName) = 0 Then Exit Sub
+
+    Dim targetName As String
+    targetName = m_PendingCloseWorkbookName
+    m_PendingCloseWorkbookName = vbNullString
+
+    Dim shouldQuitIfLast As Boolean
+    shouldQuitIfLast = m_PendingCloseQuitIfLast
+    m_PendingCloseQuitIfLast = False
+
+    Dim wb As Workbook
+    On Error Resume Next
+    Set wb = Application.Workbooks(targetName)
+    On Error GoTo ErrHandler
+
+    If Not wb Is Nothing Then
+        Application.DisplayAlerts = False
+        wb.Close SaveChanges:=False
+        Application.DisplayAlerts = True
+    End If
+
+    If shouldQuitIfLast Then
+        Dim isTestRunning As Boolean
+        isTestRunning = False
+        On Error Resume Next
+        isTestRunning = Test_Runner.IsRunning
+        On Error GoTo ErrHandler
+
+        If Not isTestRunning Then
+            Dim hasOtherVisibleWorkbooks As Boolean
+            hasOtherVisibleWorkbooks = False
+            
+            Dim w As Workbook
+            For Each w In Application.Workbooks
+                If Not w.IsAddin And w.Windows.Count > 0 Then
+                    If w.Windows(1).Visible Then
+                        hasOtherVisibleWorkbooks = True
+                        Exit For
+                    End If
+                End If
+            Next w
+            
+            If Not hasOtherVisibleWorkbooks Then
+                Application.DisplayAlerts = False
+                Application.Quit
+            End If
+        End If
+    End If
+
+CleanExit:
+    Exit Sub
+
+ErrHandler:
+    Infra_Error.HandleError "ExecutePendingClose", Err
+    Resume CleanExit
+End Sub
+
 ' Closes a workbook by name in a deferred manner.
-' Useful when closing the active workbook during active Ribbon/Hotkey callbacks causes Excel UI issues.
 Public Sub CloseWorkbookDeferred(ByVal wbName As String)
     Dim tracker As Object: Set tracker = Infra_Error.Track("CloseWorkbookDeferred")
-    Dim guard As New Infra_AppStateGuard
     On Error GoTo ErrHandler
 
     Dim wb As Workbook
     On Error Resume Next
-    Set wb = Workbooks(wbName)
+    Set wb = Application.Workbooks(wbName)
     On Error GoTo ErrHandler
 
     If Not wb Is Nothing Then
-        wb.Close SaveChanges:=False
+        ScheduleWorkbookClose wb
     End If
 
 CleanExit:

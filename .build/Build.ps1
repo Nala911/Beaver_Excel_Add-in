@@ -430,7 +430,13 @@ try {
                 $componentsCollection = $vbaProject.VBComponents
                 foreach ($compName in $compsToRemove) {
                     try {
-                        $comp = $componentsCollection.Item($compName)
+                        $comp = $null
+                        try {
+                            $comp = $componentsCollection.Item($compName)
+                        } catch {
+                            # Component does not exist in workbook yet (e.g. newly created file)
+                            $comp = $null
+                        }
                         if ($null -ne $comp) {
                             $componentsCollection.Remove($comp)
                             Write-Host "  Removed component: $compName"

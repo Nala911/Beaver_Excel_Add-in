@@ -130,13 +130,19 @@ Public Function TryConvertToNumber(ByVal rawVal As Variant, ByRef outVal As Vari
         On Error GoTo ErrHandler
     End If
     
-    ' 2. Handle trailing minus sign (e.g. "123.45-" -> "-123.45")
+    ' 2. Handle Indian currency suffix "/-" before trailing minus check (e.g. "69,927/-")
+    If Right$(txt, 2) = "/-" Then
+        txt = Left$(txt, Len(txt) - 2)
+        txt = Trim$(txt)
+    End If
+
+    ' 3. Handle trailing minus sign (e.g. "123.45-" -> "-123.45")
     If Right$(txt, 1) = "-" Then
         txt = "-" & Left$(txt, Len(txt) - 1)
         txt = Trim$(txt)
     End If
     
-    ' 3. Handle percent sign (e.g. "45%" -> 0.45)
+    ' 4. Handle percent sign (e.g. "45%" -> 0.45)
     Dim isPercent As Boolean
     isPercent = False
     If Right$(txt, 1) = "%" Then
@@ -145,12 +151,32 @@ Public Function TryConvertToNumber(ByVal rawVal As Variant, ByRef outVal As Vari
         txt = Trim$(txt)
     End If
     
-    ' 4. Remove currency symbols and formatting characters
+    ' 5. Remove currency symbols and formatting characters
+    txt = Replace(txt, ChrW$(8377), "") ' ₹ (Indian Rupee)
     txt = Replace(txt, "$", "")
     txt = Replace(txt, "€", "")
     txt = Replace(txt, "£", "")
     txt = Replace(txt, "¥", "")
+    txt = Replace(txt, ChrW$(160), "")  ' Non-breaking space
     txt = Replace(txt, " ", "")
+
+    ' Common rupee/currency suffix (e.g. "69,927 INR")
+    If Len(txt) > 3 And LCase$(Right$(txt, 3)) = "inr" Then
+        txt = Left$(txt, Len(txt) - 3)
+    ElseIf Len(txt) > 3 And LCase$(Right$(txt, 3)) = "rs." Then
+        txt = Left$(txt, Len(txt) - 3)
+    ElseIf Len(txt) > 2 And LCase$(Right$(txt, 2)) = "rs" Then
+        txt = Left$(txt, Len(txt) - 2)
+    End If
+
+    ' Common rupee/currency prefixes (e.g. "Rs.69,927.00", "Rs69,927", "INR69,927")
+    If Len(txt) > 3 And LCase$(Left$(txt, 3)) = "rs." Then
+        txt = Mid$(txt, 4)
+    ElseIf Len(txt) > 2 And LCase$(Left$(txt, 2)) = "rs" Then
+        txt = Mid$(txt, 3)
+    ElseIf Len(txt) > 3 And LCase$(Left$(txt, 3)) = "inr" Then
+        txt = Mid$(txt, 4)
+    End If
     
     ' Try conversion again after stripping formatting
     If IsNumeric(txt) Then

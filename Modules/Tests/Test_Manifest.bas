@@ -17,6 +17,9 @@ Public Sub RunGeneratedTests(Optional ByVal filterPattern As String = "")
     If MatchesFilter("Test_CommandInfrastructure.Test_CommandRegistryResolvesRibbonEntries", filterPattern) Then Test_CommandInfrastructure.Test_CommandRegistryResolvesRibbonEntries
     If MatchesFilter("Test_CommandInfrastructure.Test_DiagnosticsEscapeJson", filterPattern) Then Test_CommandInfrastructure.Test_DiagnosticsEscapeJson
     If MatchesFilter("Test_CommandInfrastructure.Test_DiagnosticsLogsJSON", filterPattern) Then Test_CommandInfrastructure.Test_DiagnosticsLogsJSON
+    If MatchesFilter("Test_Feat_BankStatementCleaner.Test_BankStatementCleaner_AlreadyClean", filterPattern) Then Test_Feat_BankStatementCleaner.Test_BankStatementCleaner_AlreadyClean
+    If MatchesFilter("Test_Feat_BankStatementCleaner.Test_BankStatementCleaner_EmptyColumnE", filterPattern) Then Test_Feat_BankStatementCleaner.Test_BankStatementCleaner_EmptyColumnE
+    If MatchesFilter("Test_Feat_BankStatementCleaner.Test_BankStatementCleaner_NormalCleanup", filterPattern) Then Test_Feat_BankStatementCleaner.Test_BankStatementCleaner_NormalCleanup
     If MatchesFilter("Test_Feat_BreakLinks.Test_BreakExternalLinks_Execution", filterPattern) Then Test_Feat_BreakLinks.Test_BreakExternalLinks_Execution
     If MatchesFilter("Test_Feat_BreakLinks.Test_BreakExternalLinks_SpillHandling", filterPattern) Then Test_Feat_BreakLinks.Test_BreakExternalLinks_SpillHandling
     If MatchesFilter("Test_Feat_CleanData.Test_CleanData_CheckboxOptions", filterPattern) Then Test_Feat_CleanData.Test_CleanData_CheckboxOptions

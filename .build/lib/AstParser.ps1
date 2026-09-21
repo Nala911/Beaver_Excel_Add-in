@@ -225,9 +225,9 @@ function Get-AllTestProcedures {
             $meta = $buildState.Metadata.PSObject.Properties[$relPath].Value
             $currentSize = $file.Length
             $currentMtime = $file.LastWriteTime.ToFileTime().ToString()
-            if ($null -ne $meta.Length -and $null -ne $meta.LastWriteTime -and 
+            if ($null -ne $meta.PSObject.Properties['Length'] -and $null -ne $meta.PSObject.Properties['LastWriteTime'] -and 
                 $meta.Length -eq $currentSize -and $meta.LastWriteTime -eq $currentMtime -and 
-                $null -ne $meta.Tests) {
+                $null -ne $meta.PSObject.Properties['Tests']) {
                 $cachedTests = @($meta.Tests)
             }
         }

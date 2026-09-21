@@ -28,7 +28,7 @@
   },
   "FeatureFlags": {
     "ManifestFile": "features.json",
-    "GeneratedFeatureCount": 31
+    "GeneratedFeatureCount": 33
   },
   "Hotkeys": [
     {
@@ -129,6 +129,8 @@
     "BtnTableOfContents": "TableOfContentsDialog",
     "BtnUnmergeFill": "TableProperties",
     "BtnForceNumber": "CalculateNow",
-    "BtnCreateNamedRanges": "NameDefine"
+    "BtnCreateNamedRanges": "NameDefine",
+    "BtnOfficeTools": "Organizer",
+    "BtnBankStatementCleaner": "Clear"
   }
 }
