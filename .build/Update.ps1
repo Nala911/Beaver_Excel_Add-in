@@ -1,4 +1,4 @@
-# Script:   Update.ps1
+﻿# Script:   Update.ps1
 # Purpose:  Orchestrator for the Beaver Add-in build and testing pipelines.
 # Usage:    .\Update.ps1
 #           .\Update.ps1 -SkipRuntimeTests
@@ -191,7 +191,7 @@ try {
         }
         Write-Host "  Total Modules: $totalModules" -ForegroundColor Gray
 
-        # 4. Build State & Logs
+        # 4. Build State, Add-in Binary & Logs
         Write-Host ""
         Write-Host "Build & Test Cache State:" -ForegroundColor Yellow
         $buildState = Get-BuildState
@@ -205,6 +205,19 @@ try {
             }
         } else {
             Write-Host "  No build state cache found." -ForegroundColor Red
+        }
+
+        $xlamPath = Join-Path $projectRoot "Beaver.xlam"
+        if (Test-Path $xlamPath) {
+            $xlamInfo = Get-Item $xlamPath
+            $xlsmOutdated = (Test-Path $excelPath) -and ((Get-Item $excelPath).LastWriteTimeUtc -gt $xlamInfo.LastWriteTimeUtc)
+            if ($xlsmOutdated) {
+                Write-Host "  Compiled Add-in (Beaver.xlam): STALE (older than Beaver.xlsm — run .\Update.ps1 -ExportAddin)" -ForegroundColor Yellow
+            } else {
+                Write-Host "  Compiled Add-in (Beaver.xlam): UP TO DATE ($($xlamInfo.LastWriteTime))" -ForegroundColor Green
+            }
+        } else {
+            Write-Host "  Compiled Add-in (Beaver.xlam): NOT BUILT (run .\Update.ps1 -ExportAddin)" -ForegroundColor Yellow
         }
 
         # 5. Schema Validity
@@ -336,10 +349,11 @@ try {
             $hasVbaChanges = $true
         }
 
-        $skipUnitTests = (-not $hasVbaChanges -and -not $manifestStructureChanged -and -not $Force -and $testsPassed)
+        $skipUnitTests = (-not $hasVbaChanges -and -not $manifestStructureChanged -and -not $Force -and -not $Filter -and $testsPassed)
 
         $xlamPath = Join-Path $projectRoot "Beaver.xlam"
-        if (-not $hasAnyChanges -and -not $Force -and -not $Filter -and (Test-Path $excelPath) -and $testsPassed -and (-not $ExportAddin -or (Test-Path $xlamPath))) {
+        $xlamOutdated = (-not (Test-Path $xlamPath)) -or ((Test-Path $excelPath) -and ((Get-Item $excelPath).LastWriteTimeUtc -gt (Get-Item $xlamPath).LastWriteTimeUtc))
+        if (-not $hasAnyChanges -and -not $Force -and -not $Filter -and (Test-Path $excelPath) -and $testsPassed -and (-not $ExportAddin -or -not $xlamOutdated)) {
             Write-Host "========================================" -ForegroundColor Green
             Write-Host "  BEAVER ADD-IN: PIPELINE UP TO DATE" -ForegroundColor Green
             Write-Host "========================================" -ForegroundColor Green
@@ -404,6 +418,18 @@ try {
         exit 1
     }
 
+    # Recycle Excel COM session after full/manifest rebuilds (when Build.ps1 closed the workbook for Ribbon XML injection)
+    # so Test.ps1 runs against a fresh VBA/COM project state instead of a heavily mutated VBE session.
+    if (($Force -or $manifestChanged) -and -not $global:BeaverKeepAliveActive -and $null -ne $global:BeaverSharedExcel) {
+        Close-ExcelWorkbookSession -Excel $global:BeaverSharedExcel `
+                                   -WasAlreadyOpen $global:BeaverExcelWasAlreadyOpen `
+                                   -KeepAlive $false `
+                                   -WorkbookPath $excelPath
+        $global:BeaverSharedExcel = $null
+        $global:BeaverExcelWasAlreadyOpen = $false
+        $global:BeaverWorkbookWasAlreadyOpen = $false
+    }
+
     if ($SkipRuntimeTests) {
         Write-Host ""
         Write-Host "Skipping test pipeline (-SkipRuntimeTests)." -ForegroundColor Yellow
@@ -452,7 +478,20 @@ try {
     # Save the workbook if everything succeeded and handle ExportAddin
     if ($ExportAddin -or $global:BeaverSharedExcel) {
         try {
-            if (-not $global:BeaverSharedExcel) {
+            $excelAlive = $false
+            if ($null -ne $global:BeaverSharedExcel) {
+                try {
+                    $testWbs = $global:BeaverSharedExcel.Workbooks
+                    if ($null -ne $testWbs) {
+                        $excelAlive = $true
+                        Release-ComObjectSafely $testWbs
+                    }
+                } catch {
+                    $excelAlive = $false
+                }
+            }
+            if (-not $excelAlive) {
+                $global:BeaverSharedExcel = $null
                 $session = Initialize-ExcelWorkbookSession -Purpose "ExportAddin"
                 $global:BeaverSharedExcel = $session.Excel
             }
@@ -465,7 +504,14 @@ try {
                 }
             }
             if ($null -eq $beaverWb) {
-                $beaverWb = $global:BeaverSharedExcel.Workbooks.Open($excelPath)
+                $prevOpenEvents = $true
+                try { $prevOpenEvents = $global:BeaverSharedExcel.EnableEvents } catch {}
+                try {
+                    $global:BeaverSharedExcel.EnableEvents = $false
+                    $beaverWb = $global:BeaverSharedExcel.Workbooks.Open($excelPath)
+                } finally {
+                    try { $global:BeaverSharedExcel.EnableEvents = $prevOpenEvents } catch {}
+                }
             }
             if ($null -ne $beaverWb) {
                 try {
@@ -481,27 +527,45 @@ try {
                     $xlamExportPath = Join-Path $projectRoot "Beaver.xlam"
                     $tempExportPath = Join-Path $projectRoot "Beaver_export_temp.xlsm"
                     Write-Host "Exporting compiled Excel Add-in (FileFormat 55: xlOpenXMLAddIn -> $xlamExportPath)..." -ForegroundColor Green
-                    
-                    if (Test-Path $tempExportPath) { Remove-Item $tempExportPath -Force -ErrorAction SilentlyContinue }
-                    if (Test-Path $xlamExportPath) { Remove-Item $xlamExportPath -Force -ErrorAction SilentlyContinue }
-                    
-                    $beaverWb.SaveCopyAs($tempExportPath)
-                    $tempWb = $global:BeaverSharedExcel.Workbooks.Open($tempExportPath)
-                    $tempWb.SaveAs($xlamExportPath, 55) # 55 = xlOpenXMLAddIn
-                    $tempWb.Close($false)
-                    Release-ComObjectSafely $tempWb
-                    
-                    if (Test-Path $tempExportPath) { Remove-Item $tempExportPath -Force -ErrorAction SilentlyContinue }
+
+                    if (Test-FileLocked -Path $xlamExportPath) {
+                        throw "Cannot export '$xlamExportPath' because it is locked by another process. Keep Excel pointed at your external copy of Beaver.xlam outside the repo so this file is never locked."
+                    }
+
+                    if (Test-Path $tempExportPath) { Remove-Item $tempExportPath -Force -ErrorAction Stop }
+                    if (Test-Path $xlamExportPath) { Remove-Item $xlamExportPath -Force -ErrorAction Stop }
+
+                    $prevEvents = $true
+                    try { $prevEvents = $global:BeaverSharedExcel.EnableEvents } catch {}
+                    $tempWb = $null
+                    try {
+                        $global:BeaverSharedExcel.EnableEvents = $false
+                        $beaverWb.SaveCopyAs($tempExportPath)
+                        # Close Beaver.xlsm before opening temp copy so Excel never holds two identical VBAProjects open at once
+                        if (-not $global:BeaverKeepAliveActive) {
+                            $beaverWb.Close($false)
+                            Release-ComObjectSafely $beaverWb
+                            $beaverWb = $null
+                        }
+                        $tempWb = $global:BeaverSharedExcel.Workbooks.Open($tempExportPath)
+                        $tempWb.SaveAs($xlamExportPath, 55) # 55 = xlOpenXMLAddIn
+                        $tempWb.Close($false)
+                    } finally {
+                        Release-ComObjectSafely $tempWb
+                        try { $global:BeaverSharedExcel.EnableEvents = $prevEvents } catch {}
+                        if (Test-Path $tempExportPath) { Remove-Item $tempExportPath -Force -ErrorAction SilentlyContinue }
+                    }
                     Write-Host "  Successfully compiled and exported valid Beaver.xlam add-in." -ForegroundColor Green
 
                     # Post-export Automated Self-Sustaining Verification Guard
+                    $testWb = $null
                     try {
                         Write-Host "  Running automated post-export add-in verification..." -ForegroundColor Cyan
+                        $global:BeaverSharedExcel.EnableEvents = $false
                         $testWb = $global:BeaverSharedExcel.Workbooks.Open($xlamExportPath)
                         Start-Sleep -Milliseconds 200
                         $sbVal = [string]$global:BeaverSharedExcel.StatusBar
                         $testWb.Close($false)
-                        Release-ComObjectSafely $testWb
                         if ($sbVal -ne "False" -and $sbVal -like "*Error*") {
                             Write-Warning "  WARNING: Exported Beaver.xlam status bar reports runtime error: '$sbVal'"
                         } else {
@@ -509,6 +573,9 @@ try {
                         }
                     } catch {
                         Write-Warning "  Post-export verification skipped: $($_.Exception.Message)"
+                    } finally {
+                        Release-ComObjectSafely $testWb
+                        try { $global:BeaverSharedExcel.EnableEvents = $prevEvents } catch {}
                     }
                 } else {
                     Write-Host "  Skipping Beaver.xlam export (use -ExportAddin to compile and export add-in binary)." -ForegroundColor Gray
@@ -516,12 +583,26 @@ try {
             }
             Release-ComObjectSafely $wbs
         } catch {
-            Write-Warning "Failed to save workbook on success or export add-in: $($_.Exception.Message)"
+            if ($ExportAddin) {
+                throw
+            }
+            Write-Warning "Failed to save workbook on success: $($_.Exception.Message)"
         }
     }
 
-    # Auto-generate ARCHITECTURE.md only on structural changes (new/deleted files, manifest structure change) or if explicitly requested via -GenerateDocs
-    $isStructuralChange = $manifestStructureChanged -or (@($deletedFiles).Count -gt 0)
+    # Auto-generate ARCHITECTURE.md on structural changes (new/deleted modules, manifest structure change) or if explicitly requested via -GenerateDocs
+    $hasNewModule = $false
+    if ($null -ne $buildState -and $null -ne $buildState.Files) {
+        foreach ($cf in $changedFiles) {
+            if ($cf -match "\.(bas|cls|frm)$" -and $null -eq $buildState.Files.PSObject.Properties[$cf]) {
+                $hasNewModule = $true
+                break
+            }
+        }
+    } else {
+        $hasNewModule = $true
+    }
+    $isStructuralChange = $manifestStructureChanged -or (@($deletedFiles).Count -gt 0) -or $hasNewModule
     $shouldGenerateDocs = ($GenerateDocs -or ($isStructuralChange -and -not $SkipDocs)) -and -not $Fast -and -not $Quick
     if ($shouldGenerateDocs) {
         $genDocsPath = Join-Path $PSScriptRoot "GenerateArchitectureMap.ps1"

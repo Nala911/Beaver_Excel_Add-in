@@ -14,6 +14,7 @@ Implements ICommand
 ' @Module: FeatCmd_Duplicate
 ' @Category: Feature
 ' @Description: Duplicates the current workbook as a macro-free .xlsx file and lets the user choose where to save it.
+' @Dependencies: ActionContext, CommandExecutionPolicy, CommandValidationResult, ICommand, ICommandContext, Infra_AppState, Infra_CommandSupport, Infra_Error, Infra_Interaction
 
 Private Property Get ICommand_ExecutionPolicy() As CommandExecutionPolicy
     Set ICommand_ExecutionPolicy = Infra_CommandSupport.PolicyInteractiveUI()

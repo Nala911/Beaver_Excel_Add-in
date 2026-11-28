@@ -15,7 +15,7 @@ Implements ICommand
 ' @Category: Feature
 ' @Description: Exports selected range as a PNG image or high-quality PDF.
 ' @ManagedBy: BeaverAddin Agent
-' @Dependencies: Infra_PageSetupBackup
+' @Dependencies: AppContainer, Infra_PageSetupBackup
 
 Private Property Get ICommand_ExecutionPolicy() As CommandExecutionPolicy
     Set ICommand_ExecutionPolicy = Infra_CommandSupport.PolicyInteractiveUI()
@@ -41,8 +41,12 @@ Private Sub ICommand_Execute(ByVal context As ICommandContext)
     Dim ws As Worksheet
     Set ws = ctx.WorksheetRef
 
+    Dim uiFactory As Object
+    Set uiFactory = AppContainer.Resolve("IUIFactory")
+    If uiFactory Is Nothing Then GoTo CleanExit
+
     Dim request As ExportRequest
-    Set request = UI_Factory.ShowExportDialog(ctx, context.CommandName)
+    Set request = uiFactory.ShowExportDialog(ctx, context.CommandName)
     If request Is Nothing Then GoTo CleanExit
     If request.SourceRange Is Nothing Then GoTo CleanExit
 

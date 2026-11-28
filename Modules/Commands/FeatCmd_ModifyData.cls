@@ -17,7 +17,7 @@ Implements ICellTransformer
 ' @Category: Feature
 ' @Description: Modification tools for selected ranges (Casing: UPPER/lower/Proper, Date Standardization using custom patterns).
 ' @ManagedBy: BeaverAddin Agent
-' @Dependencies: ICommand, ActionContext, ModifyDataRequest, Infra_Error, Infra_Undo, Infra_Progress, Infra_Interaction, Infra_Config
+' @Dependencies: AppContainer, ICommand, ActionContext, ModifyDataRequest, Infra_Error, Infra_Undo, Infra_Progress, Infra_Interaction, Infra_Config
 
 Private m_CurrentRequest As ModifyDataRequest
 
@@ -72,7 +72,11 @@ Private Sub ICommand_Execute(ByVal context As ICommandContext)
         Infra_Error.AddState stateInfo, "Selection", ctx.SelectionRange.Address(False, False)
     End If
 
-    Set request = UI_Factory.ShowModifyDataDialog(ctx, context.CommandName)
+    Dim uiFactory As Object
+    Set uiFactory = AppContainer.Resolve("IUIFactory")
+    If uiFactory Is Nothing Then GoTo CleanExit
+
+    Set request = uiFactory.ShowModifyDataDialog(ctx, context.CommandName)
     If request Is Nothing Then GoTo CleanExit
     
     ExecuteModifyData request

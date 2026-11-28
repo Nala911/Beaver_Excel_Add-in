@@ -10,8 +10,9 @@ Attribute VB_Exposed = False
 Option Explicit
 
 ' @Module: CommandInvoker
-' @Category: Core
+' @Category: Infrastructure
 ' @Description: Centralized pipeline for executing commands. Handles guards and errors.
+' @Dependencies: ICommand, ICommandContext, CommandValidationResult, ICommandFilter, Infra_Error, Infra_Diagnostics, Infra_Cache, Infra_Undo, Infra_CommandSupport, Infra_FilterAppState
 
 Public Sub ExecuteCommand(ByVal cmd As ICommand, ByVal context As ICommandContext)
     Dim tracker As Object: Set tracker = Infra_Error.Track("ExecuteCommand")

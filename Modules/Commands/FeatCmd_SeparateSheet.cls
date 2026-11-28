@@ -14,6 +14,7 @@ Implements ICommand
 ' @Module: FeatCmd_SeparateSheet
 ' @Category: Feature
 ' @Description: Separates worksheets from the active workbook into a new or existing target workbook (Copy or Cut).
+' @Dependencies: ActionContext, CommandExecutionPolicy, CommandValidationResult, ICommand, ICommandContext, Infra_AppState, Infra_AppStateGuard, Infra_CommandSupport, Infra_Error, Infra_Interaction
 
 Private Property Get ICommand_ExecutionPolicy() As CommandExecutionPolicy
     Set ICommand_ExecutionPolicy = Infra_CommandSupport.PolicyInteractiveUI()

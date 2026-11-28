@@ -12,6 +12,7 @@ Option Explicit
 ' @Module: Infra_AppStateGuard
 ' @Category: Infrastructure
 ' @Description: RAII-style wrapper for Excel's global application state.
+' @Dependencies: Infra_AppState, Infra_Error
 
 Private m_OriginalScreenUpdating As Boolean
 Private m_OriginalEnableEvents As Boolean

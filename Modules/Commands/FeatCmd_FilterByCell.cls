@@ -14,6 +14,7 @@ Implements ICommand
 ' @Module: FeatCmd_FilterByCell
 ' @Category: Feature
 ' @Description: Quick-filter a range based on the value of the active cell.
+' @Dependencies: ActionContext, CommandExecutionPolicy, CommandValidationResult, ICommand, ICommandContext, Infra_CommandSupport, Infra_Error, Infra_Interaction
 
 Private Property Get ICommand_ExecutionPolicy() As CommandExecutionPolicy
     Set ICommand_ExecutionPolicy = Infra_CommandSupport.PolicyBulkWrite()

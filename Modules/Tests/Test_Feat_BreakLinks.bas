@@ -1,8 +1,8 @@
-﻿Attribute VB_Name = "Test_Feat_BreakLinks"
+Attribute VB_Name = "Test_Feat_BreakLinks"
 Option Explicit
 
 ' @Module: Test_Feat_BreakLinks
-' @Category: Library
+' @Category: Test
 ' @Description: Unit and integration tests for link breaking commands.
 ' @ManagedBy: BeaverAddin Agent
 ' @Dependencies: Test_Runner, AppContainer, Infra_Error, FeatCmd_BreakExternalLinks

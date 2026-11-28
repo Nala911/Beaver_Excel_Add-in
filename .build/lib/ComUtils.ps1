@@ -48,6 +48,24 @@ public class WindowScraper {
     private static Guid IID_IDispatch = new Guid("00020400-0000-0000-C000-000000000046");
     private const uint OBJID_NATIVEOM = 0xFFFFFFF0;
 
+    [DllImport("ole32.dll", CharSet = CharSet.Unicode)]
+    private static extern int CLSIDFromProgID(string lpszProgID, out Guid pclsid);
+
+    [DllImport("oleaut32.dll")]
+    private static extern int GetActiveObject(ref Guid rclsid, IntPtr pvReserved, [MarshalAs(UnmanagedType.IUnknown)] out object ppunk);
+
+    public static object GetActiveExcel() {
+        try {
+            Guid clsid;
+            if (CLSIDFromProgID("Excel.Application", out clsid) != 0) return null;
+            object obj;
+            int hr = GetActiveObject(ref clsid, IntPtr.Zero, out obj);
+            return hr == 0 ? obj : null;
+        } catch {
+            return null;
+        }
+    }
+
     public static void NudgeProcess(int processId) {
         EnumWindows((hWnd, lParam) => {
             int windowPid;
@@ -229,18 +247,37 @@ function Get-ExcelExecutablePath {
     return $null
 }
 
-function Remove-OrphanedExcelProcesses {
+function Get-OrphanedExcelProcesses {
     $excelProcesses = @(Get-Process -Name "EXCEL" -ErrorAction SilentlyContinue)
     if ($excelProcesses.Count -eq 0) {
-        return $false
+        return @()
     }
 
-    # Find ONLY the background/hidden Excel processes
-    $backgroundExcel = @(
+    $candidates = @(
         $excelProcesses | Where-Object {
             $_.MainWindowHandle -eq 0 -and [string]::IsNullOrWhiteSpace($_.MainWindowTitle)
         }
     )
+    if ($candidates.Count -eq 0) {
+        return @()
+    }
+
+    # Only treat headless COM automation instances (-Embedding / /automation) as orphaned,
+    # never a user-launched Excel window whose handle may simply be hidden across desktops.
+    $orphans = @()
+    foreach ($proc in $candidates) {
+        try {
+            $cim = Get-CimInstance Win32_Process -Filter "ProcessId = $($proc.Id)" -ErrorAction SilentlyContinue
+            if ($null -ne $cim -and $cim.CommandLine -match "(?i)-Embedding|/automation") {
+                $orphans += $proc
+            }
+        } catch {}
+    }
+    return $orphans
+}
+
+function Remove-OrphanedExcelProcesses {
+    $backgroundExcel = @(Get-OrphanedExcelProcesses)
 
     if ($backgroundExcel.Count -eq 0) {
         return $false
@@ -353,15 +390,16 @@ function Close-ExcelWorkbookSession {
     [System.GC]::Collect()
     [System.GC]::WaitForPendingFinalizers()
 
-    # Hard-kill the background process if it is not supposed to remain open and it didn't shut down cleanly
+    # Wait gracefully for Excel.Quit() to finish writing clean-exit state before ever force-killing
     $shouldKill = $ForceQuit -or (-not $KeepAlive -and -not $WasAlreadyOpen)
     if ($shouldKill -and $excelPid -gt 0) {
-        Start-Sleep -Milliseconds 500
         $proc = Get-Process -Id $excelPid -ErrorAction SilentlyContinue
         if ($null -ne $proc -and $proc.Name -eq "EXCEL") {
-            try {
-                Stop-Process -Id $excelPid -Force -ErrorAction SilentlyContinue
-            } catch {}
+            if (-not $proc.WaitForExit(5000)) {
+                try {
+                    Stop-Process -Id $excelPid -Force -ErrorAction SilentlyContinue
+                } catch {}
+            }
         }
     }
 }
@@ -398,24 +436,6 @@ function Clear-ExcelResiliencyItems {
             # Best effort
         }
     }
-
-    $recoveryPath = "HKCU:\Software\Microsoft\Office\16.0\Excel\Resiliency\DocumentRecovery"
-    if (Test-Path $recoveryPath) {
-        try {
-            Remove-Item -Path $recoveryPath -Recurse -Force -ErrorAction SilentlyContinue
-            Write-Host "  Cleared Excel DocumentRecovery resiliency items." -ForegroundColor Yellow
-        } catch {}
-    }
-
-    $workspacePath = "HKCU:\Software\Microsoft\Office\16.0\Common\Restore Workspace"
-    if (-not (Test-Path $workspacePath)) {
-        try { New-Item -Path $workspacePath -Force -ErrorAction SilentlyContinue | Out-Null } catch {}
-    }
-    if (Test-Path $workspacePath) {
-        try {
-            Set-ItemProperty -Path $workspacePath -Name "RestoreWorkspace" -Value 0 -Type DWord -Force -ErrorAction SilentlyContinue
-        } catch {}
-    }
 }
 
 function Start-ExcelApplication {
@@ -429,6 +449,9 @@ function Start-ExcelApplication {
         return New-Object -ComObject Excel.Application
     } catch {
         $directComError = $_.Exception
+        if ($directComError.Message -match "80070005|Access is denied|E_ACCESSDENIED") {
+            throw "Failed to start Excel COM automation for ${Purpose}: $($directComError.Message). Run this command with sufficient desktop/COM permissions (outside restricted sandboxes)."
+        }
     }
 
     $existingExcel = @(Get-Process -Name "EXCEL" -ErrorAction SilentlyContinue)
@@ -453,7 +476,7 @@ function Start-ExcelApplication {
     }
 
     try {
-        $startedProcess = Start-Process -FilePath $excelExe -PassThru -ErrorAction Stop
+        $startedProcess = Start-Process -FilePath $excelExe -ArgumentList "/automation" -PassThru -ErrorAction Stop
     } catch {
         throw "Failed to start Excel COM automation for $Purpose. COM activation failed with '$($directComError.Message)', and launching EXCEL.EXE also failed: $($_.Exception.Message)"
     }
@@ -462,7 +485,7 @@ function Start-ExcelApplication {
     do {
         Start-Sleep -Milliseconds 500
         try {
-            $excel = [System.Runtime.InteropServices.Marshal]::GetActiveObject("Excel.Application")
+            $excel = [WindowScraper]::GetActiveExcel()
             if ($excel -and $excel.Hwnd) {
                 $hwndPid = 0
                 [WindowScraper]::GetWindowThreadProcessId([IntPtr]$excel.Hwnd, [ref]$hwndPid) | Out-Null
@@ -526,7 +549,7 @@ function Get-ActiveExcelWorkbook {
     }
     
     try {
-        $excel = [System.Runtime.InteropServices.Marshal]::GetActiveObject("Excel.Application")
+        $excel = [WindowScraper]::GetActiveExcel()
         if ($null -ne $excel) {
             foreach ($wb in $excel.Workbooks) {
                 if ($wb.FullName -eq $WorkbookPath) {
@@ -615,7 +638,7 @@ function Initialize-ExcelWorkbookSession {
                         # C. Fallback: Try GetActiveObject and verify if the PID matches
                         if ($null -eq $excel) {
                             try {
-                                $activeExcel = [System.Runtime.InteropServices.Marshal]::GetActiveObject("Excel.Application")
+                                $activeExcel = [WindowScraper]::GetActiveExcel()
                                 if ($null -ne $activeExcel) {
                                     $activePid = Get-ExcelProcessId -ExcelApplication $activeExcel
                                     if ($activePid -eq $cachedPid) {
@@ -663,11 +686,7 @@ function Initialize-ExcelWorkbookSession {
         $excelProcesses = @(Get-Process -Name "EXCEL" -ErrorAction SilentlyContinue)
         
         if ((Test-Path $lockFile) -or ($excelProcesses.Count -gt 0)) {
-            $backgroundExcel = @(
-                $excelProcesses | Where-Object {
-                    $_.MainWindowHandle -eq 0 -and [string]::IsNullOrWhiteSpace($_.MainWindowTitle)
-                }
-            )
+            $backgroundExcel = @(Get-OrphanedExcelProcesses)
             
             if ($backgroundExcel.Count -gt 0) {
                 Write-Host "  [PRE-STARTUP CLEANUP] Cleaning up background Excel process(es) to release file lock..." -ForegroundColor Yellow
@@ -695,20 +714,8 @@ function Initialize-ExcelWorkbookSession {
                     $workbook = $activeWbInfo.Workbook
                     $wasAlreadyOpen = $true
                 } else {
-                    # If workbook is not open, check if an Excel application is already running in the OS
-                    $excelProcesses = @(Get-Process -Name "EXCEL" -ErrorAction SilentlyContinue)
-                    if ($excelProcesses.Count -gt 0) {
-                        try {
-                            $excel = [System.Runtime.InteropServices.Marshal]::GetActiveObject("Excel.Application")
-                            $wasAlreadyOpen = $true
-                        } catch {
-                            $excel = $null
-                        }
-                    }
-                    
-                    if ($null -eq $excel) {
-                        $excel = Start-ExcelApplication -Purpose $Purpose
-                    }
+                    # Launch a dedicated COM Excel session so we never hijack or hide the user's daily Excel windows
+                    $excel = Start-ExcelApplication -Purpose $Purpose
                 }
                 $wbs = $excel.Workbooks
                 $ready = $true
@@ -796,12 +803,7 @@ function Initialize-ExcelWorkbookSession {
         $workbook = $null
 
         # Terminate background Excel processes that may be holding the lock
-        $excelProcesses = @(Get-Process -Name "EXCEL" -ErrorAction SilentlyContinue)
-        $backgroundExcel = @(
-            $excelProcesses | Where-Object {
-                $_.MainWindowHandle -eq 0 -and [string]::IsNullOrWhiteSpace($_.MainWindowTitle)
-            }
-        )
+        $backgroundExcel = @(Get-OrphanedExcelProcesses)
 
         if ($backgroundExcel.Count -gt 0) {
             Write-Host "  Found $($backgroundExcel.Count) background Excel process(es) holding the lock. Terminating..." -ForegroundColor Yellow

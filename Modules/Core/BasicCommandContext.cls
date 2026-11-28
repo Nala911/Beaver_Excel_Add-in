@@ -14,6 +14,7 @@ Implements ICommandContext
 ' @Module: BasicCommandContext
 ' @Category: Core
 ' @Description: Simple implementation of ICommandContext for standard commands.
+' @Dependencies: ActionContext, ICommandContext
 
 Private mSourceName As String
 Private mTriggerKind As String

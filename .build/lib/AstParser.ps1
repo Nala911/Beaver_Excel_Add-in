@@ -66,7 +66,7 @@ function Get-TestProcedureDependencies {
                         [void]$currentTestDeps.Add($m.Value)
                     }
                 }
-                # Scan for string literals matching command names (e.g. CreateCommandContext("HelloWorld"))
+                # Scan for string literals matching command names (e.g. CreateCommandContext("Wrap"))
                 if ($stringRegex.IsMatch($line)) {
                     $matches = $stringRegex.Matches($line)
                     foreach ($m in $matches) {

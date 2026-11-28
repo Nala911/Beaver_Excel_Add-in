@@ -13,11 +13,10 @@ Implements ICommand
 Implements IBatchProcessor
 Implements ICellTransformer
 
-' Trigger incremental build lock recovery test 2
-
 ' @Module: FeatCmd_CleanData
 ' @Category: Feature
 ' @Description: Advanced data cleaning tools (Trim, Clean).
+' @Dependencies: ActionContext, AppContainer, CleanDataRequest, CommandExecutionPolicy, CommandValidationResult, IBatchProcessor, ICellTransformer, ICommand, ICommandContext, Infra_BatchProcessor, Infra_CommandSupport, Infra_Error, Infra_Interaction, Infra_ValueConversion
 
 Private m_CurrentRequest As CleanDataRequest
 
@@ -72,7 +71,11 @@ Private Sub ICommand_Execute(ByVal context As ICommandContext)
         Infra_Error.AddState stateInfo, "Selection", ctx.SelectionRange.Address(False, False)
     End If
 
-    Set request = UI_Factory.ShowCleanDataDialog(ctx)
+    Dim uiFactory As Object
+    Set uiFactory = AppContainer.Resolve("IUIFactory")
+    If uiFactory Is Nothing Then GoTo CleanExit
+
+    Set request = uiFactory.ShowCleanDataDialog(ctx)
     If request Is Nothing Then GoTo CleanExit
     
     ExecuteCleanData request

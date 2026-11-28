@@ -2,68 +2,10 @@ Attribute VB_Name = "Test_Feat_General"
 Option Explicit
 
 ' @Module: Test_Feat_General
-' @Category: Library
+' @Category: Test
 ' @Description: Integration tests for general framework features, spill calculations, and regression checks.
 ' @ManagedBy: BeaverAddin Agent
 ' @Dependencies: Test_Runner, AppContainer, Infra_Error, Infra_Undo, Lib_XFilterFunction, Lib_XUnpivotFunction, FeatCmd_CleanData, FeatCmd_ModifyData, FeatCmd_StaticSheetWorkbook, FeatCmd_UnmergeFill, FeatCmd_ForceNumber, FeatCmd_Duplicate
-
-Public Sub Test_HelloWorld_Execution_And_Undo()
-    Dim tracker As Object: Set tracker = Infra_Error.Track("Test_HelloWorld_Execution_And_Undo")
-    On Error GoTo ErrHandler
-
-    Dim ws As Worksheet
-    Set ws = ThisWorkbook.Worksheets.Add
-    ws.Name = "Test_Temp_HelloWorld"
-    ws.Range("B2").Value2 = "Original Content"
-    ws.Range("B3").Value2 = "Original B3"
-    ws.Range("B4").Value2 = "Original B4"
-
-    Dim ctx As ICommandContext
-    AppContainer.Initialize Infra_Config, Infra_Error, ExcelContextProvider
-    Set ctx = AppContainer.CreateCommandContext("HelloWorld")
-    
-    ' Set the context refs directly to point to our newly created worksheet and cell B2
-    Set ctx.ActionContext.WorksheetRef = ws
-    Set ctx.ActionContext.WorkbookRef = ThisWorkbook
-    Set ctx.ActionContext.ActiveCellRef = ws.Range("B2")
-    Set ctx.ActionContext.SelectionRange = ws.Range("B2")
-
-    Dim cmd As ICommand
-    Set cmd = AppContainer.ResolveCommand("HelloWorld")
-    
-    ' Execute the command directly
-    cmd.Execute ctx
-    
-    ' Assert that the active cell and cells below contain correct values
-    Test_Runner.AssertEqual ws.Range("B2").Value2, "Hello world!", "HelloWorld command should update active cell to 'Hello world!'"
-    Test_Runner.AssertEqual ws.Range("B3").Value2, "How are you guys", "HelloWorld command should update B3 to 'How are you guys'"
-    Test_Runner.AssertEqual ws.Range("B4").Value2, "this is testing", "HelloWorld command should update B4 to 'this is testing'"
-
-    ' Now register and perform undo
-    Infra_Undo.RegisterPendingUndo
-    Infra_Undo.PerformUndo
-    
-    ' Assert that cells returned to their original content
-    Test_Runner.AssertEqual ws.Range("B2").Value2, "Original Content", "Undo HelloWorld should restore active cell to its original content"
-    Test_Runner.AssertEqual ws.Range("B3").Value2, "Original B3", "Undo HelloWorld should restore B3 to its original content"
-    Test_Runner.AssertEqual ws.Range("B4").Value2, "Original B4", "Undo HelloWorld should restore B4 to its original content"
-
-    ' Cleanup the temporary worksheet
-    Application.DisplayAlerts = False
-    ws.Delete
-    Application.DisplayAlerts = True
-
-CleanExit:
-    Exit Sub
-ErrHandler:
-    On Error Resume Next
-    Application.DisplayAlerts = False
-    ws.Delete
-    Application.DisplayAlerts = True
-    On Error GoTo 0
-    Infra_Error.HandleError "Test_HelloWorld_Execution_And_Undo", Err
-    Resume CleanExit
-End Sub
 
 Public Sub Test_ValueConversion_ResolveSpillExpandedRange()
     Dim tracker As Object: Set tracker = Infra_Error.Track("Test_ValueConversion_ResolveSpillExpandedRange")

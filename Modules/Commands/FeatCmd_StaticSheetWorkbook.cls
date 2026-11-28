@@ -15,6 +15,7 @@ Implements IBatchProcessor
 ' @Module: FeatCmd_StaticSheetWorkbook
 ' @Category: Feature
 ' @Description: Converts formulas (including spills) to static values across active sheet or whole workbook.
+' @Dependencies: ActionContext, AppContainer, CommandExecutionPolicy, CommandValidationResult, IBatchProcessor, ICommand, ICommandContext, Infra_BatchProcessor, Infra_CommandSupport, Infra_Config, Infra_Error, Infra_Interaction, Infra_ValueConversion, ScopedRequest
 
 Private m_CurrentRequest As ScopedRequest
 
@@ -68,7 +69,11 @@ Private Sub ICommand_Execute(ByVal context As ICommandContext)
     If ctx Is Nothing Then GoTo CleanExit
     If ctx.WorkbookRef Is Nothing Or ctx.WorksheetRef Is Nothing Then GoTo CleanExit
 
-    Set request = UI_Factory.ShowStaticConversionDialog(ctx)
+    Dim uiFactory As Object
+    Set uiFactory = AppContainer.Resolve("IUIFactory")
+    If uiFactory Is Nothing Then GoTo CleanExit
+
+    Set request = uiFactory.ShowStaticConversionDialog(ctx)
     If request Is Nothing Then GoTo CleanExit
 
     ExecuteStaticConversion request

@@ -2,7 +2,7 @@ Attribute VB_Name = "Test_Feat_BankStatementCleaner"
 Option Explicit
 
 ' @Module: Test_Feat_BankStatementCleaner
-' @Category: Library
+' @Category: Test
 ' @Description: Integration tests for Bank Statement Cleaner feature.
 ' @ManagedBy: BeaverAddin Agent
 ' @Dependencies: Test_Runner, Infra_Error, FeatCmd_BankStatementCleaner

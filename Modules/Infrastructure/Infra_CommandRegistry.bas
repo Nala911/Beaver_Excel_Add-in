@@ -102,10 +102,6 @@ Public Function ResolveCommandName(ByVal entryMacro As String) As String
             ResolveCommandName = "ShowHelpCenter"
         Case "BTNHELPCENTER"
             ResolveCommandName = "ShowHelpCenter"
-        Case "UI_RIBBON.RIBBON_ONHELLOWORLD"
-            ResolveCommandName = "HelloWorld"
-        Case "BTNHELLOWORLD"
-            ResolveCommandName = "HelloWorld"
         Case "UI_RIBBON.RIBBON_ONTABLEOFCONTENTS"
             ResolveCommandName = "TableOfContents"
         Case "BTNTABLEOFCONTENTS"
@@ -211,8 +207,6 @@ Public Function CreateCommand(ByVal commandName As String) As ICommand
             Set CreateCommand = New FeatCmd_ExportImageOrPdf
         Case "SHOWHELPCENTER"
             Set CreateCommand = New FeatCmd_ShowHelpCenter
-        Case "HELLOWORLD"
-            Set CreateCommand = New FeatCmd_HelloWorld
         Case "TABLEOFCONTENTS"
             Set CreateCommand = New FeatCmd_TableOfContents
         Case "UNMERGEFILL"

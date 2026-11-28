@@ -2,7 +2,7 @@ Attribute VB_Name = "Test_Feat_Formatting"
 Option Explicit
 
 ' @Module: Test_Feat_Formatting
-' @Category: Library
+' @Category: Test
 ' @Description: Unit and integration tests for formatting feature commands.
 ' @ManagedBy: BeaverAddin Agent
 ' @Dependencies: Test_Runner, AppContainer, Infra_Error, Infra_Undo, FeatCmd_ApplyCustomNumberFormat, FeatCmd_ApplyDefaultFormat, FeatCmd_PasteFormat, FeatCmd_FormatRange

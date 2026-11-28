@@ -15,7 +15,7 @@ Implements ICommand
 ' @Category: Feature
 ' @Description: Wraps the current selection by either applying a typed pattern or reusing a wrapper formula from another cell.
 ' @ManagedBy: BeaverAddin Agent
-' @Dependencies: ICommand, Infra_CommandSupport, Infra_Interaction, Infra_Undo, Infra_Error
+' @Dependencies: AppContainer, ICommand, Infra_CommandSupport, Infra_Interaction, Infra_Undo, Infra_Error
 
 Private Const PLACEHOLDER As String = "[value]"
 Private Const COMMAND_NAME As String = "Wrap"

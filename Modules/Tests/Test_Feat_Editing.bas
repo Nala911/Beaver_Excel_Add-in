@@ -2,7 +2,7 @@ Attribute VB_Name = "Test_Feat_Editing"
 Option Explicit
 
 ' @Module: Test_Feat_Editing
-' @Category: Library
+' @Category: Test
 ' @Description: Integration tests for basic cell editing, deleting, fill, and filter features.
 ' @ManagedBy: BeaverAddin Agent
 ' @Dependencies: Test_Runner, AppContainer, Infra_Error, Infra_Undo, FeatCmd_MakePermanent, FeatCmd_FillDown, FeatCmd_FillRight, FeatCmd_Delete, FeatCmd_FilterByCell

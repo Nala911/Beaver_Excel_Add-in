@@ -1,5 +1,8 @@
 Beaver.xlsm
 Beaver.xlam
+Beaver_export_temp.xlsm
 *.tmp
-
 ~$*
+.build/.build_state.json
+.build/build_log.json
+.build/build_history.jsonl

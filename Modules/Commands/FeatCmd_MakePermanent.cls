@@ -14,6 +14,7 @@ Implements ICommand
 ' @Module: FeatCmd_MakePermanent
 ' @Category: Feature
 ' @Description: Converts selection to values.
+' @Dependencies: ActionContext, CommandExecutionPolicy, CommandValidationResult, ICommand, ICommandContext, Infra_CommandSupport, Infra_Error, Infra_Progress, Infra_Undo, Infra_ValueConversion
 
 Private Property Get ICommand_ExecutionPolicy() As CommandExecutionPolicy
     Set ICommand_ExecutionPolicy = Infra_CommandSupport.PolicyBulkWrite()

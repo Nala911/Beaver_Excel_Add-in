@@ -245,6 +245,10 @@ Private Sub ApplyDefaultConfigModel(ByVal model As Infra_ConfigModel)
 
     model.Name = "Beaver Add-in"
     model.Version = "2.0.0"
+    On Error Resume Next
+    model.Name = Infra_ConfigManifest.GetEmbeddedAddinName()
+    model.Version = Infra_ConfigManifest.GetEmbeddedAddinVersion()
+    On Error GoTo 0
     model.DefaultFontName = "Calibri"
     model.DefaultFontSize = 10
     model.HeaderFontSize = 11

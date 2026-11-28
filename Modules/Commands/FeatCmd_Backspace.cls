@@ -14,6 +14,7 @@ Implements ICommand
 ' @Module: FeatCmd_Backspace
 ' @Category: Feature
 ' @Description: Custom handlers for Backspace with protection awareness.
+' @Dependencies: ActionContext, CommandExecutionPolicy, CommandValidationResult, ICommand, ICommandContext, Infra_AppState, Infra_CommandSupport, Infra_Error, Infra_Undo
 
 Private Property Get ICommand_ExecutionPolicy() As CommandExecutionPolicy
     Set ICommand_ExecutionPolicy = Infra_CommandSupport.PolicyBulkWrite()

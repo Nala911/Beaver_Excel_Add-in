@@ -16,7 +16,7 @@ Implements IBatchProcessor
 ' @Category: Feature
 ' @Description: Advanced data highlighting tools (Inconsistent Formulas, Duplicates).
 ' @ManagedBy: BeaverAddin Agent
-' @Dependencies: ICommand, ActionContext, HighlightDataRequest, Infra_Error, Infra_Undo, Infra_Progress, Infra_Interaction
+' @Dependencies: AppContainer, ICommand, ActionContext, HighlightDataRequest, Infra_Error, Infra_Undo, Infra_Progress, Infra_Interaction
 
 Private m_CurrentRequest As HighlightDataRequest
 
@@ -54,7 +54,11 @@ Private Sub ICommand_Execute(ByVal context As ICommandContext)
         Infra_Error.AddState stateInfo, "Selection", ctx.SelectionRange.Address(False, False)
     End If
 
-    Set request = UI_Factory.ShowHighlightDataDialog(ctx, context.CommandName)
+    Dim uiFactory As Object
+    Set uiFactory = AppContainer.Resolve("IUIFactory")
+    If uiFactory Is Nothing Then GoTo CleanExit
+
+    Set request = uiFactory.ShowHighlightDataDialog(ctx, context.CommandName)
     If request Is Nothing Then GoTo CleanExit
     
     ExecuteHighlightData request

@@ -12,6 +12,7 @@ Option Explicit
 ' @Module: ICommand
 ' @Category: Core
 ' @Description: Standard command pattern interface for all features.
+' @Dependencies: CommandExecutionPolicy, CommandValidationResult, ICommandContext
  
 Public Property Get ExecutionPolicy() As CommandExecutionPolicy
 End Property

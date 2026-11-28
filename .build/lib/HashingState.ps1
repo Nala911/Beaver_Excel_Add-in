@@ -546,22 +546,28 @@ function Write-FileSafe {
     }
     $tmpPath = "$Path.tmp"
     $written = $false
-    for ($i = 0; $i -lt 5; $i++) {
-        try {
-            [System.IO.File]::WriteAllText($tmpPath, $Content, $Encoding)
-            if (Test-Path $Path) {
-                [System.IO.File]::Replace($tmpPath, $Path, $null, $true)
-            } else {
-                [System.IO.File]::Move($tmpPath, $Path)
+    try {
+        for ($i = 0; $i -lt 5; $i++) {
+            try {
+                [System.IO.File]::WriteAllText($tmpPath, $Content, $Encoding)
+                if (Test-Path $Path) {
+                    [System.IO.File]::Replace($tmpPath, $Path, $null, $true)
+                } else {
+                    [System.IO.File]::Move($tmpPath, $Path)
+                }
+                $written = $true
+                break
+            } catch {
+                Start-Sleep -Milliseconds (100 * ($i + 1))
             }
-            $written = $true
-            break
-        } catch {
-            Start-Sleep -Milliseconds (100 * ($i + 1))
         }
-    }
-    if (-not $written) {
-        [System.IO.File]::WriteAllText($Path, $Content, $Encoding)
+        if (-not $written) {
+            [System.IO.File]::WriteAllText($Path, $Content, $Encoding)
+        }
+    } finally {
+        if (Test-Path $tmpPath) {
+            Remove-Item -Path $tmpPath -Force -ErrorAction SilentlyContinue
+        }
     }
 }
 

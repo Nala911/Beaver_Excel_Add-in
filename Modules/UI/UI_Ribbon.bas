@@ -54,29 +54,3 @@ ErrHandler:
     Infra_Error.HandleError "EnsureUIServicesRegistered", Err
     Resume CleanExit
 End Sub
-
-Public Function GetUIFactory() As Object
-    Dim tracker As Object: Set tracker = Infra_Error.Track("GetUIFactory")
-    On Error GoTo ErrHandler
-
-    Set GetUIFactory = UI_Factory
-
-CleanExit:
-    Exit Function
-ErrHandler:
-    Infra_Error.HandleError "GetUIFactory", Err
-    Resume CleanExit
-End Function
-
-Public Function GetUIHelpCenter() As Object
-    Dim tracker As Object: Set tracker = Infra_Error.Track("GetUIHelpCenter")
-    On Error GoTo ErrHandler
-
-    Set GetUIHelpCenter = UI_HelpCenter
-
-CleanExit:
-    Exit Function
-ErrHandler:
-    Infra_Error.HandleError "GetUIHelpCenter", Err
-    Resume CleanExit
-End Function

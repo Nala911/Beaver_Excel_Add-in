@@ -74,6 +74,39 @@ function Invoke-VbaLint {
                         }
                     }
                 }
+                
+                # 3. Group and MenuItem reference integrity + Orphan feature detection
+                if ($null -ne $manifestObj.Features) {
+                    $referencedFeatures = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
+                    if ($null -ne $manifestObj.Groups) {
+                        foreach ($group in $manifestObj.Groups) {
+                            foreach ($featId in @($group.Features)) {
+                                [void]$referencedFeatures.Add($featId)
+                                if (-not $featuresById.ContainsKey($featId)) {
+                                    Write-Error "Manifest Error: Group '$($group.Id)' references unknown feature '$featId'."
+                                    $manifestValid = $false
+                                }
+                            }
+                        }
+                    }
+                    foreach ($feat in $manifestObj.Features) {
+                        if ($feat.PSObject.Properties.Name -contains "MenuItems" -and $null -ne $feat.MenuItems) {
+                            foreach ($subId in @($feat.MenuItems)) {
+                                [void]$referencedFeatures.Add($subId)
+                                if (-not $featuresById.ContainsKey($subId)) {
+                                    Write-Error "Manifest Error: Menu '$($feat.ControlId)' references unknown MenuItem '$subId'."
+                                    $manifestValid = $false
+                                }
+                            }
+                        }
+                    }
+                    foreach ($feat in $manifestObj.Features) {
+                        if (-not $referencedFeatures.Contains($feat.ControlId)) {
+                            Write-Error "Manifest Error: Orphan feature '$($feat.ControlId)' is not referenced in any Group or MenuItems in features.json."
+                            $manifestValid = $false
+                        }
+                    }
+                }
             }
         } catch {
             Write-Host "  Error validating features.json schema: $_" -ForegroundColor Red
@@ -133,6 +166,14 @@ function Invoke-VbaLint {
             }
         }
         
+        $rawBytes = [System.IO.File]::ReadAllBytes($file.FullName)
+        $hasUtf8Bom = ($rawBytes.Length -ge 3 -and $rawBytes[0] -eq 0xEF -and $rawBytes[1] -eq 0xBB -and $rawBytes[2] -eq 0xBF)
+        if ($hasUtf8Bom -and $autoFix) {
+            $cleanText = [System.Text.Encoding]::UTF8.GetString($rawBytes, 3, $rawBytes.Length - 3)
+            [System.IO.File]::WriteAllText($file.FullName, $cleanText, (New-Object System.Text.UTF8Encoding($false)))
+            $hasUtf8Bom = $false
+        }
+
         $rawLines = [System.IO.File]::ReadAllLines($file.FullName)
         
         # Check Option Explicit and @Module header on raw content
@@ -162,17 +203,21 @@ function Invoke-VbaLint {
                 # Prepend @Module header if missing
                 if ($missingModuleHeader) {
                     $category = "Feature"
-                    if ($fileName -match "^Infra_") { $category = "Infrastructure" }
-                    elseif ($fileName -match "^Lib_") { $category = "Library" }
+                    if ($fileName -match "^Infra_" -or $file.Directory.Name -eq "Infrastructure") { $category = "Infrastructure" }
+                    elseif ($fileName -match "^(Lib_|Udf_)" -or $file.Directory.Name -eq "Libraries") { $category = "Library" }
+                    elseif ($fileName -match "^UI_" -or $file.Directory.Name -eq "UI") { $category = "UI" }
+                    elseif ($fileName -match "^Test_" -or $file.Directory.Name -eq "Tests") { $category = "Test" }
+                    elseif ($file.Directory.Name -eq "Core") { $category = "Core" }
                     
                     $newLines.Insert($insertIndex, "' @Module: $($file.BaseName)")
                     $newLines.Insert($insertIndex + 1, "' @Category: $category")
                     $newLines.Insert($insertIndex + 2, "' @Description: Automatically generated header template.")
-                    $newLines.Insert($insertIndex + 3, "")
-                    $insertIndex += 4
+                    $newLines.Insert($insertIndex + 3, "' @Dependencies: None")
+                    $newLines.Insert($insertIndex + 4, "")
+                    $insertIndex += 5
                 }
                 
-                [System.IO.File]::WriteAllLines($file.FullName, $newLines)
+                [System.IO.File]::WriteAllLines($file.FullName, $newLines, (New-Object System.Text.UTF8Encoding($false)))
                 $rawLines = $newLines.ToArray()
                 $contentStr = $rawLines -join "`r`n"
                 
@@ -185,6 +230,16 @@ function Invoke-VbaLint {
         $errors = New-Object System.Collections.ArrayList
         $warnings = New-Object System.Collections.ArrayList
         $allPassed = $true
+
+        if ($hasUtf8Bom) {
+            [void]$errors.Add([ordered]@{
+                file = $fileName
+                type = "encoding"
+                message = "UTF-8 BOM detected. VBA VBComponents.Import rejects BOM-prefixed files; save without BOM."
+                line = 1
+            })
+            $allPassed = $false
+        }
 
         if ($missingOptionExplicit) {
             [void]$errors.Add([ordered]@{
@@ -201,6 +256,16 @@ function Invoke-VbaLint {
                 file = $fileName
                 type = "enhanced"
                 message = "Missing '@Module' metadata header."
+                line = 1
+            })
+            $allPassed = $false
+        }
+
+        if ($fileName -ne "Test_Manifest.bas" -and $contentStr -notmatch "(?m)^'\s*@Dependencies:") {
+            [void]$errors.Add([ordered]@{
+                file = $fileName
+                type = "enhanced"
+                message = "Missing '@Dependencies:' metadata header (required for architecture mapping and smart test filtering)."
                 line = 1
             })
             $allPassed = $false
@@ -411,7 +476,7 @@ function Invoke-VbaLint {
             }
 
             # --- Rule F: Prohibited Selection/ActiveCell Check ---
-            if ($fileName -notmatch "^UI_" -and $fileName -ne "Lib_JsonConverter.bas" -and $fileName -notmatch "Test_" -and $fileName -ne "Infra_Undo.bas" -and $fileName -ne "ExcelContextProvider.cls" -and $fileName -ne "FeatCmd_HelloWorld.cls" -and $fileName -ne "FeatCmd_ExportImageOrPdf.cls" -and $fileName -ne "FeatCmd_FormatRange.cls" -and $fileName -ne "FeatCmd_PasteFormat.cls" -and $fileName -ne "FeatCmd_TableOfContents.cls") {
+            if ($fileName -notmatch "^UI_" -and $fileName -ne "Lib_JsonConverter.bas" -and $fileName -notmatch "Test_" -and $fileName -ne "Infra_Undo.bas" -and $fileName -ne "ExcelContextProvider.cls" -and $fileName -ne "FeatCmd_ExportImageOrPdf.cls" -and $fileName -ne "FeatCmd_FormatRange.cls" -and $fileName -ne "FeatCmd_PasteFormat.cls" -and $fileName -ne "FeatCmd_TableOfContents.cls") {
                 if (($line -match '\.\b(Select|Activate)\b' -or $line -match '\bActiveCell\b') -and 
                     $line -notmatch '^\s*''' -and $line -notmatch '".*\b(Select|Activate|ActiveCell)\b.*"') {
                     [void]$errors.Add([ordered]@{
@@ -437,10 +502,12 @@ function Invoke-VbaLint {
                         $isInvalidDep = $false
                         if ($fileName -match "^FeatCmd_") {
                             if ($dep -match "^(FeatCmd_|UI_)") { $isInvalidDep = $true }
-                        } elseif ($fileName -match "^Infra_") {
+                        } elseif ($fileName -match "^Infra_" -or $file.Directory.Name -eq "Infrastructure") {
                             if ($dep -match "^(FeatCmd_|UI_)") { $isInvalidDep = $true }
                         } elseif ($fileName -match "^(Lib_|Udf_)") {
                             if ($dep -match "^(FeatCmd_|Infra_|UI_)") { $isInvalidDep = $true }
+                        } elseif ($file.Directory.Name -eq "Core") {
+                            if ($dep -match "^(FeatCmd_|Infra_|UI_|Lib_|Udf_|Test_)") { $isInvalidDep = $true }
                         }
                         if ($isInvalidDep) {
                             [void]$errors.Add([ordered]@{
@@ -754,8 +821,8 @@ function Invoke-TestCoverageAudit {
         $testContent += [System.IO.File]::ReadAllText($testFile.FullName) + "`r`n"
     }
     
-    # Exclusions: commands that are mock, interactive UI, or have other reasons for no direct headless test
-    $exclusions = @("Dog", "ShowHelpCenter", "Duplicate")
+    # Exclusions: commands that are interactive-only UI dialogs or workbook close flows without direct headless test
+    $exclusions = @("ShowHelpCenter", "Duplicate")
     $allCovered = $true
 
     foreach ($file in $commandFiles) {

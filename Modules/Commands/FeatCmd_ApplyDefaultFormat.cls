@@ -14,6 +14,7 @@ Implements ICommand
 ' @Module: FeatCmd_ApplyDefaultFormat
 ' @Category: Feature
 ' @Description: Applies the default number format to the selected range instantly.
+' @Dependencies: ActionContext, CommandExecutionPolicy, CommandValidationResult, ICommand, ICommandContext, Infra_CommandSupport, Infra_Config, Infra_Error, Infra_Undo
 
 Private Property Get ICommand_ExecutionPolicy() As CommandExecutionPolicy
     Set ICommand_ExecutionPolicy = Infra_CommandSupport.PolicyBulkWrite()

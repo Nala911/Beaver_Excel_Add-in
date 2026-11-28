@@ -12,6 +12,7 @@ Option Explicit
 ' @Module: IConfig
 ' @Category: Core
 ' @Description: Interface for accessing application configuration.
+' @Dependencies: None
 
 Public Property Get Model() As Object
 End Property

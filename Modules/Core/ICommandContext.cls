@@ -12,6 +12,7 @@ Option Explicit
 ' @Module: ICommandContext
 ' @Category: Core
 ' @Description: Provides runtime context to commands (e.g., Ribbon state, arguments).
+' @Dependencies: ActionContext
 
 Public Property Get SourceName() As String
 End Property

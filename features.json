@@ -392,18 +392,6 @@
       "RuntimeTestMode": "interactive"
     },
     {
-      "ControlId": "BtnHelloWorld",
-      "Label": "Hello World",
-      "OnAction": "Ribbon_OnHelloWorld",
-      "Macro": "UI_Ribbon.Ribbon_OnHelloWorld",
-      "CommandName": "HelloWorld",
-      "Icon": "HappyFace",
-      "Keytip": "H",
-      "Screentip": "Say Hello World",
-      "Supertip": "Puts 'Hello world' into the active cell (metadata test).",
-      "RuntimeTestMode": "interactive"
-    },
-    {
       "ControlId": "BtnReportGenerator",
       "Label": "Report Generator",
       "Type": "Menu",

@@ -15,6 +15,7 @@ Implements IBatchProcessor
 ' @Module: FeatCmd_BreakExternalLinks
 ' @Category: Feature
 ' @Description: Detects and breaks external Excel links, connections, and external named ranges.
+' @Dependencies: ActionContext, AppContainer, CommandExecutionPolicy, CommandValidationResult, IBatchProcessor, ICommand, ICommandContext, Infra_BatchProcessor, Infra_CommandSupport, Infra_Error, Infra_Interaction, Infra_Undo, Infra_ValueConversion, ScopedRequest
 
 Private m_CurrentRequest As ScopedRequest
 Private m_LinkArr As Variant
@@ -58,7 +59,11 @@ Private Sub ICommand_Execute(ByVal context As ICommandContext)
     End If
 
     ' 2. CONFIRMATION + SCOPE
-    Set request = UI_Factory.ShowBreakLinksDialog(ctx, linkInfo)
+    Dim uiFactory As Object
+    Set uiFactory = AppContainer.Resolve("IUIFactory")
+    If uiFactory Is Nothing Then GoTo CleanExit
+
+    Set request = uiFactory.ShowBreakLinksDialog(ctx, linkInfo)
     If request Is Nothing Then GoTo CleanExit
 
     ' 4. EXECUTION

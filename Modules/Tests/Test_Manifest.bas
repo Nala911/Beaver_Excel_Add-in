@@ -2,7 +2,7 @@ Attribute VB_Name = "Test_Manifest"
 Option Explicit
 
 ' @Module: Test_Manifest
-' @Category: Infrastructure
+' @Category: Test
 ' @Description: Generated test manifest that orchestrates all Test_* procedures.
 ' @ManagedBy: BeaverAddin Agent
 ' @Dependencies: Infra_Error
@@ -20,6 +20,7 @@ Public Sub RunGeneratedTests(Optional ByVal filterPattern As String = "")
     If MatchesFilter("Test_Feat_BankStatementCleaner.Test_BankStatementCleaner_AlreadyClean", filterPattern) Then Test_Feat_BankStatementCleaner.Test_BankStatementCleaner_AlreadyClean
     If MatchesFilter("Test_Feat_BankStatementCleaner.Test_BankStatementCleaner_EmptyColumnE", filterPattern) Then Test_Feat_BankStatementCleaner.Test_BankStatementCleaner_EmptyColumnE
     If MatchesFilter("Test_Feat_BankStatementCleaner.Test_BankStatementCleaner_NormalCleanup", filterPattern) Then Test_Feat_BankStatementCleaner.Test_BankStatementCleaner_NormalCleanup
+    If MatchesFilter("Test_Feat_BankStatementCleaner.Test_BankStatementCleaner_SaveInPlace", filterPattern) Then Test_Feat_BankStatementCleaner.Test_BankStatementCleaner_SaveInPlace
     If MatchesFilter("Test_Feat_BreakLinks.Test_BreakExternalLinks_Execution", filterPattern) Then Test_Feat_BreakLinks.Test_BreakExternalLinks_Execution
     If MatchesFilter("Test_Feat_BreakLinks.Test_BreakExternalLinks_SpillHandling", filterPattern) Then Test_Feat_BreakLinks.Test_BreakExternalLinks_SpillHandling
     If MatchesFilter("Test_Feat_CleanData.Test_CleanData_CheckboxOptions", filterPattern) Then Test_Feat_CleanData.Test_CleanData_CheckboxOptions
@@ -57,7 +58,6 @@ Public Sub RunGeneratedTests(Optional ByVal filterPattern As String = "")
     If MatchesFilter("Test_Feat_Formatting.Test_PasteFormat_Execution", filterPattern) Then Test_Feat_Formatting.Test_PasteFormat_Execution
     If MatchesFilter("Test_Feat_General.Test_AppStateGuard_RAII_Restoration", filterPattern) Then Test_Feat_General.Test_AppStateGuard_RAII_Restoration
     If MatchesFilter("Test_Feat_General.Test_GetChunkedRanges_And_SpillExpansion", filterPattern) Then Test_Feat_General.Test_GetChunkedRanges_And_SpillExpansion
-    If MatchesFilter("Test_Feat_General.Test_HelloWorld_Execution_And_Undo", filterPattern) Then Test_Feat_General.Test_HelloWorld_Execution_And_Undo
     If MatchesFilter("Test_Feat_General.Test_MultiArea_Undo_Robustness", filterPattern) Then Test_Feat_General.Test_MultiArea_Undo_Robustness
     If MatchesFilter("Test_Feat_General.Test_ProtectedSheet_CanModifyContext", filterPattern) Then Test_Feat_General.Test_ProtectedSheet_CanModifyContext
     If MatchesFilter("Test_Feat_General.Test_ProtectedSheet_CommandValidators", filterPattern) Then Test_Feat_General.Test_ProtectedSheet_CommandValidators

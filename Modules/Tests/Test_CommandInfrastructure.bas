@@ -1,8 +1,8 @@
-﻿Attribute VB_Name = "Test_CommandInfrastructure"
+Attribute VB_Name = "Test_CommandInfrastructure"
 Option Explicit
 
 ' @Module: Test_CommandInfrastructure
-' @Category: Infrastructure
+' @Category: Test
 ' @Description: Tests for manifest-driven command resolution and typed command context capture.
 ' @ManagedBy: BeaverAddin Agent
 ' @Dependencies: Test_Runner, Infra_CommandRegistry, AppContainer, Infra_Error

@@ -2,7 +2,7 @@ Attribute VB_Name = "Test_Feat_Wrap"
 Option Explicit
 
 ' @Module: Test_Feat_Wrap
-' @Category: Library
+' @Category: Test
 ' @Description: Unit and integration tests for formula wrapping feature.
 ' @ManagedBy: BeaverAddin Agent
 ' @Dependencies: Test_Runner, AppContainer, Infra_Error, FeatCmd_Wrap

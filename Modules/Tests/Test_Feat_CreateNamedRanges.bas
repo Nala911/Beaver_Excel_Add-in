@@ -2,7 +2,7 @@ Attribute VB_Name = "Test_Feat_CreateNamedRanges"
 Option Explicit
 
 ' @Module: Test_Feat_CreateNamedRanges
-' @Category: Library
+' @Category: Test
 ' @Description: Unit tests for Bulk Named Ranges feature.
 ' @ManagedBy: BeaverAddin Agent
 ' @Dependencies: Test_Runner, AppContainer, Infra_Error, FeatCmd_CreateNamedRanges

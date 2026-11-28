@@ -2,7 +2,7 @@ Attribute VB_Name = "Test_UI"
 Option Explicit
 
 ' @Module: Test_UI
-' @Category: Library
+' @Category: Test
 ' @Description: Unit and integration tests for userforms and UI components.
 ' @ManagedBy: BeaverAddin Agent
 ' @Dependencies: Test_Runner, AppContainer, Infra_Error, Infra_Hotkeys, Lib_UdfRegistry

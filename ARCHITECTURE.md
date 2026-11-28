@@ -110,36 +110,35 @@ This map connects UI interactions (Ribbon buttons, Key combinations) directly to
 | Hotkey | `^+q` | Format selected range | `UI_Hotkeys.Hotkey_FormatSelectedRange` | **[FeatCmd_FormatRange](Modules/Commands/FeatCmd_FormatRange.cls)** |
 | Hotkey | `^2` | Apply custom number format with dialog | `UI_Hotkeys.Hotkey_ApplyCustomNumberFormat` | **[FeatCmd_ApplyCustomNumberFormat](Modules/Commands/FeatCmd_ApplyCustomNumberFormat.cls)** |
 | Hotkey | `+{F11}` | Create named sheet | `UI_Hotkeys.Hotkey_CreateNamedSheet` | **[FeatCmd_CreateSheet](Modules/Commands/FeatCmd_CreateSheet.cls)** |
-| Ribbon Button | `BtnAddSheet` | Add Sheet | `UI_Ribbon.Ribbon_OnAddSheet` | **[FeatCmd_AddSheet](Modules/Commands/FeatCmd_AddSheet.cls)** |
-| Ribbon Button | `BtnBankStatementCleaner` | Bank Statement Cleaner | `UI_Ribbon.Ribbon_OnBankStatementCleaner` | **[FeatCmd_BankStatementCleaner](Modules/Commands/FeatCmd_BankStatementCleaner.cls)** |
-| Ribbon Button | `BtnBreakLinks` | Break Links | `UI_Ribbon.Ribbon_OnBreakExternalLinks` | **[FeatCmd_BreakExternalLinks](Modules/Commands/FeatCmd_BreakExternalLinks.cls)** |
-| Ribbon Button | `BtnCaseFixer` | Case Fixer | `UI_Ribbon.Ribbon_OnCaseFixer` | `FeatCmd_CaseFixer` |
-| Ribbon Button | `BtnCleanData` | Clean Data | `UI_Ribbon.Ribbon_OnCleanData` | **[FeatCmd_CleanData](Modules/Commands/FeatCmd_CleanData.cls)** |
-| Ribbon Button | `BtnClearHighlights` | Clear Highlights | `UI_Ribbon.Ribbon_OnClearHighlights` | `FeatCmd_ClearHighlights` |
-| Ribbon Button | `BtnCreateNamedRanges` | Bulk Named Ranges | `UI_Ribbon.Ribbon_OnCreateNamedRanges` | **[FeatCmd_CreateNamedRanges](Modules/Commands/FeatCmd_CreateNamedRanges.cls)** |
-| Ribbon Button | `BtnDateFixer` | Date Fixer | `UI_Ribbon.Ribbon_OnDateFixer` | `FeatCmd_DateFixer` |
-| Ribbon Button | `BtnDuplicate` | Duplicate Workbook | `UI_Ribbon.Ribbon_OnDuplicate` | **[FeatCmd_Duplicate](Modules/Commands/FeatCmd_Duplicate.cls)** |
-| Ribbon Button | `BtnExport` | Export | `` | **[FeatCmd_ExportImageOrPdf](Modules/Commands/FeatCmd_ExportImageOrPdf.cls)** |
-| Ribbon Button | `BtnExportPdf` | Export as PDF | `UI_Ribbon.Ribbon_OnExportPdf` | `FeatCmd_ExportPdf` |
-| Ribbon Button | `BtnExportPng` | Export as PNG | `UI_Ribbon.Ribbon_OnExportPng` | `FeatCmd_ExportPng` |
-| Ribbon Button | `BtnForceNumber` | Convert Text to Number | `UI_Ribbon.Ribbon_OnForceNumber` | **[FeatCmd_ForceNumber](Modules/Commands/FeatCmd_ForceNumber.cls)** |
-| Ribbon Button | `BtnHelloWorld` | Hello World | `UI_Ribbon.Ribbon_OnHelloWorld` | **[FeatCmd_HelloWorld](Modules/Commands/FeatCmd_HelloWorld.cls)** |
-| Ribbon Button | `BtnHelpCenter` | Help Center | `UI_Ribbon.Ribbon_OnShowHelpCenter` | **[FeatCmd_ShowHelpCenter](Modules/Commands/FeatCmd_ShowHelpCenter.cls)** |
-| Ribbon Button | `BtnHighlightConditionalFormatting` | Conditional Formatting | `UI_Ribbon.Ribbon_OnHighlightConditionalFormatting` | `FeatCmd_HighlightConditionalFormatting` |
-| Ribbon Button | `BtnHighlightData` | Highlight Data | `` | **[FeatCmd_HighlightData](Modules/Commands/FeatCmd_HighlightData.cls)** |
-| Ribbon Button | `BtnHighlightDataValidations` | Data Validations | `UI_Ribbon.Ribbon_OnHighlightDataValidations` | `FeatCmd_HighlightDataValidations` |
-| Ribbon Button | `BtnHighlightDuplicates` | Duplicates | `UI_Ribbon.Ribbon_OnHighlightDuplicates` | `FeatCmd_HighlightDuplicates` |
-| Ribbon Button | `BtnHighlightErrors` | Errors | `UI_Ribbon.Ribbon_OnHighlightErrors` | `FeatCmd_HighlightErrors` |
-| Ribbon Button | `BtnHighlightFinancialModelling` | Financial Modelling | `UI_Ribbon.Ribbon_OnHighlightFinancialModelling` | `FeatCmd_HighlightFinancialModelling` |
-| Ribbon Button | `BtnHighlightHardcodedValues` | Hardcoded Values | `UI_Ribbon.Ribbon_OnHighlightHardcodedValues` | `FeatCmd_HighlightHardcodedValues` |
-| Ribbon Button | `BtnHighlightInconsistentFormulas` | Inconsistent Formulas | `UI_Ribbon.Ribbon_OnHighlightInconsistentFormulas` | `FeatCmd_HighlightInconsistentFormulas` |
-| Ribbon Button | `BtnHighlightNamedRanges` | Named Ranges | `UI_Ribbon.Ribbon_OnHighlightNamedRanges` | `FeatCmd_HighlightNamedRanges` |
-| Ribbon Button | `BtnModifyData` | Modify Data | `` | **[FeatCmd_ModifyData](Modules/Commands/FeatCmd_ModifyData.cls)** |
-| Ribbon Button | `BtnSeparateSheet` | Separate Sheet | `UI_Ribbon.Ribbon_OnSeparateSheet` | **[FeatCmd_SeparateSheet](Modules/Commands/FeatCmd_SeparateSheet.cls)** |
-| Ribbon Button | `BtnStaticSheetWorkbook` | Static Sheet/WB | `UI_Ribbon.Ribbon_OnStaticSheetWorkbook` | **[FeatCmd_StaticSheetWorkbook](Modules/Commands/FeatCmd_StaticSheetWorkbook.cls)** |
-| Ribbon Button | `BtnTableOfContents` | Table of Contents | `UI_Ribbon.Ribbon_OnTableOfContents` | **[FeatCmd_TableOfContents](Modules/Commands/FeatCmd_TableOfContents.cls)** |
-| Ribbon Button | `BtnUnmergeFill` | Unmerge FillDown | `UI_Ribbon.Ribbon_OnUnmergeFill` | **[FeatCmd_UnmergeFill](Modules/Commands/FeatCmd_UnmergeFill.cls)** |
-| Ribbon Button | `BtnWrap` | Wrap | `UI_Ribbon.Ribbon_OnWrap` | **[FeatCmd_Wrap](Modules/Commands/FeatCmd_Wrap.cls)** |
+| Ribbon Button | `BtnAddSheet` | Add Sheet | `UI_Ribbon.Ribbon_OnAction` | **[FeatCmd_AddSheet](Modules/Commands/FeatCmd_AddSheet.cls)** |
+| Ribbon Button | `BtnBankStatementCleaner` | Bank Statement Cleaner | `UI_Ribbon.Ribbon_OnAction` | **[FeatCmd_BankStatementCleaner](Modules/Commands/FeatCmd_BankStatementCleaner.cls)** |
+| Ribbon Button | `BtnBreakLinks` | Break Links | `UI_Ribbon.Ribbon_OnAction` | **[FeatCmd_BreakExternalLinks](Modules/Commands/FeatCmd_BreakExternalLinks.cls)** |
+| Ribbon Button | `BtnCaseFixer` | Case Fixer | `UI_Ribbon.Ribbon_OnAction` | **[FeatCmd_ModifyData](Modules/Commands/FeatCmd_ModifyData.cls)** |
+| Ribbon Button | `BtnCleanData` | Clean Data | `UI_Ribbon.Ribbon_OnAction` | **[FeatCmd_CleanData](Modules/Commands/FeatCmd_CleanData.cls)** |
+| Ribbon Button | `BtnClearHighlights` | Clear Highlights | `UI_Ribbon.Ribbon_OnAction` | **[FeatCmd_HighlightData](Modules/Commands/FeatCmd_HighlightData.cls)** |
+| Ribbon Button | `BtnCreateNamedRanges` | Bulk Named Ranges | `UI_Ribbon.Ribbon_OnAction` | **[FeatCmd_CreateNamedRanges](Modules/Commands/FeatCmd_CreateNamedRanges.cls)** |
+| Ribbon Button | `BtnDateFixer` | Date Fixer | `UI_Ribbon.Ribbon_OnAction` | **[FeatCmd_ModifyData](Modules/Commands/FeatCmd_ModifyData.cls)** |
+| Ribbon Button | `BtnDuplicate` | Duplicate Workbook | `UI_Ribbon.Ribbon_OnAction` | **[FeatCmd_Duplicate](Modules/Commands/FeatCmd_Duplicate.cls)** |
+| Ribbon Button | `BtnExportPdf` | Export as PDF | `UI_Ribbon.Ribbon_OnAction` | **[FeatCmd_ExportImageOrPdf](Modules/Commands/FeatCmd_ExportImageOrPdf.cls)** |
+| Ribbon Button | `BtnExportPng` | Export as PNG | `UI_Ribbon.Ribbon_OnAction` | **[FeatCmd_ExportImageOrPdf](Modules/Commands/FeatCmd_ExportImageOrPdf.cls)** |
+| Ribbon Button | `BtnForceNumber` | Convert Text to Number | `UI_Ribbon.Ribbon_OnAction` | **[FeatCmd_ForceNumber](Modules/Commands/FeatCmd_ForceNumber.cls)** |
+| Ribbon Button | `BtnHelpCenter` | Help Center | `UI_Ribbon.Ribbon_OnAction` | **[FeatCmd_ShowHelpCenter](Modules/Commands/FeatCmd_ShowHelpCenter.cls)** |
+| Ribbon Button | `BtnHighlightConditionalFormatting` | Conditional Formatting | `UI_Ribbon.Ribbon_OnAction` | **[FeatCmd_HighlightData](Modules/Commands/FeatCmd_HighlightData.cls)** |
+| Ribbon Button | `BtnHighlightDataValidations` | Data Validations | `UI_Ribbon.Ribbon_OnAction` | **[FeatCmd_HighlightData](Modules/Commands/FeatCmd_HighlightData.cls)** |
+| Ribbon Button | `BtnHighlightDuplicates` | Duplicates | `UI_Ribbon.Ribbon_OnAction` | **[FeatCmd_HighlightData](Modules/Commands/FeatCmd_HighlightData.cls)** |
+| Ribbon Button | `BtnHighlightErrors` | Errors | `UI_Ribbon.Ribbon_OnAction` | **[FeatCmd_HighlightData](Modules/Commands/FeatCmd_HighlightData.cls)** |
+| Ribbon Button | `BtnHighlightFinancialModelling` | Financial Modelling | `UI_Ribbon.Ribbon_OnAction` | **[FeatCmd_FinancialModelling](Modules/Commands/FeatCmd_FinancialModelling.cls)** |
+| Ribbon Button | `BtnHighlightHardcodedValues` | Hardcoded Values | `UI_Ribbon.Ribbon_OnAction` | **[FeatCmd_HighlightData](Modules/Commands/FeatCmd_HighlightData.cls)** |
+| Ribbon Button | `BtnHighlightInconsistentFormulas` | Inconsistent Formulas | `UI_Ribbon.Ribbon_OnAction` | **[FeatCmd_HighlightData](Modules/Commands/FeatCmd_HighlightData.cls)** |
+| Ribbon Button | `BtnHighlightNamedRanges` | Named Ranges | `UI_Ribbon.Ribbon_OnAction` | **[FeatCmd_HighlightData](Modules/Commands/FeatCmd_HighlightData.cls)** |
+| Ribbon Button | `BtnSeparateSheet` | Separate Sheet | `UI_Ribbon.Ribbon_OnAction` | **[FeatCmd_SeparateSheet](Modules/Commands/FeatCmd_SeparateSheet.cls)** |
+| Ribbon Button | `BtnStaticSheetWorkbook` | Static Sheet/WB | `UI_Ribbon.Ribbon_OnAction` | **[FeatCmd_StaticSheetWorkbook](Modules/Commands/FeatCmd_StaticSheetWorkbook.cls)** |
+| Ribbon Button | `BtnTableOfContents` | Table of Contents | `UI_Ribbon.Ribbon_OnAction` | **[FeatCmd_TableOfContents](Modules/Commands/FeatCmd_TableOfContents.cls)** |
+| Ribbon Button | `BtnUnmergeFill` | Unmerge FillDown | `UI_Ribbon.Ribbon_OnAction` | **[FeatCmd_UnmergeFill](Modules/Commands/FeatCmd_UnmergeFill.cls)** |
+| Ribbon Button | `BtnWrap` | Wrap | `UI_Ribbon.Ribbon_OnAction` | **[FeatCmd_Wrap](Modules/Commands/FeatCmd_Wrap.cls)** |
+| Ribbon Menu | `BtnExport` | Export | `(Menu Container)` | **[FeatCmd_ExportImageOrPdf](Modules/Commands/FeatCmd_ExportImageOrPdf.cls)** |
+| Ribbon Menu | `BtnHighlightData` | Highlight Data | `(Menu Container)` | **[FeatCmd_HighlightData](Modules/Commands/FeatCmd_HighlightData.cls)** |
+| Ribbon Menu | `BtnModifyData` | Modify Data | `(Menu Container)` | **[FeatCmd_ModifyData](Modules/Commands/FeatCmd_ModifyData.cls)** |
 
 ## 6. Visual Module Dependency Graph
 
@@ -151,13 +150,13 @@ flowchart TD
     classDef feature fill:#d6f5d6,stroke:#148514,stroke-width:1px,color:#054a05;
     classDef infra fill:#f5f5d6,stroke:#858514,stroke-width:1px,color:#4a4a05;
     classDef lib fill:#f5ded6,stroke:#853714,stroke-width:1px,color:#4a1905;
+    classDef test fill:#e8e8e8,stroke:#555555,stroke-width:1px,color:#222222;
 
     subgraph Core [Core Layer]
         ActionContext("ActionContext")
         BasicCommandContext("BasicCommandContext")
         CleanDataRequest("CleanDataRequest")
         CommandExecutionPolicy("CommandExecutionPolicy")
-        CommandInvoker("CommandInvoker")
         CommandValidationResult("CommandValidationResult")
         Enums("Enums")
         ExcelContextProvider("ExcelContextProvider")
@@ -193,7 +192,6 @@ flowchart TD
         FeatCmd_FinancialModelling("FeatCmd_FinancialModelling")
         FeatCmd_ForceNumber("FeatCmd_ForceNumber")
         FeatCmd_FormatRange("FeatCmd_FormatRange")
-        FeatCmd_HelloWorld("FeatCmd_HelloWorld")
         FeatCmd_HighlightData("FeatCmd_HighlightData")
         FeatCmd_MakePermanent("FeatCmd_MakePermanent")
         FeatCmd_ModifyData("FeatCmd_ModifyData")
@@ -208,6 +206,7 @@ flowchart TD
 
     subgraph Infrastructure [Infrastructure Layer]
         AppContainer("AppContainer")
+        CommandInvoker("CommandInvoker")
         Infra_AppState("Infra_AppState")
         Infra_AppStateGuard("Infra_AppStateGuard")
         Infra_BatchProcessor("Infra_BatchProcessor")
@@ -218,26 +217,20 @@ flowchart TD
         Infra_Config("Infra_Config")
         Infra_ConfigManifest("Infra_ConfigManifest")
         Infra_ConfigModel("Infra_ConfigModel")
-        Infra_ContextTracker("Infra_ContextTracker")
         Infra_Diagnostics("Infra_Diagnostics")
         Infra_Error("Infra_Error")
         Infra_ErrorContext("Infra_ErrorContext")
         Infra_FilterAppState("Infra_FilterAppState")
         Infra_HotkeyDefinition("Infra_HotkeyDefinition")
-        Infra_HotkeyRegistry("Infra_HotkeyRegistry")
         Infra_Hotkeys("Infra_Hotkeys")
         Infra_Interaction("Infra_Interaction")
         Infra_OperationContext("Infra_OperationContext")
         Infra_PageSetupBackup("Infra_PageSetupBackup")
         Infra_Progress("Infra_Progress")
         Infra_ProgressState("Infra_ProgressState")
-        Infra_RibbonManager("Infra_RibbonManager")
         Infra_TestResult("Infra_TestResult")
         Infra_Undo("Infra_Undo")
         Infra_ValueConversion("Infra_ValueConversion")
-        Test_CommandInfrastructure("Test_CommandInfrastructure")
-        Test_Manifest("Test_Manifest")
-        Test_Runner("Test_Runner")
         ThisWorkbook("ThisWorkbook")
     end
 
@@ -248,6 +241,10 @@ flowchart TD
         Lib_ValueConversionFunction("Lib_ValueConversionFunction")
         Lib_XFilterFunction("Lib_XFilterFunction")
         Lib_XUnpivotFunction("Lib_XUnpivotFunction")
+    end
+
+    subgraph Test [Test Layer]
+        Test_CommandInfrastructure("Test_CommandInfrastructure")
         Test_Feat_BankStatementCleaner("Test_Feat_BankStatementCleaner")
         Test_Feat_BreakLinks("Test_Feat_BreakLinks")
         Test_Feat_CleanData("Test_Feat_CleanData")
@@ -260,6 +257,8 @@ flowchart TD
         Test_Feat_ModifyData("Test_Feat_ModifyData")
         Test_Feat_Workbook("Test_Feat_Workbook")
         Test_Feat_Wrap("Test_Feat_Wrap")
+        Test_Manifest("Test_Manifest")
+        Test_Runner("Test_Runner")
         Test_UI("Test_UI")
     end
 
@@ -279,12 +278,78 @@ flowchart TD
     end
 
     %% Dependency Connections
+    FeatCmd_AddSheet --> ActionContext
+    FeatCmd_AddSheet --> CommandExecutionPolicy
+    FeatCmd_AddSheet --> CommandValidationResult
+    FeatCmd_AddSheet --> ICommand
+    FeatCmd_AddSheet --> ICommandContext
+    FeatCmd_AddSheet --> Infra_AppState
+    FeatCmd_AddSheet --> Infra_AppStateGuard
+    FeatCmd_AddSheet --> Infra_CommandSupport
+    FeatCmd_AddSheet --> Infra_Error
+    FeatCmd_AddSheet --> Infra_Interaction
+    FeatCmd_ApplyCustomNumberFormat --> ActionContext
+    FeatCmd_ApplyCustomNumberFormat --> CommandExecutionPolicy
+    FeatCmd_ApplyCustomNumberFormat --> CommandValidationResult
+    FeatCmd_ApplyCustomNumberFormat --> ICommand
+    FeatCmd_ApplyCustomNumberFormat --> ICommandContext
+    FeatCmd_ApplyCustomNumberFormat --> Infra_CommandSupport
+    FeatCmd_ApplyCustomNumberFormat --> Infra_Config
+    FeatCmd_ApplyCustomNumberFormat --> Infra_Error
+    FeatCmd_ApplyCustomNumberFormat --> Infra_Interaction
+    FeatCmd_ApplyCustomNumberFormat --> Infra_Undo
+    FeatCmd_ApplyDefaultFormat --> ActionContext
+    FeatCmd_ApplyDefaultFormat --> CommandExecutionPolicy
+    FeatCmd_ApplyDefaultFormat --> CommandValidationResult
+    FeatCmd_ApplyDefaultFormat --> ICommand
+    FeatCmd_ApplyDefaultFormat --> ICommandContext
+    FeatCmd_ApplyDefaultFormat --> Infra_CommandSupport
+    FeatCmd_ApplyDefaultFormat --> Infra_Config
+    FeatCmd_ApplyDefaultFormat --> Infra_Error
+    FeatCmd_ApplyDefaultFormat --> Infra_Undo
+    FeatCmd_Backspace --> ActionContext
+    FeatCmd_Backspace --> CommandExecutionPolicy
+    FeatCmd_Backspace --> CommandValidationResult
+    FeatCmd_Backspace --> ICommand
+    FeatCmd_Backspace --> ICommandContext
+    FeatCmd_Backspace --> Infra_AppState
+    FeatCmd_Backspace --> Infra_CommandSupport
+    FeatCmd_Backspace --> Infra_Error
+    FeatCmd_Backspace --> Infra_Undo
     FeatCmd_BankStatementCleaner --> ICommand
     FeatCmd_BankStatementCleaner --> ICommandContext
     FeatCmd_BankStatementCleaner --> Infra_Error
     FeatCmd_BankStatementCleaner --> Infra_CommandSupport
     FeatCmd_BankStatementCleaner --> Infra_Interaction
     FeatCmd_BankStatementCleaner --> ActionContext
+    FeatCmd_BreakExternalLinks --> ActionContext
+    FeatCmd_BreakExternalLinks --> AppContainer
+    FeatCmd_BreakExternalLinks --> CommandExecutionPolicy
+    FeatCmd_BreakExternalLinks --> CommandValidationResult
+    FeatCmd_BreakExternalLinks --> IBatchProcessor
+    FeatCmd_BreakExternalLinks --> ICommand
+    FeatCmd_BreakExternalLinks --> ICommandContext
+    FeatCmd_BreakExternalLinks --> Infra_BatchProcessor
+    FeatCmd_BreakExternalLinks --> Infra_CommandSupport
+    FeatCmd_BreakExternalLinks --> Infra_Error
+    FeatCmd_BreakExternalLinks --> Infra_Interaction
+    FeatCmd_BreakExternalLinks --> Infra_Undo
+    FeatCmd_BreakExternalLinks --> Infra_ValueConversion
+    FeatCmd_BreakExternalLinks --> ScopedRequest
+    FeatCmd_CleanData --> ActionContext
+    FeatCmd_CleanData --> AppContainer
+    FeatCmd_CleanData --> CleanDataRequest
+    FeatCmd_CleanData --> CommandExecutionPolicy
+    FeatCmd_CleanData --> CommandValidationResult
+    FeatCmd_CleanData --> IBatchProcessor
+    FeatCmd_CleanData --> ICellTransformer
+    FeatCmd_CleanData --> ICommand
+    FeatCmd_CleanData --> ICommandContext
+    FeatCmd_CleanData --> Infra_BatchProcessor
+    FeatCmd_CleanData --> Infra_CommandSupport
+    FeatCmd_CleanData --> Infra_Error
+    FeatCmd_CleanData --> Infra_Interaction
+    FeatCmd_CleanData --> Infra_ValueConversion
     FeatCmd_CreateNamedRanges --> ICommand
     FeatCmd_CreateNamedRanges --> ActionContext
     FeatCmd_CreateNamedRanges --> Infra_Error
@@ -292,7 +357,61 @@ flowchart TD
     FeatCmd_CreateNamedRanges --> Infra_Interaction
     FeatCmd_CreateNamedRanges --> Infra_CommandSupport
     FeatCmd_CreateNamedRanges --> Infra_AppStateGuard
+    FeatCmd_CreateSheet --> ActionContext
+    FeatCmd_CreateSheet --> AppContainer
+    FeatCmd_CreateSheet --> CommandExecutionPolicy
+    FeatCmd_CreateSheet --> CommandValidationResult
+    FeatCmd_CreateSheet --> Enums
+    FeatCmd_CreateSheet --> ICommand
+    FeatCmd_CreateSheet --> ICommandContext
+    FeatCmd_CreateSheet --> Infra_CommandSupport
+    FeatCmd_CreateSheet --> Infra_Error
+    FeatCmd_Delete --> ActionContext
+    FeatCmd_Delete --> CommandExecutionPolicy
+    FeatCmd_Delete --> CommandValidationResult
+    FeatCmd_Delete --> ICommand
+    FeatCmd_Delete --> ICommandContext
+    FeatCmd_Delete --> Infra_AppState
+    FeatCmd_Delete --> Infra_CommandSupport
+    FeatCmd_Delete --> Infra_Error
+    FeatCmd_Delete --> Infra_Undo
+    FeatCmd_Duplicate --> ActionContext
+    FeatCmd_Duplicate --> CommandExecutionPolicy
+    FeatCmd_Duplicate --> CommandValidationResult
+    FeatCmd_Duplicate --> ICommand
+    FeatCmd_Duplicate --> ICommandContext
+    FeatCmd_Duplicate --> Infra_AppState
+    FeatCmd_Duplicate --> Infra_CommandSupport
+    FeatCmd_Duplicate --> Infra_Error
+    FeatCmd_Duplicate --> Infra_Interaction
+    FeatCmd_ExportImageOrPdf --> AppContainer
     FeatCmd_ExportImageOrPdf --> Infra_PageSetupBackup
+    FeatCmd_FillDown --> ActionContext
+    FeatCmd_FillDown --> CommandExecutionPolicy
+    FeatCmd_FillDown --> CommandValidationResult
+    FeatCmd_FillDown --> ICommand
+    FeatCmd_FillDown --> ICommandContext
+    FeatCmd_FillDown --> Infra_CommandSupport
+    FeatCmd_FillDown --> Infra_Config
+    FeatCmd_FillDown --> Infra_Error
+    FeatCmd_FillDown --> Infra_Undo
+    FeatCmd_FillRight --> ActionContext
+    FeatCmd_FillRight --> CommandExecutionPolicy
+    FeatCmd_FillRight --> CommandValidationResult
+    FeatCmd_FillRight --> ICommand
+    FeatCmd_FillRight --> ICommandContext
+    FeatCmd_FillRight --> Infra_CommandSupport
+    FeatCmd_FillRight --> Infra_Config
+    FeatCmd_FillRight --> Infra_Error
+    FeatCmd_FillRight --> Infra_Undo
+    FeatCmd_FilterByCell --> ActionContext
+    FeatCmd_FilterByCell --> CommandExecutionPolicy
+    FeatCmd_FilterByCell --> CommandValidationResult
+    FeatCmd_FilterByCell --> ICommand
+    FeatCmd_FilterByCell --> ICommandContext
+    FeatCmd_FilterByCell --> Infra_CommandSupport
+    FeatCmd_FilterByCell --> Infra_Error
+    FeatCmd_FilterByCell --> Infra_Interaction
     FeatCmd_FinancialModelling --> ICommand
     FeatCmd_FinancialModelling --> IBatchProcessor
     FeatCmd_FinancialModelling --> ActionContext
@@ -312,11 +431,18 @@ flowchart TD
     FeatCmd_ForceNumber --> Infra_Progress
     FeatCmd_ForceNumber --> Infra_Interaction
     FeatCmd_ForceNumber --> Infra_Config
-    FeatCmd_HelloWorld --> ICommand
-    FeatCmd_HelloWorld --> ICommandContext
-    FeatCmd_HelloWorld --> Infra_Error
-    FeatCmd_HelloWorld --> Infra_CommandSupport
-    FeatCmd_HelloWorld --> Infra_Undo
+    FeatCmd_FormatRange --> ActionContext
+    FeatCmd_FormatRange --> CommandExecutionPolicy
+    FeatCmd_FormatRange --> CommandValidationResult
+    FeatCmd_FormatRange --> ICommand
+    FeatCmd_FormatRange --> ICommandContext
+    FeatCmd_FormatRange --> Infra_CommandSupport
+    FeatCmd_FormatRange --> Infra_Config
+    FeatCmd_FormatRange --> Infra_Error
+    FeatCmd_FormatRange --> Infra_Interaction
+    FeatCmd_FormatRange --> Infra_Progress
+    FeatCmd_FormatRange --> Infra_Undo
+    FeatCmd_HighlightData --> AppContainer
     FeatCmd_HighlightData --> ICommand
     FeatCmd_HighlightData --> ActionContext
     FeatCmd_HighlightData --> HighlightDataRequest
@@ -324,6 +450,17 @@ flowchart TD
     FeatCmd_HighlightData --> Infra_Undo
     FeatCmd_HighlightData --> Infra_Progress
     FeatCmd_HighlightData --> Infra_Interaction
+    FeatCmd_MakePermanent --> ActionContext
+    FeatCmd_MakePermanent --> CommandExecutionPolicy
+    FeatCmd_MakePermanent --> CommandValidationResult
+    FeatCmd_MakePermanent --> ICommand
+    FeatCmd_MakePermanent --> ICommandContext
+    FeatCmd_MakePermanent --> Infra_CommandSupport
+    FeatCmd_MakePermanent --> Infra_Error
+    FeatCmd_MakePermanent --> Infra_Progress
+    FeatCmd_MakePermanent --> Infra_Undo
+    FeatCmd_MakePermanent --> Infra_ValueConversion
+    FeatCmd_ModifyData --> AppContainer
     FeatCmd_ModifyData --> ICommand
     FeatCmd_ModifyData --> ActionContext
     FeatCmd_ModifyData --> ModifyDataRequest
@@ -332,10 +469,43 @@ flowchart TD
     FeatCmd_ModifyData --> Infra_Progress
     FeatCmd_ModifyData --> Infra_Interaction
     FeatCmd_ModifyData --> Infra_Config
+    FeatCmd_PasteFormat --> ActionContext
+    FeatCmd_PasteFormat --> CommandExecutionPolicy
+    FeatCmd_PasteFormat --> CommandValidationResult
+    FeatCmd_PasteFormat --> ICommand
+    FeatCmd_PasteFormat --> ICommandContext
+    FeatCmd_PasteFormat --> Infra_CommandSupport
+    FeatCmd_PasteFormat --> Infra_Error
+    FeatCmd_PasteFormat --> Infra_Interaction
+    FeatCmd_PasteFormat --> Infra_Undo
+    FeatCmd_SeparateSheet --> ActionContext
+    FeatCmd_SeparateSheet --> CommandExecutionPolicy
+    FeatCmd_SeparateSheet --> CommandValidationResult
+    FeatCmd_SeparateSheet --> ICommand
+    FeatCmd_SeparateSheet --> ICommandContext
+    FeatCmd_SeparateSheet --> Infra_AppState
+    FeatCmd_SeparateSheet --> Infra_AppStateGuard
+    FeatCmd_SeparateSheet --> Infra_CommandSupport
+    FeatCmd_SeparateSheet --> Infra_Error
+    FeatCmd_SeparateSheet --> Infra_Interaction
     FeatCmd_ShowHelpCenter --> ICommand
     FeatCmd_ShowHelpCenter --> ICommandContext
     FeatCmd_ShowHelpCenter --> Infra_Hotkeys
     FeatCmd_ShowHelpCenter --> Infra_Error
+    FeatCmd_StaticSheetWorkbook --> ActionContext
+    FeatCmd_StaticSheetWorkbook --> AppContainer
+    FeatCmd_StaticSheetWorkbook --> CommandExecutionPolicy
+    FeatCmd_StaticSheetWorkbook --> CommandValidationResult
+    FeatCmd_StaticSheetWorkbook --> IBatchProcessor
+    FeatCmd_StaticSheetWorkbook --> ICommand
+    FeatCmd_StaticSheetWorkbook --> ICommandContext
+    FeatCmd_StaticSheetWorkbook --> Infra_BatchProcessor
+    FeatCmd_StaticSheetWorkbook --> Infra_CommandSupport
+    FeatCmd_StaticSheetWorkbook --> Infra_Config
+    FeatCmd_StaticSheetWorkbook --> Infra_Error
+    FeatCmd_StaticSheetWorkbook --> Infra_Interaction
+    FeatCmd_StaticSheetWorkbook --> Infra_ValueConversion
+    FeatCmd_StaticSheetWorkbook --> ScopedRequest
     FeatCmd_TableOfContents --> ICommand
     FeatCmd_TableOfContents --> ICommandContext
     FeatCmd_TableOfContents --> Infra_Error
@@ -349,15 +519,22 @@ flowchart TD
     FeatCmd_UnmergeFill --> Infra_Progress
     FeatCmd_UnmergeFill --> Infra_Interaction
     FeatCmd_UnmergeFill --> Infra_Config
+    FeatCmd_Wrap --> AppContainer
     FeatCmd_Wrap --> ICommand
     FeatCmd_Wrap --> Infra_CommandSupport
     FeatCmd_Wrap --> Infra_Interaction
     FeatCmd_Wrap --> Infra_Undo
     FeatCmd_Wrap --> Infra_Error
+    BasicCommandContext --> ActionContext
+    BasicCommandContext --> ICommandContext
     CleanDataRequest --> ActionContext
     ExcelContextProvider --> ActionContext
     ExportRequest --> ActionContext
     HighlightDataRequest --> ActionContext
+    ICommand --> CommandExecutionPolicy
+    ICommand --> CommandValidationResult
+    ICommand --> ICommandContext
+    ICommandContext --> ActionContext
     ICommandFilter --> ICommand
     ICommandFilter --> ICommandContext
     IRequest --> ActionContext
@@ -369,9 +546,21 @@ flowchart TD
     AppContainer --> BasicCommandContext
     AppContainer --> Infra_CommandRegistry
     AppContainer --> Infra_Bootstrap
+    CommandInvoker --> ICommand
+    CommandInvoker --> ICommandContext
+    CommandInvoker --> CommandValidationResult
+    CommandInvoker --> ICommandFilter
+    CommandInvoker --> Infra_Error
+    CommandInvoker --> Infra_Diagnostics
+    CommandInvoker --> Infra_Cache
+    CommandInvoker --> Infra_Undo
+    CommandInvoker --> Infra_CommandSupport
+    CommandInvoker --> Infra_FilterAppState
     Infra_AppState --> Infra_Config
     Infra_AppState --> ActionContext
     Infra_AppState --> Infra_Error
+    Infra_AppStateGuard --> Infra_AppState
+    Infra_AppStateGuard --> Infra_Error
     Infra_BatchProcessor --> IBatchProcessor
     Infra_BatchProcessor --> ActionContext
     Infra_BatchProcessor --> Infra_Progress
@@ -410,9 +599,6 @@ flowchart TD
     Infra_FilterAppState --> Infra_AppStateGuard
     Infra_FilterAppState --> Infra_CommandSupport
     Infra_FilterAppState --> Infra_Error
-    Infra_HotkeyRegistry --> Infra_ConfigManifest
-    Infra_HotkeyRegistry --> Infra_HotkeyDefinition
-    Infra_HotkeyRegistry --> Infra_Error
     Infra_Hotkeys --> Infra_Config
     Infra_Hotkeys --> Infra_Error
     Infra_Hotkeys --> Lib_UdfRegistry
@@ -422,8 +608,6 @@ flowchart TD
     Infra_OperationContext --> Infra_Error
     Infra_Progress --> Infra_Error
     Infra_Progress --> Infra_ProgressState
-    Infra_RibbonManager --> Infra_Config
-    Infra_RibbonManager --> Infra_Error
     Infra_Undo --> Infra_Error
     Infra_ValueConversion --> Infra_Error
     Infra_ValueConversion --> Lib_ValueConversionFunction
@@ -588,7 +772,6 @@ flowchart TD
     class BasicCommandContext core;
     class CleanDataRequest core;
     class CommandExecutionPolicy core;
-    class CommandInvoker core;
     class CommandValidationResult core;
     class Enums core;
     class ExcelContextProvider core;
@@ -621,7 +804,6 @@ flowchart TD
     class FeatCmd_FinancialModelling feature;
     class FeatCmd_ForceNumber feature;
     class FeatCmd_FormatRange feature;
-    class FeatCmd_HelloWorld feature;
     class FeatCmd_HighlightData feature;
     class FeatCmd_MakePermanent feature;
     class FeatCmd_ModifyData feature;
@@ -633,6 +815,7 @@ flowchart TD
     class FeatCmd_UnmergeFill feature;
     class FeatCmd_Wrap feature;
     class AppContainer infra;
+    class CommandInvoker infra;
     class Infra_AppState infra;
     class Infra_AppStateGuard infra;
     class Infra_BatchProcessor infra;
@@ -643,26 +826,20 @@ flowchart TD
     class Infra_Config infra;
     class Infra_ConfigManifest infra;
     class Infra_ConfigModel infra;
-    class Infra_ContextTracker infra;
     class Infra_Diagnostics infra;
     class Infra_Error infra;
     class Infra_ErrorContext infra;
     class Infra_FilterAppState infra;
     class Infra_HotkeyDefinition infra;
-    class Infra_HotkeyRegistry infra;
     class Infra_Hotkeys infra;
     class Infra_Interaction infra;
     class Infra_OperationContext infra;
     class Infra_PageSetupBackup infra;
     class Infra_Progress infra;
     class Infra_ProgressState infra;
-    class Infra_RibbonManager infra;
     class Infra_TestResult infra;
     class Infra_Undo infra;
     class Infra_ValueConversion infra;
-    class Test_CommandInfrastructure infra;
-    class Test_Manifest infra;
-    class Test_Runner infra;
     class ThisWorkbook infra;
     class Lib_HelpManifest lib;
     class Lib_JsonConverter lib;
@@ -670,19 +847,22 @@ flowchart TD
     class Lib_ValueConversionFunction lib;
     class Lib_XFilterFunction lib;
     class Lib_XUnpivotFunction lib;
-    class Test_Feat_BankStatementCleaner lib;
-    class Test_Feat_BreakLinks lib;
-    class Test_Feat_CleanData lib;
-    class Test_Feat_CreateNamedRanges lib;
-    class Test_Feat_Editing lib;
-    class Test_Feat_FinancialModelling lib;
-    class Test_Feat_Formatting lib;
-    class Test_Feat_General lib;
-    class Test_Feat_HighlightData lib;
-    class Test_Feat_ModifyData lib;
-    class Test_Feat_Workbook lib;
-    class Test_Feat_Wrap lib;
-    class Test_UI lib;
+    class Test_CommandInfrastructure test;
+    class Test_Feat_BankStatementCleaner test;
+    class Test_Feat_BreakLinks test;
+    class Test_Feat_CleanData test;
+    class Test_Feat_CreateNamedRanges test;
+    class Test_Feat_Editing test;
+    class Test_Feat_FinancialModelling test;
+    class Test_Feat_Formatting test;
+    class Test_Feat_General test;
+    class Test_Feat_HighlightData test;
+    class Test_Feat_ModifyData test;
+    class Test_Feat_Workbook test;
+    class Test_Feat_Wrap test;
+    class Test_Manifest test;
+    class Test_Runner test;
+    class Test_UI test;
     class UI_DialogCleanData ui;
     class UI_DialogExport ui;
     class UI_DialogHighlightData ui;
@@ -703,119 +883,120 @@ flowchart TD
 
 | Module | LOC | Used By (Fan-In) | Dependencies (Fan-Out) | Description |
 | :--- | :---: | :--- | :--- | :--- |
-| **[ActionContext](Modules/Core/ActionContext.cls)** | 25 | [FeatCmd_BankStatementCleaner](Modules/Commands/FeatCmd_BankStatementCleaner.cls), [FeatCmd_CreateNamedRanges](Modules/Commands/FeatCmd_CreateNamedRanges.cls), [FeatCmd_FinancialModelling](Modules/Commands/FeatCmd_FinancialModelling.cls), [FeatCmd_ForceNumber](Modules/Commands/FeatCmd_ForceNumber.cls), [FeatCmd_HighlightData](Modules/Commands/FeatCmd_HighlightData.cls), [FeatCmd_ModifyData](Modules/Commands/FeatCmd_ModifyData.cls), [FeatCmd_UnmergeFill](Modules/Commands/FeatCmd_UnmergeFill.cls), [CleanDataRequest](Modules/Core/CleanDataRequest.cls), [ExcelContextProvider](Modules/Core/ExcelContextProvider.cls), [ExportRequest](Modules/Core/ExportRequest.cls), [HighlightDataRequest](Modules/Core/HighlightDataRequest.cls), [IRequest](Modules/Core/IRequest.cls), [ModifyDataRequest](Modules/Core/ModifyDataRequest.cls), [ScopedRequest](Modules/Core/ScopedRequest.cls), [Infra_AppState](Modules/Infrastructure/Infra_AppState.bas), [Infra_BatchProcessor](Modules/Infrastructure/Infra_BatchProcessor.cls), [Infra_CommandSupport](Modules/Infrastructure/Infra_CommandSupport.bas), [UI_DialogCleanData](Modules/UI/UI_DialogCleanData.bas), [UI_DialogExport](Modules/UI/UI_DialogExport.bas), [UI_DialogHighlightData](Modules/UI/UI_DialogHighlightData.bas), [UI_DialogModifyData](Modules/UI/UI_DialogModifyData.bas), [UI_DialogShared](Modules/UI/UI_DialogShared.bas), [UI_DialogSheet](Modules/UI/UI_DialogSheet.bas), [UI_DialogWrap](Modules/UI/UI_DialogWrap.bas), [UI_Factory](Modules/UI/UI_Factory.cls) | None | Typed snapshot of the active Excel workbook, sheet, and selection state for a macro invocation. |
-| **[BasicCommandContext](Modules/Core/BasicCommandContext.cls)** | 82 | [AppContainer](Modules/Infrastructure/AppContainer.cls) | None | Simple implementation of ICommandContext for standard commands. |
-| **[CleanDataRequest](Modules/Core/CleanDataRequest.cls)** | 67 | [Test_Feat_CleanData](Modules/Tests/Test_Feat_CleanData.bas), [UI_DialogCleanData](Modules/UI/UI_DialogCleanData.bas), [UI_DialogShared](Modules/UI/UI_DialogShared.bas), [UI_Factory](Modules/UI/UI_Factory.cls) | [ActionContext](Modules/Core/ActionContext.cls), `TargetScope` | Typed request describing the target scope, action context, and data cleaning options. |
-| **[CommandExecutionPolicy](Modules/Core/CommandExecutionPolicy.cls)** | 30 | [Infra_CommandSupport](Modules/Infrastructure/Infra_CommandSupport.bas), [Infra_FilterAppState](Modules/Infrastructure/Infra_FilterAppState.cls) | None | Describes how the command invoker should configure Excel application state for a command. |
-| **[CommandInvoker](Modules/Core/CommandInvoker.cls)** | 124 | None | None | Centralized pipeline for executing commands. Handles guards and errors. |
-| **[CommandValidationResult](Modules/Core/CommandValidationResult.cls)** | 27 | [Infra_CommandSupport](Modules/Infrastructure/Infra_CommandSupport.bas) | None | Captures whether a command can execute, and the user-facing feedback to show when it cannot. |
-| **[Enums](Modules/Core/Enums.bas)** | 34 | [UI_DialogSheet](Modules/UI/UI_DialogSheet.bas), [UI_DialogWrap](Modules/UI/UI_DialogWrap.bas), [UI_Factory](Modules/UI/UI_Factory.cls) | None | Centralized shared enumerations for scopes, modes, and command options. |
+| **[ActionContext](Modules/Core/ActionContext.cls)** | 25 | [FeatCmd_AddSheet](Modules/Commands/FeatCmd_AddSheet.cls), [FeatCmd_ApplyCustomNumberFormat](Modules/Commands/FeatCmd_ApplyCustomNumberFormat.cls), [FeatCmd_ApplyDefaultFormat](Modules/Commands/FeatCmd_ApplyDefaultFormat.cls), [FeatCmd_Backspace](Modules/Commands/FeatCmd_Backspace.cls), [FeatCmd_BankStatementCleaner](Modules/Commands/FeatCmd_BankStatementCleaner.cls), [FeatCmd_BreakExternalLinks](Modules/Commands/FeatCmd_BreakExternalLinks.cls), [FeatCmd_CleanData](Modules/Commands/FeatCmd_CleanData.cls), [FeatCmd_CreateNamedRanges](Modules/Commands/FeatCmd_CreateNamedRanges.cls), [FeatCmd_CreateSheet](Modules/Commands/FeatCmd_CreateSheet.cls), [FeatCmd_Delete](Modules/Commands/FeatCmd_Delete.cls), [FeatCmd_Duplicate](Modules/Commands/FeatCmd_Duplicate.cls), [FeatCmd_FillDown](Modules/Commands/FeatCmd_FillDown.cls), [FeatCmd_FillRight](Modules/Commands/FeatCmd_FillRight.cls), [FeatCmd_FilterByCell](Modules/Commands/FeatCmd_FilterByCell.cls), [FeatCmd_FinancialModelling](Modules/Commands/FeatCmd_FinancialModelling.cls), [FeatCmd_ForceNumber](Modules/Commands/FeatCmd_ForceNumber.cls), [FeatCmd_FormatRange](Modules/Commands/FeatCmd_FormatRange.cls), [FeatCmd_HighlightData](Modules/Commands/FeatCmd_HighlightData.cls), [FeatCmd_MakePermanent](Modules/Commands/FeatCmd_MakePermanent.cls), [FeatCmd_ModifyData](Modules/Commands/FeatCmd_ModifyData.cls), [FeatCmd_PasteFormat](Modules/Commands/FeatCmd_PasteFormat.cls), [FeatCmd_SeparateSheet](Modules/Commands/FeatCmd_SeparateSheet.cls), [FeatCmd_StaticSheetWorkbook](Modules/Commands/FeatCmd_StaticSheetWorkbook.cls), [FeatCmd_UnmergeFill](Modules/Commands/FeatCmd_UnmergeFill.cls), [BasicCommandContext](Modules/Core/BasicCommandContext.cls), [CleanDataRequest](Modules/Core/CleanDataRequest.cls), [ExcelContextProvider](Modules/Core/ExcelContextProvider.cls), [ExportRequest](Modules/Core/ExportRequest.cls), [HighlightDataRequest](Modules/Core/HighlightDataRequest.cls), [ICommandContext](Modules/Core/ICommandContext.cls), [IRequest](Modules/Core/IRequest.cls), [ModifyDataRequest](Modules/Core/ModifyDataRequest.cls), [ScopedRequest](Modules/Core/ScopedRequest.cls), [Infra_AppState](Modules/Infrastructure/Infra_AppState.bas), [Infra_BatchProcessor](Modules/Infrastructure/Infra_BatchProcessor.cls), [Infra_CommandSupport](Modules/Infrastructure/Infra_CommandSupport.bas), [UI_DialogCleanData](Modules/UI/UI_DialogCleanData.bas), [UI_DialogExport](Modules/UI/UI_DialogExport.bas), [UI_DialogHighlightData](Modules/UI/UI_DialogHighlightData.bas), [UI_DialogModifyData](Modules/UI/UI_DialogModifyData.bas), [UI_DialogShared](Modules/UI/UI_DialogShared.bas), [UI_DialogSheet](Modules/UI/UI_DialogSheet.bas), [UI_DialogWrap](Modules/UI/UI_DialogWrap.bas), [UI_Factory](Modules/UI/UI_Factory.cls) | None | Typed snapshot of the active Excel workbook, sheet, and selection state for a macro invocation. |
+| **[BasicCommandContext](Modules/Core/BasicCommandContext.cls)** | 83 | [AppContainer](Modules/Infrastructure/AppContainer.cls) | [ActionContext](Modules/Core/ActionContext.cls), [ICommandContext](Modules/Core/ICommandContext.cls) | Simple implementation of ICommandContext for standard commands. |
+| **[CleanDataRequest](Modules/Core/CleanDataRequest.cls)** | 67 | [FeatCmd_CleanData](Modules/Commands/FeatCmd_CleanData.cls), [Test_Feat_CleanData](Modules/Tests/Test_Feat_CleanData.bas), [UI_DialogCleanData](Modules/UI/UI_DialogCleanData.bas), [UI_DialogShared](Modules/UI/UI_DialogShared.bas), [UI_Factory](Modules/UI/UI_Factory.cls) | [ActionContext](Modules/Core/ActionContext.cls), `TargetScope` | Typed request describing the target scope, action context, and data cleaning options. |
+| **[CommandExecutionPolicy](Modules/Core/CommandExecutionPolicy.cls)** | 30 | [FeatCmd_AddSheet](Modules/Commands/FeatCmd_AddSheet.cls), [FeatCmd_ApplyCustomNumberFormat](Modules/Commands/FeatCmd_ApplyCustomNumberFormat.cls), [FeatCmd_ApplyDefaultFormat](Modules/Commands/FeatCmd_ApplyDefaultFormat.cls), [FeatCmd_Backspace](Modules/Commands/FeatCmd_Backspace.cls), [FeatCmd_BreakExternalLinks](Modules/Commands/FeatCmd_BreakExternalLinks.cls), [FeatCmd_CleanData](Modules/Commands/FeatCmd_CleanData.cls), [FeatCmd_CreateSheet](Modules/Commands/FeatCmd_CreateSheet.cls), [FeatCmd_Delete](Modules/Commands/FeatCmd_Delete.cls), [FeatCmd_Duplicate](Modules/Commands/FeatCmd_Duplicate.cls), [FeatCmd_FillDown](Modules/Commands/FeatCmd_FillDown.cls), [FeatCmd_FillRight](Modules/Commands/FeatCmd_FillRight.cls), [FeatCmd_FilterByCell](Modules/Commands/FeatCmd_FilterByCell.cls), [FeatCmd_FormatRange](Modules/Commands/FeatCmd_FormatRange.cls), [FeatCmd_MakePermanent](Modules/Commands/FeatCmd_MakePermanent.cls), [FeatCmd_PasteFormat](Modules/Commands/FeatCmd_PasteFormat.cls), [FeatCmd_SeparateSheet](Modules/Commands/FeatCmd_SeparateSheet.cls), [FeatCmd_StaticSheetWorkbook](Modules/Commands/FeatCmd_StaticSheetWorkbook.cls), [ICommand](Modules/Core/ICommand.cls), [Infra_CommandSupport](Modules/Infrastructure/Infra_CommandSupport.bas), [Infra_FilterAppState](Modules/Infrastructure/Infra_FilterAppState.cls) | None | Describes how the command invoker should configure Excel application state for a command. |
+| **[CommandValidationResult](Modules/Core/CommandValidationResult.cls)** | 27 | [FeatCmd_AddSheet](Modules/Commands/FeatCmd_AddSheet.cls), [FeatCmd_ApplyCustomNumberFormat](Modules/Commands/FeatCmd_ApplyCustomNumberFormat.cls), [FeatCmd_ApplyDefaultFormat](Modules/Commands/FeatCmd_ApplyDefaultFormat.cls), [FeatCmd_Backspace](Modules/Commands/FeatCmd_Backspace.cls), [FeatCmd_BreakExternalLinks](Modules/Commands/FeatCmd_BreakExternalLinks.cls), [FeatCmd_CleanData](Modules/Commands/FeatCmd_CleanData.cls), [FeatCmd_CreateSheet](Modules/Commands/FeatCmd_CreateSheet.cls), [FeatCmd_Delete](Modules/Commands/FeatCmd_Delete.cls), [FeatCmd_Duplicate](Modules/Commands/FeatCmd_Duplicate.cls), [FeatCmd_FillDown](Modules/Commands/FeatCmd_FillDown.cls), [FeatCmd_FillRight](Modules/Commands/FeatCmd_FillRight.cls), [FeatCmd_FilterByCell](Modules/Commands/FeatCmd_FilterByCell.cls), [FeatCmd_FormatRange](Modules/Commands/FeatCmd_FormatRange.cls), [FeatCmd_MakePermanent](Modules/Commands/FeatCmd_MakePermanent.cls), [FeatCmd_PasteFormat](Modules/Commands/FeatCmd_PasteFormat.cls), [FeatCmd_SeparateSheet](Modules/Commands/FeatCmd_SeparateSheet.cls), [FeatCmd_StaticSheetWorkbook](Modules/Commands/FeatCmd_StaticSheetWorkbook.cls), [ICommand](Modules/Core/ICommand.cls), [CommandInvoker](Modules/Infrastructure/CommandInvoker.cls), [Infra_CommandSupport](Modules/Infrastructure/Infra_CommandSupport.bas) | None | Captures whether a command can execute, and the user-facing feedback to show when it cannot. |
+| **[Enums](Modules/Core/Enums.bas)** | 35 | [FeatCmd_CreateSheet](Modules/Commands/FeatCmd_CreateSheet.cls), [UI_DialogSheet](Modules/UI/UI_DialogSheet.bas), [UI_DialogWrap](Modules/UI/UI_DialogWrap.bas), [UI_Factory](Modules/UI/UI_Factory.cls) | None | Centralized shared enumerations for scopes, modes, and command options. |
 | **[ExcelContextProvider](Modules/Core/ExcelContextProvider.cls)** | 90 | [AppContainer](Modules/Infrastructure/AppContainer.cls), [Infra_Bootstrap](Modules/Infrastructure/Infra_Bootstrap.bas) | [ActionContext](Modules/Core/ActionContext.cls) | Captures and evaluates the current Excel workbook, sheet, window, and selection context. |
 | **[ExportRequest](Modules/Core/ExportRequest.cls)** | 24 | [UI_DialogExport](Modules/UI/UI_DialogExport.bas), [UI_Factory](Modules/UI/UI_Factory.cls) | [ActionContext](Modules/Core/ActionContext.cls) | Typed request describing what range to export and which export mode/options to use. |
 | **[HighlightDataRequest](Modules/Core/HighlightDataRequest.cls)** | 47 | [FeatCmd_HighlightData](Modules/Commands/FeatCmd_HighlightData.cls), [Test_Feat_HighlightData](Modules/Tests/Test_Feat_HighlightData.bas), [UI_DialogHighlightData](Modules/UI/UI_DialogHighlightData.bas), [UI_DialogShared](Modules/UI/UI_DialogShared.bas), [UI_Factory](Modules/UI/UI_Factory.cls) | [ActionContext](Modules/Core/ActionContext.cls), `TargetScope` | Typed request describing the target scope, action context, and data highlighting options. |
-| **[IBatchProcessor](Modules/Core/IBatchProcessor.cls)** | 22 | [FeatCmd_FinancialModelling](Modules/Commands/FeatCmd_FinancialModelling.cls), [FeatCmd_ForceNumber](Modules/Commands/FeatCmd_ForceNumber.cls), [Infra_BatchProcessor](Modules/Infrastructure/Infra_BatchProcessor.cls) | None | Interface for custom processing logic executed by Infra_BatchProcessor. |
-| **[ICellTransformer](Modules/Core/ICellTransformer.cls)** | 23 | [FeatCmd_ForceNumber](Modules/Commands/FeatCmd_ForceNumber.cls) | None | Interface for a cell value transformer used by the unified batch processor engine. |
-| **[ICommand](Modules/Core/ICommand.cls)** | 23 | [FeatCmd_BankStatementCleaner](Modules/Commands/FeatCmd_BankStatementCleaner.cls), [FeatCmd_CreateNamedRanges](Modules/Commands/FeatCmd_CreateNamedRanges.cls), [FeatCmd_FinancialModelling](Modules/Commands/FeatCmd_FinancialModelling.cls), [FeatCmd_ForceNumber](Modules/Commands/FeatCmd_ForceNumber.cls), [FeatCmd_HelloWorld](Modules/Commands/FeatCmd_HelloWorld.cls), [FeatCmd_HighlightData](Modules/Commands/FeatCmd_HighlightData.cls), [FeatCmd_ModifyData](Modules/Commands/FeatCmd_ModifyData.cls), [FeatCmd_ShowHelpCenter](Modules/Commands/FeatCmd_ShowHelpCenter.cls), [FeatCmd_TableOfContents](Modules/Commands/FeatCmd_TableOfContents.cls), [FeatCmd_UnmergeFill](Modules/Commands/FeatCmd_UnmergeFill.cls), [FeatCmd_Wrap](Modules/Commands/FeatCmd_Wrap.cls), [ICommandFilter](Modules/Core/ICommandFilter.cls), [Infra_CommandRegistry](Modules/Infrastructure/Infra_CommandRegistry.bas), [Infra_FilterAppState](Modules/Infrastructure/Infra_FilterAppState.cls) | None | Standard command pattern interface for all features. |
-| **[ICommandContext](Modules/Core/ICommandContext.cls)** | 29 | [FeatCmd_BankStatementCleaner](Modules/Commands/FeatCmd_BankStatementCleaner.cls), [FeatCmd_HelloWorld](Modules/Commands/FeatCmd_HelloWorld.cls), [FeatCmd_ShowHelpCenter](Modules/Commands/FeatCmd_ShowHelpCenter.cls), [FeatCmd_TableOfContents](Modules/Commands/FeatCmd_TableOfContents.cls), [ICommandFilter](Modules/Core/ICommandFilter.cls), [Infra_CommandSupport](Modules/Infrastructure/Infra_CommandSupport.bas), [Infra_FilterAppState](Modules/Infrastructure/Infra_FilterAppState.cls) | None | Provides runtime context to commands (e.g., Ribbon state, arguments). |
-| **[ICommandFilter](Modules/Core/ICommandFilter.cls)** | 24 | [Infra_FilterAppState](Modules/Infrastructure/Infra_FilterAppState.cls) | [ICommand](Modules/Core/ICommand.cls), [ICommandContext](Modules/Core/ICommandContext.cls) | Interface for intercepting command execution (middleware pattern). |
-| **[IConfig](Modules/Core/IConfig.cls)** | 29 | [AppContainer](Modules/Infrastructure/AppContainer.cls) | None | Interface for accessing application configuration. |
+| **[IBatchProcessor](Modules/Core/IBatchProcessor.cls)** | 22 | [FeatCmd_BreakExternalLinks](Modules/Commands/FeatCmd_BreakExternalLinks.cls), [FeatCmd_CleanData](Modules/Commands/FeatCmd_CleanData.cls), [FeatCmd_FinancialModelling](Modules/Commands/FeatCmd_FinancialModelling.cls), [FeatCmd_ForceNumber](Modules/Commands/FeatCmd_ForceNumber.cls), [FeatCmd_StaticSheetWorkbook](Modules/Commands/FeatCmd_StaticSheetWorkbook.cls), [Infra_BatchProcessor](Modules/Infrastructure/Infra_BatchProcessor.cls) | None | Interface for custom processing logic executed by Infra_BatchProcessor. |
+| **[ICellTransformer](Modules/Core/ICellTransformer.cls)** | 23 | [FeatCmd_CleanData](Modules/Commands/FeatCmd_CleanData.cls), [FeatCmd_ForceNumber](Modules/Commands/FeatCmd_ForceNumber.cls) | None | Interface for a cell value transformer used by the unified batch processor engine. |
+| **[ICommand](Modules/Core/ICommand.cls)** | 24 | [FeatCmd_AddSheet](Modules/Commands/FeatCmd_AddSheet.cls), [FeatCmd_ApplyCustomNumberFormat](Modules/Commands/FeatCmd_ApplyCustomNumberFormat.cls), [FeatCmd_ApplyDefaultFormat](Modules/Commands/FeatCmd_ApplyDefaultFormat.cls), [FeatCmd_Backspace](Modules/Commands/FeatCmd_Backspace.cls), [FeatCmd_BankStatementCleaner](Modules/Commands/FeatCmd_BankStatementCleaner.cls), [FeatCmd_BreakExternalLinks](Modules/Commands/FeatCmd_BreakExternalLinks.cls), [FeatCmd_CleanData](Modules/Commands/FeatCmd_CleanData.cls), [FeatCmd_CreateNamedRanges](Modules/Commands/FeatCmd_CreateNamedRanges.cls), [FeatCmd_CreateSheet](Modules/Commands/FeatCmd_CreateSheet.cls), [FeatCmd_Delete](Modules/Commands/FeatCmd_Delete.cls), [FeatCmd_Duplicate](Modules/Commands/FeatCmd_Duplicate.cls), [FeatCmd_FillDown](Modules/Commands/FeatCmd_FillDown.cls), [FeatCmd_FillRight](Modules/Commands/FeatCmd_FillRight.cls), [FeatCmd_FilterByCell](Modules/Commands/FeatCmd_FilterByCell.cls), [FeatCmd_FinancialModelling](Modules/Commands/FeatCmd_FinancialModelling.cls), [FeatCmd_ForceNumber](Modules/Commands/FeatCmd_ForceNumber.cls), [FeatCmd_FormatRange](Modules/Commands/FeatCmd_FormatRange.cls), [FeatCmd_HighlightData](Modules/Commands/FeatCmd_HighlightData.cls), [FeatCmd_MakePermanent](Modules/Commands/FeatCmd_MakePermanent.cls), [FeatCmd_ModifyData](Modules/Commands/FeatCmd_ModifyData.cls), [FeatCmd_PasteFormat](Modules/Commands/FeatCmd_PasteFormat.cls), [FeatCmd_SeparateSheet](Modules/Commands/FeatCmd_SeparateSheet.cls), [FeatCmd_ShowHelpCenter](Modules/Commands/FeatCmd_ShowHelpCenter.cls), [FeatCmd_StaticSheetWorkbook](Modules/Commands/FeatCmd_StaticSheetWorkbook.cls), [FeatCmd_TableOfContents](Modules/Commands/FeatCmd_TableOfContents.cls), [FeatCmd_UnmergeFill](Modules/Commands/FeatCmd_UnmergeFill.cls), [FeatCmd_Wrap](Modules/Commands/FeatCmd_Wrap.cls), [ICommandFilter](Modules/Core/ICommandFilter.cls), [CommandInvoker](Modules/Infrastructure/CommandInvoker.cls), [Infra_CommandRegistry](Modules/Infrastructure/Infra_CommandRegistry.bas), [Infra_FilterAppState](Modules/Infrastructure/Infra_FilterAppState.cls) | [CommandExecutionPolicy](Modules/Core/CommandExecutionPolicy.cls), [CommandValidationResult](Modules/Core/CommandValidationResult.cls), [ICommandContext](Modules/Core/ICommandContext.cls) | Standard command pattern interface for all features. |
+| **[ICommandContext](Modules/Core/ICommandContext.cls)** | 30 | [FeatCmd_AddSheet](Modules/Commands/FeatCmd_AddSheet.cls), [FeatCmd_ApplyCustomNumberFormat](Modules/Commands/FeatCmd_ApplyCustomNumberFormat.cls), [FeatCmd_ApplyDefaultFormat](Modules/Commands/FeatCmd_ApplyDefaultFormat.cls), [FeatCmd_Backspace](Modules/Commands/FeatCmd_Backspace.cls), [FeatCmd_BankStatementCleaner](Modules/Commands/FeatCmd_BankStatementCleaner.cls), [FeatCmd_BreakExternalLinks](Modules/Commands/FeatCmd_BreakExternalLinks.cls), [FeatCmd_CleanData](Modules/Commands/FeatCmd_CleanData.cls), [FeatCmd_CreateSheet](Modules/Commands/FeatCmd_CreateSheet.cls), [FeatCmd_Delete](Modules/Commands/FeatCmd_Delete.cls), [FeatCmd_Duplicate](Modules/Commands/FeatCmd_Duplicate.cls), [FeatCmd_FillDown](Modules/Commands/FeatCmd_FillDown.cls), [FeatCmd_FillRight](Modules/Commands/FeatCmd_FillRight.cls), [FeatCmd_FilterByCell](Modules/Commands/FeatCmd_FilterByCell.cls), [FeatCmd_FormatRange](Modules/Commands/FeatCmd_FormatRange.cls), [FeatCmd_MakePermanent](Modules/Commands/FeatCmd_MakePermanent.cls), [FeatCmd_PasteFormat](Modules/Commands/FeatCmd_PasteFormat.cls), [FeatCmd_SeparateSheet](Modules/Commands/FeatCmd_SeparateSheet.cls), [FeatCmd_ShowHelpCenter](Modules/Commands/FeatCmd_ShowHelpCenter.cls), [FeatCmd_StaticSheetWorkbook](Modules/Commands/FeatCmd_StaticSheetWorkbook.cls), [FeatCmd_TableOfContents](Modules/Commands/FeatCmd_TableOfContents.cls), [BasicCommandContext](Modules/Core/BasicCommandContext.cls), [ICommand](Modules/Core/ICommand.cls), [ICommandFilter](Modules/Core/ICommandFilter.cls), [CommandInvoker](Modules/Infrastructure/CommandInvoker.cls), [Infra_CommandSupport](Modules/Infrastructure/Infra_CommandSupport.bas), [Infra_FilterAppState](Modules/Infrastructure/Infra_FilterAppState.cls) | [ActionContext](Modules/Core/ActionContext.cls) | Provides runtime context to commands (e.g., Ribbon state, arguments). |
+| **[ICommandFilter](Modules/Core/ICommandFilter.cls)** | 24 | [CommandInvoker](Modules/Infrastructure/CommandInvoker.cls), [Infra_FilterAppState](Modules/Infrastructure/Infra_FilterAppState.cls) | [ICommand](Modules/Core/ICommand.cls), [ICommandContext](Modules/Core/ICommandContext.cls) | Interface for intercepting command execution (middleware pattern). |
+| **[IConfig](Modules/Core/IConfig.cls)** | 30 | [AppContainer](Modules/Infrastructure/AppContainer.cls) | None | Interface for accessing application configuration. |
 | **[IRequest](Modules/Core/IRequest.cls)** | 22 | None | [ActionContext](Modules/Core/ActionContext.cls), `TargetScope` | Interface for all typed request objects in the command pipeline. |
 | **[ModifyDataRequest](Modules/Core/ModifyDataRequest.cls)** | 30 | [FeatCmd_ModifyData](Modules/Commands/FeatCmd_ModifyData.cls), [Test_Feat_ModifyData](Modules/Tests/Test_Feat_ModifyData.bas), [UI_DialogModifyData](Modules/UI/UI_DialogModifyData.bas), [UI_Factory](Modules/UI/UI_Factory.cls) | [ActionContext](Modules/Core/ActionContext.cls) | Typed request describing the target selection, action context, and data modification options. |
-| **[ScopedRequest](Modules/Core/ScopedRequest.cls)** | 29 | [FeatCmd_FinancialModelling](Modules/Commands/FeatCmd_FinancialModelling.cls), [UI_DialogShared](Modules/UI/UI_DialogShared.bas), [UI_Factory](Modules/UI/UI_Factory.cls) | [ActionContext](Modules/Core/ActionContext.cls), `TargetScope` | Typed request describing the target scope and action context for a scoped command execution. |
+| **[ScopedRequest](Modules/Core/ScopedRequest.cls)** | 29 | [FeatCmd_BreakExternalLinks](Modules/Commands/FeatCmd_BreakExternalLinks.cls), [FeatCmd_FinancialModelling](Modules/Commands/FeatCmd_FinancialModelling.cls), [FeatCmd_StaticSheetWorkbook](Modules/Commands/FeatCmd_StaticSheetWorkbook.cls), [UI_DialogShared](Modules/UI/UI_DialogShared.bas), [UI_Factory](Modules/UI/UI_Factory.cls) | [ActionContext](Modules/Core/ActionContext.cls), `TargetScope` | Typed request describing the target scope and action context for a scoped command execution. |
 
 ### Feature Layer
 
 | Module | LOC | Used By (Fan-In) | Dependencies (Fan-Out) | Description |
 | :--- | :---: | :--- | :--- | :--- |
-| **[FeatCmd_AddSheet](Modules/Commands/FeatCmd_AddSheet.cls)** | 184 | None | None | Adds worksheets from external workbooks into the active workbook (Copy or Cut). |
-| **[FeatCmd_ApplyCustomNumberFormat](Modules/Commands/FeatCmd_ApplyCustomNumberFormat.cls)** | 92 | [Test_Feat_Formatting](Modules/Tests/Test_Feat_Formatting.bas) | None | Prompts for a custom number format code and applies it to the selected range. |
-| **[FeatCmd_ApplyDefaultFormat](Modules/Commands/FeatCmd_ApplyDefaultFormat.cls)** | 51 | [Test_Feat_Formatting](Modules/Tests/Test_Feat_Formatting.bas) | None | Applies the default number format to the selected range instantly. |
-| **[FeatCmd_Backspace](Modules/Commands/FeatCmd_Backspace.cls)** | 49 | None | None | Custom handlers for Backspace with protection awareness. |
-| **[FeatCmd_BankStatementCleaner](Modules/Commands/FeatCmd_BankStatementCleaner.cls)** | 183 | [Test_Feat_BankStatementCleaner](Modules/Tests/Test_Feat_BankStatementCleaner.bas) | [ICommand](Modules/Core/ICommand.cls), [ICommandContext](Modules/Core/ICommandContext.cls), [Infra_Error](Modules/Infrastructure/Infra_Error.cls), [Infra_CommandSupport](Modules/Infrastructure/Infra_CommandSupport.bas), [Infra_Interaction](Modules/Infrastructure/Infra_Interaction.bas), [ActionContext](Modules/Core/ActionContext.cls) | Cleans downloaded bank statements for Zoho Books import by trimming rows outside Column E data range and saving. |
-| **[FeatCmd_BreakExternalLinks](Modules/Commands/FeatCmd_BreakExternalLinks.cls)** | 465 | [Test_Feat_BreakLinks](Modules/Tests/Test_Feat_BreakLinks.bas) | None | Detects and breaks external Excel links, connections, and external named ranges. |
-| **[FeatCmd_CleanData](Modules/Commands/FeatCmd_CleanData.cls)** | 652 | [Test_Feat_CleanData](Modules/Tests/Test_Feat_CleanData.bas), [Test_Feat_General](Modules/Tests/Test_Feat_General.bas) | None | Advanced data cleaning tools (Trim, Clean). |
+| **[FeatCmd_AddSheet](Modules/Commands/FeatCmd_AddSheet.cls)** | 185 | None | [ActionContext](Modules/Core/ActionContext.cls), [CommandExecutionPolicy](Modules/Core/CommandExecutionPolicy.cls), [CommandValidationResult](Modules/Core/CommandValidationResult.cls), [ICommand](Modules/Core/ICommand.cls), [ICommandContext](Modules/Core/ICommandContext.cls), [Infra_AppState](Modules/Infrastructure/Infra_AppState.bas), [Infra_AppStateGuard](Modules/Infrastructure/Infra_AppStateGuard.cls), [Infra_CommandSupport](Modules/Infrastructure/Infra_CommandSupport.bas), [Infra_Error](Modules/Infrastructure/Infra_Error.cls), [Infra_Interaction](Modules/Infrastructure/Infra_Interaction.bas) | Adds worksheets from external workbooks into the active workbook (Copy or Cut). |
+| **[FeatCmd_ApplyCustomNumberFormat](Modules/Commands/FeatCmd_ApplyCustomNumberFormat.cls)** | 93 | [Test_Feat_Formatting](Modules/Tests/Test_Feat_Formatting.bas) | [ActionContext](Modules/Core/ActionContext.cls), [CommandExecutionPolicy](Modules/Core/CommandExecutionPolicy.cls), [CommandValidationResult](Modules/Core/CommandValidationResult.cls), [ICommand](Modules/Core/ICommand.cls), [ICommandContext](Modules/Core/ICommandContext.cls), [Infra_CommandSupport](Modules/Infrastructure/Infra_CommandSupport.bas), [Infra_Config](Modules/Infrastructure/Infra_Config.cls), [Infra_Error](Modules/Infrastructure/Infra_Error.cls), [Infra_Interaction](Modules/Infrastructure/Infra_Interaction.bas), [Infra_Undo](Modules/Infrastructure/Infra_Undo.bas) | Prompts for a custom number format code and applies it to the selected range. |
+| **[FeatCmd_ApplyDefaultFormat](Modules/Commands/FeatCmd_ApplyDefaultFormat.cls)** | 52 | [Test_Feat_Formatting](Modules/Tests/Test_Feat_Formatting.bas) | [ActionContext](Modules/Core/ActionContext.cls), [CommandExecutionPolicy](Modules/Core/CommandExecutionPolicy.cls), [CommandValidationResult](Modules/Core/CommandValidationResult.cls), [ICommand](Modules/Core/ICommand.cls), [ICommandContext](Modules/Core/ICommandContext.cls), [Infra_CommandSupport](Modules/Infrastructure/Infra_CommandSupport.bas), [Infra_Config](Modules/Infrastructure/Infra_Config.cls), [Infra_Error](Modules/Infrastructure/Infra_Error.cls), [Infra_Undo](Modules/Infrastructure/Infra_Undo.bas) | Applies the default number format to the selected range instantly. |
+| **[FeatCmd_Backspace](Modules/Commands/FeatCmd_Backspace.cls)** | 50 | None | [ActionContext](Modules/Core/ActionContext.cls), [CommandExecutionPolicy](Modules/Core/CommandExecutionPolicy.cls), [CommandValidationResult](Modules/Core/CommandValidationResult.cls), [ICommand](Modules/Core/ICommand.cls), [ICommandContext](Modules/Core/ICommandContext.cls), [Infra_AppState](Modules/Infrastructure/Infra_AppState.bas), [Infra_CommandSupport](Modules/Infrastructure/Infra_CommandSupport.bas), [Infra_Error](Modules/Infrastructure/Infra_Error.cls), [Infra_Undo](Modules/Infrastructure/Infra_Undo.bas) | Custom handlers for Backspace with protection awareness. |
+| **[FeatCmd_BankStatementCleaner](Modules/Commands/FeatCmd_BankStatementCleaner.cls)** | 223 | [Test_Feat_BankStatementCleaner](Modules/Tests/Test_Feat_BankStatementCleaner.bas) | [ICommand](Modules/Core/ICommand.cls), [ICommandContext](Modules/Core/ICommandContext.cls), [Infra_Error](Modules/Infrastructure/Infra_Error.cls), [Infra_CommandSupport](Modules/Infrastructure/Infra_CommandSupport.bas), [Infra_Interaction](Modules/Infrastructure/Infra_Interaction.bas), [ActionContext](Modules/Core/ActionContext.cls) | Cleans downloaded bank statements for Zoho Books import by trimming rows outside Column E data range and saving. |
+| **[FeatCmd_BreakExternalLinks](Modules/Commands/FeatCmd_BreakExternalLinks.cls)** | 470 | [Test_Feat_BreakLinks](Modules/Tests/Test_Feat_BreakLinks.bas) | [ActionContext](Modules/Core/ActionContext.cls), [AppContainer](Modules/Infrastructure/AppContainer.cls), [CommandExecutionPolicy](Modules/Core/CommandExecutionPolicy.cls), [CommandValidationResult](Modules/Core/CommandValidationResult.cls), [IBatchProcessor](Modules/Core/IBatchProcessor.cls), [ICommand](Modules/Core/ICommand.cls), [ICommandContext](Modules/Core/ICommandContext.cls), [Infra_BatchProcessor](Modules/Infrastructure/Infra_BatchProcessor.cls), [Infra_CommandSupport](Modules/Infrastructure/Infra_CommandSupport.bas), [Infra_Error](Modules/Infrastructure/Infra_Error.cls), [Infra_Interaction](Modules/Infrastructure/Infra_Interaction.bas), [Infra_Undo](Modules/Infrastructure/Infra_Undo.bas), [Infra_ValueConversion](Modules/Infrastructure/Infra_ValueConversion.bas), [ScopedRequest](Modules/Core/ScopedRequest.cls) | Detects and breaks external Excel links, connections, and external named ranges. |
+| **[FeatCmd_CleanData](Modules/Commands/FeatCmd_CleanData.cls)** | 655 | [Test_Feat_CleanData](Modules/Tests/Test_Feat_CleanData.bas), [Test_Feat_General](Modules/Tests/Test_Feat_General.bas) | [ActionContext](Modules/Core/ActionContext.cls), [AppContainer](Modules/Infrastructure/AppContainer.cls), [CleanDataRequest](Modules/Core/CleanDataRequest.cls), [CommandExecutionPolicy](Modules/Core/CommandExecutionPolicy.cls), [CommandValidationResult](Modules/Core/CommandValidationResult.cls), [IBatchProcessor](Modules/Core/IBatchProcessor.cls), [ICellTransformer](Modules/Core/ICellTransformer.cls), [ICommand](Modules/Core/ICommand.cls), [ICommandContext](Modules/Core/ICommandContext.cls), [Infra_BatchProcessor](Modules/Infrastructure/Infra_BatchProcessor.cls), [Infra_CommandSupport](Modules/Infrastructure/Infra_CommandSupport.bas), [Infra_Error](Modules/Infrastructure/Infra_Error.cls), [Infra_Interaction](Modules/Infrastructure/Infra_Interaction.bas), [Infra_ValueConversion](Modules/Infrastructure/Infra_ValueConversion.bas) | Advanced data cleaning tools (Trim, Clean). |
 | **[FeatCmd_CreateNamedRanges](Modules/Commands/FeatCmd_CreateNamedRanges.cls)** | 688 | [Test_Feat_CreateNamedRanges](Modules/Tests/Test_Feat_CreateNamedRanges.bas) | [ICommand](Modules/Core/ICommand.cls), [ActionContext](Modules/Core/ActionContext.cls), [Infra_Error](Modules/Infrastructure/Infra_Error.cls), [Infra_Undo](Modules/Infrastructure/Infra_Undo.bas), [Infra_Interaction](Modules/Infrastructure/Infra_Interaction.bas), [Infra_CommandSupport](Modules/Infrastructure/Infra_CommandSupport.bas), [Infra_AppStateGuard](Modules/Infrastructure/Infra_AppStateGuard.cls) | Creates Excel named ranges in bulk from non-adjacent value and label ranges. Automatically sanitizes labels. |
-| **[FeatCmd_CreateSheet](Modules/Commands/FeatCmd_CreateSheet.cls)** | 63 | None | None | Creates a new worksheet with a user-supplied name and explicit placement. |
-| **[FeatCmd_Delete](Modules/Commands/FeatCmd_Delete.cls)** | 95 | [Test_Feat_Editing](Modules/Tests/Test_Feat_Editing.bas) | None | Custom handlers for Delete key with protection awareness. |
-| **[FeatCmd_Duplicate](Modules/Commands/FeatCmd_Duplicate.cls)** | 101 | [Test_Feat_General](Modules/Tests/Test_Feat_General.bas) | None | Duplicates the current workbook as a macro-free .xlsx file and lets the user choose where to save it. |
-| **[FeatCmd_ExportImageOrPdf](Modules/Commands/FeatCmd_ExportImageOrPdf.cls)** | 396 | [Test_Feat_Workbook](Modules/Tests/Test_Feat_Workbook.bas) | [Infra_PageSetupBackup](Modules/Infrastructure/Infra_PageSetupBackup.cls) | Exports selected range as a PNG image or high-quality PDF. |
-| **[FeatCmd_FillDown](Modules/Commands/FeatCmd_FillDown.cls)** | 259 | [Test_Feat_Editing](Modules/Tests/Test_Feat_Editing.bas) | None | Intelligent fill-down functionality that respects tables and filtered data. |
-| **[FeatCmd_FillRight](Modules/Commands/FeatCmd_FillRight.cls)** | 259 | [Test_Feat_Editing](Modules/Tests/Test_Feat_Editing.bas) | None | Intelligent fill-right functionality that respects tables and filtered data. |
-| **[FeatCmd_FilterByCell](Modules/Commands/FeatCmd_FilterByCell.cls)** | 214 | [Test_Feat_Editing](Modules/Tests/Test_Feat_Editing.bas) | None | Quick-filter a range based on the value of the active cell. |
+| **[FeatCmd_CreateSheet](Modules/Commands/FeatCmd_CreateSheet.cls)** | 68 | None | [ActionContext](Modules/Core/ActionContext.cls), [AppContainer](Modules/Infrastructure/AppContainer.cls), [CommandExecutionPolicy](Modules/Core/CommandExecutionPolicy.cls), [CommandValidationResult](Modules/Core/CommandValidationResult.cls), [Enums](Modules/Core/Enums.bas), [ICommand](Modules/Core/ICommand.cls), [ICommandContext](Modules/Core/ICommandContext.cls), [Infra_CommandSupport](Modules/Infrastructure/Infra_CommandSupport.bas), [Infra_Error](Modules/Infrastructure/Infra_Error.cls) | Creates a new worksheet with a user-supplied name and explicit placement. |
+| **[FeatCmd_Delete](Modules/Commands/FeatCmd_Delete.cls)** | 96 | [Test_Feat_Editing](Modules/Tests/Test_Feat_Editing.bas) | [ActionContext](Modules/Core/ActionContext.cls), [CommandExecutionPolicy](Modules/Core/CommandExecutionPolicy.cls), [CommandValidationResult](Modules/Core/CommandValidationResult.cls), [ICommand](Modules/Core/ICommand.cls), [ICommandContext](Modules/Core/ICommandContext.cls), [Infra_AppState](Modules/Infrastructure/Infra_AppState.bas), [Infra_CommandSupport](Modules/Infrastructure/Infra_CommandSupport.bas), [Infra_Error](Modules/Infrastructure/Infra_Error.cls), [Infra_Undo](Modules/Infrastructure/Infra_Undo.bas) | Custom handlers for Delete key with protection awareness. |
+| **[FeatCmd_Duplicate](Modules/Commands/FeatCmd_Duplicate.cls)** | 97 | [Test_Feat_General](Modules/Tests/Test_Feat_General.bas) | [ActionContext](Modules/Core/ActionContext.cls), [CommandExecutionPolicy](Modules/Core/CommandExecutionPolicy.cls), [CommandValidationResult](Modules/Core/CommandValidationResult.cls), [ICommand](Modules/Core/ICommand.cls), [ICommandContext](Modules/Core/ICommandContext.cls), [Infra_AppState](Modules/Infrastructure/Infra_AppState.bas), [Infra_CommandSupport](Modules/Infrastructure/Infra_CommandSupport.bas), [Infra_Error](Modules/Infrastructure/Infra_Error.cls), [Infra_Interaction](Modules/Infrastructure/Infra_Interaction.bas) | Duplicates the current workbook as a macro-free .xlsx file and lets the user choose where to save it. |
+| **[FeatCmd_ExportImageOrPdf](Modules/Commands/FeatCmd_ExportImageOrPdf.cls)** | 400 | [Test_Feat_Workbook](Modules/Tests/Test_Feat_Workbook.bas) | [AppContainer](Modules/Infrastructure/AppContainer.cls), [Infra_PageSetupBackup](Modules/Infrastructure/Infra_PageSetupBackup.cls) | Exports selected range as a PNG image or high-quality PDF. |
+| **[FeatCmd_FillDown](Modules/Commands/FeatCmd_FillDown.cls)** | 260 | [Test_Feat_Editing](Modules/Tests/Test_Feat_Editing.bas) | [ActionContext](Modules/Core/ActionContext.cls), [CommandExecutionPolicy](Modules/Core/CommandExecutionPolicy.cls), [CommandValidationResult](Modules/Core/CommandValidationResult.cls), [ICommand](Modules/Core/ICommand.cls), [ICommandContext](Modules/Core/ICommandContext.cls), [Infra_CommandSupport](Modules/Infrastructure/Infra_CommandSupport.bas), [Infra_Config](Modules/Infrastructure/Infra_Config.cls), [Infra_Error](Modules/Infrastructure/Infra_Error.cls), [Infra_Undo](Modules/Infrastructure/Infra_Undo.bas) | Intelligent fill-down functionality that respects tables and filtered data. |
+| **[FeatCmd_FillRight](Modules/Commands/FeatCmd_FillRight.cls)** | 260 | [Test_Feat_Editing](Modules/Tests/Test_Feat_Editing.bas) | [ActionContext](Modules/Core/ActionContext.cls), [CommandExecutionPolicy](Modules/Core/CommandExecutionPolicy.cls), [CommandValidationResult](Modules/Core/CommandValidationResult.cls), [ICommand](Modules/Core/ICommand.cls), [ICommandContext](Modules/Core/ICommandContext.cls), [Infra_CommandSupport](Modules/Infrastructure/Infra_CommandSupport.bas), [Infra_Config](Modules/Infrastructure/Infra_Config.cls), [Infra_Error](Modules/Infrastructure/Infra_Error.cls), [Infra_Undo](Modules/Infrastructure/Infra_Undo.bas) | Intelligent fill-right functionality that respects tables and filtered data. |
+| **[FeatCmd_FilterByCell](Modules/Commands/FeatCmd_FilterByCell.cls)** | 215 | [Test_Feat_Editing](Modules/Tests/Test_Feat_Editing.bas) | [ActionContext](Modules/Core/ActionContext.cls), [CommandExecutionPolicy](Modules/Core/CommandExecutionPolicy.cls), [CommandValidationResult](Modules/Core/CommandValidationResult.cls), [ICommand](Modules/Core/ICommand.cls), [ICommandContext](Modules/Core/ICommandContext.cls), [Infra_CommandSupport](Modules/Infrastructure/Infra_CommandSupport.bas), [Infra_Error](Modules/Infrastructure/Infra_Error.cls), [Infra_Interaction](Modules/Infrastructure/Infra_Interaction.bas) | Quick-filter a range based on the value of the active cell. |
 | **[FeatCmd_FinancialModelling](Modules/Commands/FeatCmd_FinancialModelling.cls)** | 407 | [Test_Feat_FinancialModelling](Modules/Tests/Test_Feat_FinancialModelling.bas) | [ICommand](Modules/Core/ICommand.cls), [IBatchProcessor](Modules/Core/IBatchProcessor.cls), [ActionContext](Modules/Core/ActionContext.cls), [ScopedRequest](Modules/Core/ScopedRequest.cls), [Infra_Error](Modules/Infrastructure/Infra_Error.cls), [Infra_Undo](Modules/Infrastructure/Infra_Undo.bas), [Infra_Progress](Modules/Infrastructure/Infra_Progress.bas), [Infra_Interaction](Modules/Infrastructure/Infra_Interaction.bas), [Infra_CommandSupport](Modules/Infrastructure/Infra_CommandSupport.bas), [Infra_BatchProcessor](Modules/Infrastructure/Infra_BatchProcessor.cls) | Auto-formatter applying the industry standard financial modeling coloring scheme to cells. |
 | **[FeatCmd_ForceNumber](Modules/Commands/FeatCmd_ForceNumber.cls)** | 85 | [Test_Feat_General](Modules/Tests/Test_Feat_General.bas) | [ICommand](Modules/Core/ICommand.cls), [IBatchProcessor](Modules/Core/IBatchProcessor.cls), [ICellTransformer](Modules/Core/ICellTransformer.cls), [ActionContext](Modules/Core/ActionContext.cls), [Infra_Error](Modules/Infrastructure/Infra_Error.cls), [Infra_Undo](Modules/Infrastructure/Infra_Undo.bas), [Infra_Progress](Modules/Infrastructure/Infra_Progress.bas), [Infra_Interaction](Modules/Infrastructure/Infra_Interaction.bas), [Infra_Config](Modules/Infrastructure/Infra_Config.cls) | Forces text-formatted numbers in the selection to become actual numeric values. |
-| **[FeatCmd_FormatRange](Modules/Commands/FeatCmd_FormatRange.cls)** | 202 | [Test_Feat_Formatting](Modules/Tests/Test_Feat_Formatting.bas) | None | Bulk formatting tools for tables, custom numbering, and specialized pasting. |
-| **[FeatCmd_HelloWorld](Modules/Commands/FeatCmd_HelloWorld.cls)** | 69 | None | [ICommand](Modules/Core/ICommand.cls), [ICommandContext](Modules/Core/ICommandContext.cls), [Infra_Error](Modules/Infrastructure/Infra_Error.cls), [Infra_CommandSupport](Modules/Infrastructure/Infra_CommandSupport.bas), [Infra_Undo](Modules/Infrastructure/Infra_Undo.bas) | Puts Hello World in the active cell of the active worksheet. |
-| **[FeatCmd_HighlightData](Modules/Commands/FeatCmd_HighlightData.cls)** | 754 | [Test_Feat_HighlightData](Modules/Tests/Test_Feat_HighlightData.bas) | [ICommand](Modules/Core/ICommand.cls), [ActionContext](Modules/Core/ActionContext.cls), [HighlightDataRequest](Modules/Core/HighlightDataRequest.cls), [Infra_Error](Modules/Infrastructure/Infra_Error.cls), [Infra_Undo](Modules/Infrastructure/Infra_Undo.bas), [Infra_Progress](Modules/Infrastructure/Infra_Progress.bas), [Infra_Interaction](Modules/Infrastructure/Infra_Interaction.bas) | Advanced data highlighting tools (Inconsistent Formulas, Duplicates). |
-| **[FeatCmd_MakePermanent](Modules/Commands/FeatCmd_MakePermanent.cls)** | 62 | [Test_Feat_Editing](Modules/Tests/Test_Feat_Editing.bas) | None | Converts selection to values. |
-| **[FeatCmd_ModifyData](Modules/Commands/FeatCmd_ModifyData.cls)** | 486 | [Test_Feat_General](Modules/Tests/Test_Feat_General.bas), [Test_Feat_ModifyData](Modules/Tests/Test_Feat_ModifyData.bas) | [ICommand](Modules/Core/ICommand.cls), [ActionContext](Modules/Core/ActionContext.cls), [ModifyDataRequest](Modules/Core/ModifyDataRequest.cls), [Infra_Error](Modules/Infrastructure/Infra_Error.cls), [Infra_Undo](Modules/Infrastructure/Infra_Undo.bas), [Infra_Progress](Modules/Infrastructure/Infra_Progress.bas), [Infra_Interaction](Modules/Infrastructure/Infra_Interaction.bas), [Infra_Config](Modules/Infrastructure/Infra_Config.cls) | Modification tools for selected ranges (Casing: UPPER/lower/Proper, Date Standardization using custom patterns). |
-| **[FeatCmd_PasteFormat](Modules/Commands/FeatCmd_PasteFormat.cls)** | 137 | [Test_Feat_Formatting](Modules/Tests/Test_Feat_Formatting.bas) | None | Pastes cell formatting only. Requires user to have copied something first. |
-| **[FeatCmd_SeparateSheet](Modules/Commands/FeatCmd_SeparateSheet.cls)** | 211 | None | None | Separates worksheets from the active workbook into a new or existing target workbook (Copy or Cut). |
+| **[FeatCmd_FormatRange](Modules/Commands/FeatCmd_FormatRange.cls)** | 203 | [Test_Feat_Formatting](Modules/Tests/Test_Feat_Formatting.bas) | [ActionContext](Modules/Core/ActionContext.cls), [CommandExecutionPolicy](Modules/Core/CommandExecutionPolicy.cls), [CommandValidationResult](Modules/Core/CommandValidationResult.cls), [ICommand](Modules/Core/ICommand.cls), [ICommandContext](Modules/Core/ICommandContext.cls), [Infra_CommandSupport](Modules/Infrastructure/Infra_CommandSupport.bas), [Infra_Config](Modules/Infrastructure/Infra_Config.cls), [Infra_Error](Modules/Infrastructure/Infra_Error.cls), [Infra_Interaction](Modules/Infrastructure/Infra_Interaction.bas), [Infra_Progress](Modules/Infrastructure/Infra_Progress.bas), [Infra_Undo](Modules/Infrastructure/Infra_Undo.bas) | Bulk formatting tools for tables, custom numbering, and specialized pasting. |
+| **[FeatCmd_HighlightData](Modules/Commands/FeatCmd_HighlightData.cls)** | 758 | [Test_Feat_HighlightData](Modules/Tests/Test_Feat_HighlightData.bas) | [AppContainer](Modules/Infrastructure/AppContainer.cls), [ICommand](Modules/Core/ICommand.cls), [ActionContext](Modules/Core/ActionContext.cls), [HighlightDataRequest](Modules/Core/HighlightDataRequest.cls), [Infra_Error](Modules/Infrastructure/Infra_Error.cls), [Infra_Undo](Modules/Infrastructure/Infra_Undo.bas), [Infra_Progress](Modules/Infrastructure/Infra_Progress.bas), [Infra_Interaction](Modules/Infrastructure/Infra_Interaction.bas) | Advanced data highlighting tools (Inconsistent Formulas, Duplicates). |
+| **[FeatCmd_MakePermanent](Modules/Commands/FeatCmd_MakePermanent.cls)** | 63 | [Test_Feat_Editing](Modules/Tests/Test_Feat_Editing.bas) | [ActionContext](Modules/Core/ActionContext.cls), [CommandExecutionPolicy](Modules/Core/CommandExecutionPolicy.cls), [CommandValidationResult](Modules/Core/CommandValidationResult.cls), [ICommand](Modules/Core/ICommand.cls), [ICommandContext](Modules/Core/ICommandContext.cls), [Infra_CommandSupport](Modules/Infrastructure/Infra_CommandSupport.bas), [Infra_Error](Modules/Infrastructure/Infra_Error.cls), [Infra_Progress](Modules/Infrastructure/Infra_Progress.bas), [Infra_Undo](Modules/Infrastructure/Infra_Undo.bas), [Infra_ValueConversion](Modules/Infrastructure/Infra_ValueConversion.bas) | Converts selection to values. |
+| **[FeatCmd_ModifyData](Modules/Commands/FeatCmd_ModifyData.cls)** | 490 | [Test_Feat_General](Modules/Tests/Test_Feat_General.bas), [Test_Feat_ModifyData](Modules/Tests/Test_Feat_ModifyData.bas) | [AppContainer](Modules/Infrastructure/AppContainer.cls), [ICommand](Modules/Core/ICommand.cls), [ActionContext](Modules/Core/ActionContext.cls), [ModifyDataRequest](Modules/Core/ModifyDataRequest.cls), [Infra_Error](Modules/Infrastructure/Infra_Error.cls), [Infra_Undo](Modules/Infrastructure/Infra_Undo.bas), [Infra_Progress](Modules/Infrastructure/Infra_Progress.bas), [Infra_Interaction](Modules/Infrastructure/Infra_Interaction.bas), [Infra_Config](Modules/Infrastructure/Infra_Config.cls) | Modification tools for selected ranges (Casing: UPPER/lower/Proper, Date Standardization using custom patterns). |
+| **[FeatCmd_PasteFormat](Modules/Commands/FeatCmd_PasteFormat.cls)** | 138 | [Test_Feat_Formatting](Modules/Tests/Test_Feat_Formatting.bas) | [ActionContext](Modules/Core/ActionContext.cls), [CommandExecutionPolicy](Modules/Core/CommandExecutionPolicy.cls), [CommandValidationResult](Modules/Core/CommandValidationResult.cls), [ICommand](Modules/Core/ICommand.cls), [ICommandContext](Modules/Core/ICommandContext.cls), [Infra_CommandSupport](Modules/Infrastructure/Infra_CommandSupport.bas), [Infra_Error](Modules/Infrastructure/Infra_Error.cls), [Infra_Interaction](Modules/Infrastructure/Infra_Interaction.bas), [Infra_Undo](Modules/Infrastructure/Infra_Undo.bas) | Pastes cell formatting only. Requires user to have copied something first. |
+| **[FeatCmd_SeparateSheet](Modules/Commands/FeatCmd_SeparateSheet.cls)** | 212 | None | [ActionContext](Modules/Core/ActionContext.cls), [CommandExecutionPolicy](Modules/Core/CommandExecutionPolicy.cls), [CommandValidationResult](Modules/Core/CommandValidationResult.cls), [ICommand](Modules/Core/ICommand.cls), [ICommandContext](Modules/Core/ICommandContext.cls), [Infra_AppState](Modules/Infrastructure/Infra_AppState.bas), [Infra_AppStateGuard](Modules/Infrastructure/Infra_AppStateGuard.cls), [Infra_CommandSupport](Modules/Infrastructure/Infra_CommandSupport.bas), [Infra_Error](Modules/Infrastructure/Infra_Error.cls), [Infra_Interaction](Modules/Infrastructure/Infra_Interaction.bas) | Separates worksheets from the active workbook into a new or existing target workbook (Copy or Cut). |
 | **[FeatCmd_ShowHelpCenter](Modules/Commands/FeatCmd_ShowHelpCenter.cls)** | 40 | None | [ICommand](Modules/Core/ICommand.cls), [ICommandContext](Modules/Core/ICommandContext.cls), [Infra_Hotkeys](Modules/Infrastructure/Infra_Hotkeys.bas), [Infra_Error](Modules/Infrastructure/Infra_Error.cls) | Displays the Beaver Help Center dialog containing hotkey shortcuts and UDF details (e.g. XFilter). |
-| **[FeatCmd_StaticSheetWorkbook](Modules/Commands/FeatCmd_StaticSheetWorkbook.cls)** | 146 | [Test_Feat_General](Modules/Tests/Test_Feat_General.bas), [Test_Feat_Workbook](Modules/Tests/Test_Feat_Workbook.bas) | None | Converts formulas (including spills) to static values across active sheet or whole workbook. |
+| **[FeatCmd_StaticSheetWorkbook](Modules/Commands/FeatCmd_StaticSheetWorkbook.cls)** | 151 | [Test_Feat_General](Modules/Tests/Test_Feat_General.bas), [Test_Feat_Workbook](Modules/Tests/Test_Feat_Workbook.bas) | [ActionContext](Modules/Core/ActionContext.cls), [AppContainer](Modules/Infrastructure/AppContainer.cls), [CommandExecutionPolicy](Modules/Core/CommandExecutionPolicy.cls), [CommandValidationResult](Modules/Core/CommandValidationResult.cls), [IBatchProcessor](Modules/Core/IBatchProcessor.cls), [ICommand](Modules/Core/ICommand.cls), [ICommandContext](Modules/Core/ICommandContext.cls), [Infra_BatchProcessor](Modules/Infrastructure/Infra_BatchProcessor.cls), [Infra_CommandSupport](Modules/Infrastructure/Infra_CommandSupport.bas), [Infra_Config](Modules/Infrastructure/Infra_Config.cls), [Infra_Error](Modules/Infrastructure/Infra_Error.cls), [Infra_Interaction](Modules/Infrastructure/Infra_Interaction.bas), [Infra_ValueConversion](Modules/Infrastructure/Infra_ValueConversion.bas), [ScopedRequest](Modules/Core/ScopedRequest.cls) | Converts formulas (including spills) to static values across active sheet or whole workbook. |
 | **[FeatCmd_TableOfContents](Modules/Commands/FeatCmd_TableOfContents.cls)** | 278 | [Test_Feat_Workbook](Modules/Tests/Test_Feat_Workbook.bas) | [ICommand](Modules/Core/ICommand.cls), [ICommandContext](Modules/Core/ICommandContext.cls), [Infra_Error](Modules/Infrastructure/Infra_Error.cls), [Infra_CommandSupport](Modules/Infrastructure/Infra_CommandSupport.bas), [Infra_Config](Modules/Infrastructure/Infra_Config.cls), [Infra_Interaction](Modules/Infrastructure/Infra_Interaction.bas) | Generates a hyperlinked Table of Contents sheet in the active workbook. |
 | **[FeatCmd_UnmergeFill](Modules/Commands/FeatCmd_UnmergeFill.cls)** | 161 | [Test_Feat_General](Modules/Tests/Test_Feat_General.bas) | [ICommand](Modules/Core/ICommand.cls), [ActionContext](Modules/Core/ActionContext.cls), [Infra_Error](Modules/Infrastructure/Infra_Error.cls), [Infra_Undo](Modules/Infrastructure/Infra_Undo.bas), [Infra_Progress](Modules/Infrastructure/Infra_Progress.bas), [Infra_Interaction](Modules/Infrastructure/Infra_Interaction.bas), [Infra_Config](Modules/Infrastructure/Infra_Config.cls) | Unmerges cells and fills the top-left value across the unmerged area. |
-| **[FeatCmd_Wrap](Modules/Commands/FeatCmd_Wrap.cls)** | 758 | [Test_Feat_Wrap](Modules/Tests/Test_Feat_Wrap.bas) | [ICommand](Modules/Core/ICommand.cls), [Infra_CommandSupport](Modules/Infrastructure/Infra_CommandSupport.bas), [Infra_Interaction](Modules/Infrastructure/Infra_Interaction.bas), [Infra_Undo](Modules/Infrastructure/Infra_Undo.bas), [Infra_Error](Modules/Infrastructure/Infra_Error.cls) | Wraps the current selection by either applying a typed pattern or reusing a wrapper formula from another cell. |
+| **[FeatCmd_Wrap](Modules/Commands/FeatCmd_Wrap.cls)** | 758 | [Test_Feat_Wrap](Modules/Tests/Test_Feat_Wrap.bas) | [AppContainer](Modules/Infrastructure/AppContainer.cls), [ICommand](Modules/Core/ICommand.cls), [Infra_CommandSupport](Modules/Infrastructure/Infra_CommandSupport.bas), [Infra_Interaction](Modules/Infrastructure/Infra_Interaction.bas), [Infra_Undo](Modules/Infrastructure/Infra_Undo.bas), [Infra_Error](Modules/Infrastructure/Infra_Error.cls) | Wraps the current selection by either applying a typed pattern or reusing a wrapper formula from another cell. |
 
 ### Infrastructure Layer
 
 | Module | LOC | Used By (Fan-In) | Dependencies (Fan-Out) | Description |
 | :--- | :---: | :--- | :--- | :--- |
-| **[AppContainer](Modules/Infrastructure/AppContainer.cls)** | 136 | [Infra_Bootstrap](Modules/Infrastructure/Infra_Bootstrap.bas), [Test_CommandInfrastructure](Modules/Tests/Test_CommandInfrastructure.bas), [Test_Feat_BreakLinks](Modules/Tests/Test_Feat_BreakLinks.bas), [Test_Feat_CleanData](Modules/Tests/Test_Feat_CleanData.bas), [Test_Feat_CreateNamedRanges](Modules/Tests/Test_Feat_CreateNamedRanges.bas), [Test_Feat_Editing](Modules/Tests/Test_Feat_Editing.bas), [Test_Feat_FinancialModelling](Modules/Tests/Test_Feat_FinancialModelling.bas), [Test_Feat_Formatting](Modules/Tests/Test_Feat_Formatting.bas), [Test_Feat_General](Modules/Tests/Test_Feat_General.bas), [Test_Feat_HighlightData](Modules/Tests/Test_Feat_HighlightData.bas), [Test_Feat_ModifyData](Modules/Tests/Test_Feat_ModifyData.bas), [Test_Feat_Workbook](Modules/Tests/Test_Feat_Workbook.bas), [Test_Feat_Wrap](Modules/Tests/Test_Feat_Wrap.bas), [Test_UI](Modules/Tests/Test_UI.bas), [UI_Hotkeys](Modules/UI/UI_Hotkeys.bas), [UI_Ribbon](Modules/UI/UI_Ribbon.bas) | [IConfig](Modules/Core/IConfig.cls), [Infra_Error](Modules/Infrastructure/Infra_Error.cls), [ExcelContextProvider](Modules/Core/ExcelContextProvider.cls), [BasicCommandContext](Modules/Core/BasicCommandContext.cls), [Infra_CommandRegistry](Modules/Infrastructure/Infra_CommandRegistry.bas), [Infra_Bootstrap](Modules/Infrastructure/Infra_Bootstrap.bas) | Central Dependency Injection container / Service Locator. Uses PredeclaredId = True for global singleton access. |
-| **[Infra_AppState](Modules/Infrastructure/Infra_AppState.bas)** | 210 | [Infra_CommandSupport](Modules/Infrastructure/Infra_CommandSupport.bas), [UI_DialogExport](Modules/UI/UI_DialogExport.bas) | [Infra_Config](Modules/Infrastructure/Infra_Config.cls), [ActionContext](Modules/Core/ActionContext.cls), [Infra_Error](Modules/Infrastructure/Infra_Error.cls) | Shared helpers: consistent error dialogs, selection guards, Desktop path retrieval, and file system utilities. |
-| **[Infra_AppStateGuard](Modules/Infrastructure/Infra_AppStateGuard.cls)** | 160 | [FeatCmd_CreateNamedRanges](Modules/Commands/FeatCmd_CreateNamedRanges.cls), [Infra_FilterAppState](Modules/Infrastructure/Infra_FilterAppState.cls) | None | RAII-style wrapper for Excel's global application state. |
-| **[Infra_BatchProcessor](Modules/Infrastructure/Infra_BatchProcessor.cls)** | 136 | [FeatCmd_FinancialModelling](Modules/Commands/FeatCmd_FinancialModelling.cls) | [IBatchProcessor](Modules/Core/IBatchProcessor.cls), [ActionContext](Modules/Core/ActionContext.cls), [Infra_Progress](Modules/Infrastructure/Infra_Progress.bas), [Infra_Undo](Modules/Infrastructure/Infra_Undo.bas), [Infra_Error](Modules/Infrastructure/Infra_Error.cls), [Infra_CommandSupport](Modules/Infrastructure/Infra_CommandSupport.bas), [Infra_Interaction](Modules/Infrastructure/Infra_Interaction.bas) | Centralized engine for executing scoped workbook/sheet/range batch operations with unified progress, undo, and state management. |
+| **[AppContainer](Modules/Infrastructure/AppContainer.cls)** | 136 | [FeatCmd_BreakExternalLinks](Modules/Commands/FeatCmd_BreakExternalLinks.cls), [FeatCmd_CleanData](Modules/Commands/FeatCmd_CleanData.cls), [FeatCmd_CreateSheet](Modules/Commands/FeatCmd_CreateSheet.cls), [FeatCmd_ExportImageOrPdf](Modules/Commands/FeatCmd_ExportImageOrPdf.cls), [FeatCmd_HighlightData](Modules/Commands/FeatCmd_HighlightData.cls), [FeatCmd_ModifyData](Modules/Commands/FeatCmd_ModifyData.cls), [FeatCmd_StaticSheetWorkbook](Modules/Commands/FeatCmd_StaticSheetWorkbook.cls), [FeatCmd_Wrap](Modules/Commands/FeatCmd_Wrap.cls), [Infra_Bootstrap](Modules/Infrastructure/Infra_Bootstrap.bas), [Test_CommandInfrastructure](Modules/Tests/Test_CommandInfrastructure.bas), [Test_Feat_BreakLinks](Modules/Tests/Test_Feat_BreakLinks.bas), [Test_Feat_CleanData](Modules/Tests/Test_Feat_CleanData.bas), [Test_Feat_CreateNamedRanges](Modules/Tests/Test_Feat_CreateNamedRanges.bas), [Test_Feat_Editing](Modules/Tests/Test_Feat_Editing.bas), [Test_Feat_FinancialModelling](Modules/Tests/Test_Feat_FinancialModelling.bas), [Test_Feat_Formatting](Modules/Tests/Test_Feat_Formatting.bas), [Test_Feat_General](Modules/Tests/Test_Feat_General.bas), [Test_Feat_HighlightData](Modules/Tests/Test_Feat_HighlightData.bas), [Test_Feat_ModifyData](Modules/Tests/Test_Feat_ModifyData.bas), [Test_Feat_Workbook](Modules/Tests/Test_Feat_Workbook.bas), [Test_Feat_Wrap](Modules/Tests/Test_Feat_Wrap.bas), [Test_UI](Modules/Tests/Test_UI.bas), [UI_Hotkeys](Modules/UI/UI_Hotkeys.bas), [UI_Ribbon](Modules/UI/UI_Ribbon.bas) | [IConfig](Modules/Core/IConfig.cls), [Infra_Error](Modules/Infrastructure/Infra_Error.cls), [ExcelContextProvider](Modules/Core/ExcelContextProvider.cls), [BasicCommandContext](Modules/Core/BasicCommandContext.cls), [Infra_CommandRegistry](Modules/Infrastructure/Infra_CommandRegistry.bas), [Infra_Bootstrap](Modules/Infrastructure/Infra_Bootstrap.bas) | Central Dependency Injection container / Service Locator. Uses PredeclaredId = True for global singleton access. |
+| **[CommandInvoker](Modules/Infrastructure/CommandInvoker.cls)** | 125 | None | [ICommand](Modules/Core/ICommand.cls), [ICommandContext](Modules/Core/ICommandContext.cls), [CommandValidationResult](Modules/Core/CommandValidationResult.cls), [ICommandFilter](Modules/Core/ICommandFilter.cls), [Infra_Error](Modules/Infrastructure/Infra_Error.cls), [Infra_Diagnostics](Modules/Infrastructure/Infra_Diagnostics.bas), [Infra_Cache](Modules/Infrastructure/Infra_Cache.cls), [Infra_Undo](Modules/Infrastructure/Infra_Undo.bas), [Infra_CommandSupport](Modules/Infrastructure/Infra_CommandSupport.bas), [Infra_FilterAppState](Modules/Infrastructure/Infra_FilterAppState.cls) | Centralized pipeline for executing commands. Handles guards and errors. |
+| **[Infra_AppState](Modules/Infrastructure/Infra_AppState.bas)** | 210 | [FeatCmd_AddSheet](Modules/Commands/FeatCmd_AddSheet.cls), [FeatCmd_Backspace](Modules/Commands/FeatCmd_Backspace.cls), [FeatCmd_Delete](Modules/Commands/FeatCmd_Delete.cls), [FeatCmd_Duplicate](Modules/Commands/FeatCmd_Duplicate.cls), [FeatCmd_SeparateSheet](Modules/Commands/FeatCmd_SeparateSheet.cls), [Infra_AppStateGuard](Modules/Infrastructure/Infra_AppStateGuard.cls), [Infra_CommandSupport](Modules/Infrastructure/Infra_CommandSupport.bas), [UI_DialogExport](Modules/UI/UI_DialogExport.bas) | [Infra_Config](Modules/Infrastructure/Infra_Config.cls), [ActionContext](Modules/Core/ActionContext.cls), [Infra_Error](Modules/Infrastructure/Infra_Error.cls) | Shared helpers: consistent error dialogs, selection guards, Desktop path retrieval, and file system utilities. |
+| **[Infra_AppStateGuard](Modules/Infrastructure/Infra_AppStateGuard.cls)** | 161 | [FeatCmd_AddSheet](Modules/Commands/FeatCmd_AddSheet.cls), [FeatCmd_CreateNamedRanges](Modules/Commands/FeatCmd_CreateNamedRanges.cls), [FeatCmd_SeparateSheet](Modules/Commands/FeatCmd_SeparateSheet.cls), [Infra_FilterAppState](Modules/Infrastructure/Infra_FilterAppState.cls) | [Infra_AppState](Modules/Infrastructure/Infra_AppState.bas), [Infra_Error](Modules/Infrastructure/Infra_Error.cls) | RAII-style wrapper for Excel's global application state. |
+| **[Infra_BatchProcessor](Modules/Infrastructure/Infra_BatchProcessor.cls)** | 136 | [FeatCmd_BreakExternalLinks](Modules/Commands/FeatCmd_BreakExternalLinks.cls), [FeatCmd_CleanData](Modules/Commands/FeatCmd_CleanData.cls), [FeatCmd_FinancialModelling](Modules/Commands/FeatCmd_FinancialModelling.cls), [FeatCmd_StaticSheetWorkbook](Modules/Commands/FeatCmd_StaticSheetWorkbook.cls) | [IBatchProcessor](Modules/Core/IBatchProcessor.cls), [ActionContext](Modules/Core/ActionContext.cls), [Infra_Progress](Modules/Infrastructure/Infra_Progress.bas), [Infra_Undo](Modules/Infrastructure/Infra_Undo.bas), [Infra_Error](Modules/Infrastructure/Infra_Error.cls), [Infra_CommandSupport](Modules/Infrastructure/Infra_CommandSupport.bas), [Infra_Interaction](Modules/Infrastructure/Infra_Interaction.bas) | Centralized engine for executing scoped workbook/sheet/range batch operations with unified progress, undo, and state management. |
 | **[Infra_Bootstrap](Modules/Infrastructure/Infra_Bootstrap.bas)** | 101 | [AppContainer](Modules/Infrastructure/AppContainer.cls) | [AppContainer](Modules/Infrastructure/AppContainer.cls), [Infra_Config](Modules/Infrastructure/Infra_Config.cls), [Infra_Error](Modules/Infrastructure/Infra_Error.cls), [Infra_Hotkeys](Modules/Infrastructure/Infra_Hotkeys.bas), [ExcelContextProvider](Modules/Core/ExcelContextProvider.cls), [Lib_UdfRegistry](Modules/Libraries/Lib_UdfRegistry.bas) | Centralized startup and shutdown workflow for the add-in host. |
-| **[Infra_Cache](Modules/Infrastructure/Infra_Cache.cls)** | 67 | None | None | Transient shared in-memory cache for commands and evaluations. |
+| **[Infra_Cache](Modules/Infrastructure/Infra_Cache.cls)** | 67 | [CommandInvoker](Modules/Infrastructure/CommandInvoker.cls) | None | Transient shared in-memory cache for commands and evaluations. |
 | **[Infra_CommandRegistry](Modules/Infrastructure/Infra_CommandRegistry.bas)** | 250 | [AppContainer](Modules/Infrastructure/AppContainer.cls), [Test_CommandInfrastructure](Modules/Tests/Test_CommandInfrastructure.bas) | [ICommand](Modules/Core/ICommand.cls) | Generated command registry mapping entry macros and command names to command classes. |
-| **[Infra_CommandSupport](Modules/Infrastructure/Infra_CommandSupport.bas)** | 1380 | [FeatCmd_BankStatementCleaner](Modules/Commands/FeatCmd_BankStatementCleaner.cls), [FeatCmd_CreateNamedRanges](Modules/Commands/FeatCmd_CreateNamedRanges.cls), [FeatCmd_FinancialModelling](Modules/Commands/FeatCmd_FinancialModelling.cls), [FeatCmd_HelloWorld](Modules/Commands/FeatCmd_HelloWorld.cls), [FeatCmd_TableOfContents](Modules/Commands/FeatCmd_TableOfContents.cls), [FeatCmd_Wrap](Modules/Commands/FeatCmd_Wrap.cls), [Infra_BatchProcessor](Modules/Infrastructure/Infra_BatchProcessor.cls), [Infra_FilterAppState](Modules/Infrastructure/Infra_FilterAppState.cls) | [Infra_AppState](Modules/Infrastructure/Infra_AppState.bas), [Infra_Error](Modules/Infrastructure/Infra_Error.cls), [ICommandContext](Modules/Core/ICommandContext.cls), [ActionContext](Modules/Core/ActionContext.cls), [CommandExecutionPolicy](Modules/Core/CommandExecutionPolicy.cls), [CommandValidationResult](Modules/Core/CommandValidationResult.cls), [Infra_Interaction](Modules/Infrastructure/Infra_Interaction.bas) | Shared helpers for command validation, execution policy, and typed command context access. |
-| **[Infra_Config](Modules/Infrastructure/Infra_Config.cls)** | 483 | [FeatCmd_ForceNumber](Modules/Commands/FeatCmd_ForceNumber.cls), [FeatCmd_ModifyData](Modules/Commands/FeatCmd_ModifyData.cls), [FeatCmd_TableOfContents](Modules/Commands/FeatCmd_TableOfContents.cls), [FeatCmd_UnmergeFill](Modules/Commands/FeatCmd_UnmergeFill.cls), [Infra_AppState](Modules/Infrastructure/Infra_AppState.bas), [Infra_Bootstrap](Modules/Infrastructure/Infra_Bootstrap.bas), [Infra_Error](Modules/Infrastructure/Infra_Error.cls), [Infra_Hotkeys](Modules/Infrastructure/Infra_Hotkeys.bas), [Infra_Interaction](Modules/Infrastructure/Infra_Interaction.bas), [Infra_RibbonManager](Modules/Infrastructure/Infra_RibbonManager.bas), [Test_Runner](Modules/Tests/Test_Runner.bas), [UI_DialogExport](Modules/UI/UI_DialogExport.bas), [UI_DialogShared](Modules/UI/UI_DialogShared.bas), [UI_HelpCenter](Modules/UI/UI_HelpCenter.frm), [UI_Ribbon](Modules/UI/UI_Ribbon.bas) | [Lib_JsonConverter](Modules/Libraries/Lib_JsonConverter.bas), [Infra_ConfigModel](Modules/Infrastructure/Infra_ConfigModel.cls), [Infra_HotkeyDefinition](Modules/Infrastructure/Infra_HotkeyDefinition.cls), [Infra_Error](Modules/Infrastructure/Infra_Error.cls), [Infra_Diagnostics](Modules/Infrastructure/Infra_Diagnostics.bas) | Central registry for all shared constants, now loaded from config.json. |
-| **[Infra_ConfigManifest](Modules/Infrastructure/Infra_ConfigManifest.bas)** | 153 | [Infra_HotkeyRegistry](Modules/Infrastructure/Infra_HotkeyRegistry.bas) | [Infra_Error](Modules/Infrastructure/Infra_Error.cls), [Infra_HotkeyDefinition](Modules/Infrastructure/Infra_HotkeyDefinition.cls) | Compiled configuration manifest generated automatically from features.json and config.json. |
+| **[Infra_CommandSupport](Modules/Infrastructure/Infra_CommandSupport.bas)** | 1465 | [FeatCmd_AddSheet](Modules/Commands/FeatCmd_AddSheet.cls), [FeatCmd_ApplyCustomNumberFormat](Modules/Commands/FeatCmd_ApplyCustomNumberFormat.cls), [FeatCmd_ApplyDefaultFormat](Modules/Commands/FeatCmd_ApplyDefaultFormat.cls), [FeatCmd_Backspace](Modules/Commands/FeatCmd_Backspace.cls), [FeatCmd_BankStatementCleaner](Modules/Commands/FeatCmd_BankStatementCleaner.cls), [FeatCmd_BreakExternalLinks](Modules/Commands/FeatCmd_BreakExternalLinks.cls), [FeatCmd_CleanData](Modules/Commands/FeatCmd_CleanData.cls), [FeatCmd_CreateNamedRanges](Modules/Commands/FeatCmd_CreateNamedRanges.cls), [FeatCmd_CreateSheet](Modules/Commands/FeatCmd_CreateSheet.cls), [FeatCmd_Delete](Modules/Commands/FeatCmd_Delete.cls), [FeatCmd_Duplicate](Modules/Commands/FeatCmd_Duplicate.cls), [FeatCmd_FillDown](Modules/Commands/FeatCmd_FillDown.cls), [FeatCmd_FillRight](Modules/Commands/FeatCmd_FillRight.cls), [FeatCmd_FilterByCell](Modules/Commands/FeatCmd_FilterByCell.cls), [FeatCmd_FinancialModelling](Modules/Commands/FeatCmd_FinancialModelling.cls), [FeatCmd_FormatRange](Modules/Commands/FeatCmd_FormatRange.cls), [FeatCmd_MakePermanent](Modules/Commands/FeatCmd_MakePermanent.cls), [FeatCmd_PasteFormat](Modules/Commands/FeatCmd_PasteFormat.cls), [FeatCmd_SeparateSheet](Modules/Commands/FeatCmd_SeparateSheet.cls), [FeatCmd_StaticSheetWorkbook](Modules/Commands/FeatCmd_StaticSheetWorkbook.cls), [FeatCmd_TableOfContents](Modules/Commands/FeatCmd_TableOfContents.cls), [FeatCmd_Wrap](Modules/Commands/FeatCmd_Wrap.cls), [CommandInvoker](Modules/Infrastructure/CommandInvoker.cls), [Infra_BatchProcessor](Modules/Infrastructure/Infra_BatchProcessor.cls), [Infra_FilterAppState](Modules/Infrastructure/Infra_FilterAppState.cls) | [Infra_AppState](Modules/Infrastructure/Infra_AppState.bas), [Infra_Error](Modules/Infrastructure/Infra_Error.cls), [ICommandContext](Modules/Core/ICommandContext.cls), [ActionContext](Modules/Core/ActionContext.cls), [CommandExecutionPolicy](Modules/Core/CommandExecutionPolicy.cls), [CommandValidationResult](Modules/Core/CommandValidationResult.cls), [Infra_Interaction](Modules/Infrastructure/Infra_Interaction.bas) | Shared helpers for command validation, execution policy, and typed command context access. |
+| **[Infra_Config](Modules/Infrastructure/Infra_Config.cls)** | 487 | [FeatCmd_ApplyCustomNumberFormat](Modules/Commands/FeatCmd_ApplyCustomNumberFormat.cls), [FeatCmd_ApplyDefaultFormat](Modules/Commands/FeatCmd_ApplyDefaultFormat.cls), [FeatCmd_FillDown](Modules/Commands/FeatCmd_FillDown.cls), [FeatCmd_FillRight](Modules/Commands/FeatCmd_FillRight.cls), [FeatCmd_ForceNumber](Modules/Commands/FeatCmd_ForceNumber.cls), [FeatCmd_FormatRange](Modules/Commands/FeatCmd_FormatRange.cls), [FeatCmd_ModifyData](Modules/Commands/FeatCmd_ModifyData.cls), [FeatCmd_StaticSheetWorkbook](Modules/Commands/FeatCmd_StaticSheetWorkbook.cls), [FeatCmd_TableOfContents](Modules/Commands/FeatCmd_TableOfContents.cls), [FeatCmd_UnmergeFill](Modules/Commands/FeatCmd_UnmergeFill.cls), [Infra_AppState](Modules/Infrastructure/Infra_AppState.bas), [Infra_Bootstrap](Modules/Infrastructure/Infra_Bootstrap.bas), [Infra_Error](Modules/Infrastructure/Infra_Error.cls), [Infra_Hotkeys](Modules/Infrastructure/Infra_Hotkeys.bas), [Infra_Interaction](Modules/Infrastructure/Infra_Interaction.bas), [Test_Runner](Modules/Tests/Test_Runner.bas), [UI_DialogExport](Modules/UI/UI_DialogExport.bas), [UI_DialogShared](Modules/UI/UI_DialogShared.bas), [UI_HelpCenter](Modules/UI/UI_HelpCenter.frm), [UI_Ribbon](Modules/UI/UI_Ribbon.bas) | [Lib_JsonConverter](Modules/Libraries/Lib_JsonConverter.bas), [Infra_ConfigModel](Modules/Infrastructure/Infra_ConfigModel.cls), [Infra_HotkeyDefinition](Modules/Infrastructure/Infra_HotkeyDefinition.cls), [Infra_Error](Modules/Infrastructure/Infra_Error.cls), [Infra_Diagnostics](Modules/Infrastructure/Infra_Diagnostics.bas) | Central registry for all shared constants, now loaded from config.json. |
+| **[Infra_ConfigManifest](Modules/Infrastructure/Infra_ConfigManifest.bas)** | 179 | None | [Infra_Error](Modules/Infrastructure/Infra_Error.cls), [Infra_HotkeyDefinition](Modules/Infrastructure/Infra_HotkeyDefinition.cls) | Compiled configuration manifest generated automatically from features.json and config.json. |
 | **[Infra_ConfigModel](Modules/Infrastructure/Infra_ConfigModel.cls)** | 248 | [Infra_Config](Modules/Infrastructure/Infra_Config.cls) | None | Typed data model for the application configuration. |
-| **[Infra_ContextTracker](Modules/Infrastructure/Infra_ContextTracker.cls)** | 30 | None | None | RAII-style tracker for the execution stack (Infra_Error). |
-| **[Infra_Diagnostics](Modules/Infrastructure/Infra_Diagnostics.bas)** | 119 | [Infra_Config](Modules/Infrastructure/Infra_Config.cls), [Infra_Error](Modules/Infrastructure/Infra_Error.cls), [Infra_OperationContext](Modules/Infrastructure/Infra_OperationContext.cls) | None | Structured diagnostics logging for operations, warnings, and failures. |
-| **[Infra_Error](Modules/Infrastructure/Infra_Error.cls)** | 408 | [FeatCmd_BankStatementCleaner](Modules/Commands/FeatCmd_BankStatementCleaner.cls), [FeatCmd_CreateNamedRanges](Modules/Commands/FeatCmd_CreateNamedRanges.cls), [FeatCmd_FinancialModelling](Modules/Commands/FeatCmd_FinancialModelling.cls), [FeatCmd_ForceNumber](Modules/Commands/FeatCmd_ForceNumber.cls), [FeatCmd_HelloWorld](Modules/Commands/FeatCmd_HelloWorld.cls), [FeatCmd_HighlightData](Modules/Commands/FeatCmd_HighlightData.cls), [FeatCmd_ModifyData](Modules/Commands/FeatCmd_ModifyData.cls), [FeatCmd_ShowHelpCenter](Modules/Commands/FeatCmd_ShowHelpCenter.cls), [FeatCmd_TableOfContents](Modules/Commands/FeatCmd_TableOfContents.cls), [FeatCmd_UnmergeFill](Modules/Commands/FeatCmd_UnmergeFill.cls), [FeatCmd_Wrap](Modules/Commands/FeatCmd_Wrap.cls), [AppContainer](Modules/Infrastructure/AppContainer.cls), [Infra_AppState](Modules/Infrastructure/Infra_AppState.bas), [Infra_BatchProcessor](Modules/Infrastructure/Infra_BatchProcessor.cls), [Infra_Bootstrap](Modules/Infrastructure/Infra_Bootstrap.bas), [Infra_CommandSupport](Modules/Infrastructure/Infra_CommandSupport.bas), [Infra_Config](Modules/Infrastructure/Infra_Config.cls), [Infra_ConfigManifest](Modules/Infrastructure/Infra_ConfigManifest.bas), [Infra_FilterAppState](Modules/Infrastructure/Infra_FilterAppState.cls), [Infra_HotkeyRegistry](Modules/Infrastructure/Infra_HotkeyRegistry.bas), [Infra_Hotkeys](Modules/Infrastructure/Infra_Hotkeys.bas), [Infra_Interaction](Modules/Infrastructure/Infra_Interaction.bas), [Infra_OperationContext](Modules/Infrastructure/Infra_OperationContext.cls), [Infra_Progress](Modules/Infrastructure/Infra_Progress.bas), [Infra_RibbonManager](Modules/Infrastructure/Infra_RibbonManager.bas), [Infra_Undo](Modules/Infrastructure/Infra_Undo.bas), [Infra_ValueConversion](Modules/Infrastructure/Infra_ValueConversion.bas), [Lib_HelpManifest](Modules/Libraries/Lib_HelpManifest.bas), [Lib_UdfRegistry](Modules/Libraries/Lib_UdfRegistry.bas), [Test_CommandInfrastructure](Modules/Tests/Test_CommandInfrastructure.bas), [Test_Feat_BankStatementCleaner](Modules/Tests/Test_Feat_BankStatementCleaner.bas), [Test_Feat_BreakLinks](Modules/Tests/Test_Feat_BreakLinks.bas), [Test_Feat_CleanData](Modules/Tests/Test_Feat_CleanData.bas), [Test_Feat_CreateNamedRanges](Modules/Tests/Test_Feat_CreateNamedRanges.bas), [Test_Feat_Editing](Modules/Tests/Test_Feat_Editing.bas), [Test_Feat_FinancialModelling](Modules/Tests/Test_Feat_FinancialModelling.bas), [Test_Feat_Formatting](Modules/Tests/Test_Feat_Formatting.bas), [Test_Feat_General](Modules/Tests/Test_Feat_General.bas), [Test_Feat_HighlightData](Modules/Tests/Test_Feat_HighlightData.bas), [Test_Feat_ModifyData](Modules/Tests/Test_Feat_ModifyData.bas), [Test_Feat_Workbook](Modules/Tests/Test_Feat_Workbook.bas), [Test_Feat_Wrap](Modules/Tests/Test_Feat_Wrap.bas), [Test_Manifest](Modules/Tests/Test_Manifest.bas), [Test_Runner](Modules/Tests/Test_Runner.bas), [Test_UI](Modules/Tests/Test_UI.bas), [UI_DialogCleanData](Modules/UI/UI_DialogCleanData.bas), [UI_DialogExport](Modules/UI/UI_DialogExport.bas), [UI_DialogHighlightData](Modules/UI/UI_DialogHighlightData.bas), [UI_DialogModifyData](Modules/UI/UI_DialogModifyData.bas), [UI_DialogShared](Modules/UI/UI_DialogShared.bas), [UI_DialogSheet](Modules/UI/UI_DialogSheet.bas), [UI_DialogWrap](Modules/UI/UI_DialogWrap.bas), [UI_HelpCenter](Modules/UI/UI_HelpCenter.frm), [UI_Hotkeys](Modules/UI/UI_Hotkeys.bas), [UI_OptionPicker](Modules/UI/UI_OptionPicker.frm), [UI_Ribbon](Modules/UI/UI_Ribbon.bas), [ThisWorkbook](ThisWorkbook.cls) | [Infra_Config](Modules/Infrastructure/Infra_Config.cls), [Infra_Diagnostics](Modules/Infrastructure/Infra_Diagnostics.bas), [Infra_OperationContext](Modules/Infrastructure/Infra_OperationContext.cls) | Centralized error logging and breadcrumb tracking optimized for AI-assisted development. |
+| **[Infra_Diagnostics](Modules/Infrastructure/Infra_Diagnostics.bas)** | 119 | [CommandInvoker](Modules/Infrastructure/CommandInvoker.cls), [Infra_Config](Modules/Infrastructure/Infra_Config.cls), [Infra_Error](Modules/Infrastructure/Infra_Error.cls), [Infra_OperationContext](Modules/Infrastructure/Infra_OperationContext.cls) | None | Structured diagnostics logging for operations, warnings, and failures. |
+| **[Infra_Error](Modules/Infrastructure/Infra_Error.cls)** | 408 | [FeatCmd_AddSheet](Modules/Commands/FeatCmd_AddSheet.cls), [FeatCmd_ApplyCustomNumberFormat](Modules/Commands/FeatCmd_ApplyCustomNumberFormat.cls), [FeatCmd_ApplyDefaultFormat](Modules/Commands/FeatCmd_ApplyDefaultFormat.cls), [FeatCmd_Backspace](Modules/Commands/FeatCmd_Backspace.cls), [FeatCmd_BankStatementCleaner](Modules/Commands/FeatCmd_BankStatementCleaner.cls), [FeatCmd_BreakExternalLinks](Modules/Commands/FeatCmd_BreakExternalLinks.cls), [FeatCmd_CleanData](Modules/Commands/FeatCmd_CleanData.cls), [FeatCmd_CreateNamedRanges](Modules/Commands/FeatCmd_CreateNamedRanges.cls), [FeatCmd_CreateSheet](Modules/Commands/FeatCmd_CreateSheet.cls), [FeatCmd_Delete](Modules/Commands/FeatCmd_Delete.cls), [FeatCmd_Duplicate](Modules/Commands/FeatCmd_Duplicate.cls), [FeatCmd_FillDown](Modules/Commands/FeatCmd_FillDown.cls), [FeatCmd_FillRight](Modules/Commands/FeatCmd_FillRight.cls), [FeatCmd_FilterByCell](Modules/Commands/FeatCmd_FilterByCell.cls), [FeatCmd_FinancialModelling](Modules/Commands/FeatCmd_FinancialModelling.cls), [FeatCmd_ForceNumber](Modules/Commands/FeatCmd_ForceNumber.cls), [FeatCmd_FormatRange](Modules/Commands/FeatCmd_FormatRange.cls), [FeatCmd_HighlightData](Modules/Commands/FeatCmd_HighlightData.cls), [FeatCmd_MakePermanent](Modules/Commands/FeatCmd_MakePermanent.cls), [FeatCmd_ModifyData](Modules/Commands/FeatCmd_ModifyData.cls), [FeatCmd_PasteFormat](Modules/Commands/FeatCmd_PasteFormat.cls), [FeatCmd_SeparateSheet](Modules/Commands/FeatCmd_SeparateSheet.cls), [FeatCmd_ShowHelpCenter](Modules/Commands/FeatCmd_ShowHelpCenter.cls), [FeatCmd_StaticSheetWorkbook](Modules/Commands/FeatCmd_StaticSheetWorkbook.cls), [FeatCmd_TableOfContents](Modules/Commands/FeatCmd_TableOfContents.cls), [FeatCmd_UnmergeFill](Modules/Commands/FeatCmd_UnmergeFill.cls), [FeatCmd_Wrap](Modules/Commands/FeatCmd_Wrap.cls), [AppContainer](Modules/Infrastructure/AppContainer.cls), [CommandInvoker](Modules/Infrastructure/CommandInvoker.cls), [Infra_AppState](Modules/Infrastructure/Infra_AppState.bas), [Infra_AppStateGuard](Modules/Infrastructure/Infra_AppStateGuard.cls), [Infra_BatchProcessor](Modules/Infrastructure/Infra_BatchProcessor.cls), [Infra_Bootstrap](Modules/Infrastructure/Infra_Bootstrap.bas), [Infra_CommandSupport](Modules/Infrastructure/Infra_CommandSupport.bas), [Infra_Config](Modules/Infrastructure/Infra_Config.cls), [Infra_ConfigManifest](Modules/Infrastructure/Infra_ConfigManifest.bas), [Infra_FilterAppState](Modules/Infrastructure/Infra_FilterAppState.cls), [Infra_Hotkeys](Modules/Infrastructure/Infra_Hotkeys.bas), [Infra_Interaction](Modules/Infrastructure/Infra_Interaction.bas), [Infra_OperationContext](Modules/Infrastructure/Infra_OperationContext.cls), [Infra_Progress](Modules/Infrastructure/Infra_Progress.bas), [Infra_Undo](Modules/Infrastructure/Infra_Undo.bas), [Infra_ValueConversion](Modules/Infrastructure/Infra_ValueConversion.bas), [Lib_HelpManifest](Modules/Libraries/Lib_HelpManifest.bas), [Lib_UdfRegistry](Modules/Libraries/Lib_UdfRegistry.bas), [Test_CommandInfrastructure](Modules/Tests/Test_CommandInfrastructure.bas), [Test_Feat_BankStatementCleaner](Modules/Tests/Test_Feat_BankStatementCleaner.bas), [Test_Feat_BreakLinks](Modules/Tests/Test_Feat_BreakLinks.bas), [Test_Feat_CleanData](Modules/Tests/Test_Feat_CleanData.bas), [Test_Feat_CreateNamedRanges](Modules/Tests/Test_Feat_CreateNamedRanges.bas), [Test_Feat_Editing](Modules/Tests/Test_Feat_Editing.bas), [Test_Feat_FinancialModelling](Modules/Tests/Test_Feat_FinancialModelling.bas), [Test_Feat_Formatting](Modules/Tests/Test_Feat_Formatting.bas), [Test_Feat_General](Modules/Tests/Test_Feat_General.bas), [Test_Feat_HighlightData](Modules/Tests/Test_Feat_HighlightData.bas), [Test_Feat_ModifyData](Modules/Tests/Test_Feat_ModifyData.bas), [Test_Feat_Workbook](Modules/Tests/Test_Feat_Workbook.bas), [Test_Feat_Wrap](Modules/Tests/Test_Feat_Wrap.bas), [Test_Manifest](Modules/Tests/Test_Manifest.bas), [Test_Runner](Modules/Tests/Test_Runner.bas), [Test_UI](Modules/Tests/Test_UI.bas), [UI_DialogCleanData](Modules/UI/UI_DialogCleanData.bas), [UI_DialogExport](Modules/UI/UI_DialogExport.bas), [UI_DialogHighlightData](Modules/UI/UI_DialogHighlightData.bas), [UI_DialogModifyData](Modules/UI/UI_DialogModifyData.bas), [UI_DialogShared](Modules/UI/UI_DialogShared.bas), [UI_DialogSheet](Modules/UI/UI_DialogSheet.bas), [UI_DialogWrap](Modules/UI/UI_DialogWrap.bas), [UI_HelpCenter](Modules/UI/UI_HelpCenter.frm), [UI_Hotkeys](Modules/UI/UI_Hotkeys.bas), [UI_OptionPicker](Modules/UI/UI_OptionPicker.frm), [UI_Ribbon](Modules/UI/UI_Ribbon.bas), [ThisWorkbook](ThisWorkbook.cls) | [Infra_Config](Modules/Infrastructure/Infra_Config.cls), [Infra_Diagnostics](Modules/Infrastructure/Infra_Diagnostics.bas), [Infra_OperationContext](Modules/Infrastructure/Infra_OperationContext.cls) | Centralized error logging and breadcrumb tracking optimized for AI-assisted development. |
 | **[Infra_ErrorContext](Modules/Infrastructure/Infra_ErrorContext.cls)** | 38 | None | None | Structured payload describing a single runtime error instance. |
-| **[Infra_FilterAppState](Modules/Infrastructure/Infra_FilterAppState.cls)** | 72 | None | [ICommandFilter](Modules/Core/ICommandFilter.cls), [ICommand](Modules/Core/ICommand.cls), [ICommandContext](Modules/Core/ICommandContext.cls), [CommandExecutionPolicy](Modules/Core/CommandExecutionPolicy.cls), [Infra_AppStateGuard](Modules/Infrastructure/Infra_AppStateGuard.cls), [Infra_CommandSupport](Modules/Infrastructure/Infra_CommandSupport.bas), [Infra_Error](Modules/Infrastructure/Infra_Error.cls) | Command filter that manages Excel application state toggles based on command execution policy. |
-| **[Infra_HotkeyDefinition](Modules/Infrastructure/Infra_HotkeyDefinition.cls)** | 21 | [Infra_Config](Modules/Infrastructure/Infra_Config.cls), [Infra_ConfigManifest](Modules/Infrastructure/Infra_ConfigManifest.bas), [Infra_HotkeyRegistry](Modules/Infrastructure/Infra_HotkeyRegistry.bas) | None | Typed hotkey definition loaded from config.json. |
-| **[Infra_HotkeyRegistry](Modules/Infrastructure/Infra_HotkeyRegistry.bas)** | 101 | None | [Infra_ConfigManifest](Modules/Infrastructure/Infra_ConfigManifest.bas), [Infra_HotkeyDefinition](Modules/Infrastructure/Infra_HotkeyDefinition.cls), [Infra_Error](Modules/Infrastructure/Infra_Error.cls) | Centralized hotkey registration, binding, unbinding, and shortcut lifecycle management. |
+| **[Infra_FilterAppState](Modules/Infrastructure/Infra_FilterAppState.cls)** | 72 | [CommandInvoker](Modules/Infrastructure/CommandInvoker.cls) | [ICommandFilter](Modules/Core/ICommandFilter.cls), [ICommand](Modules/Core/ICommand.cls), [ICommandContext](Modules/Core/ICommandContext.cls), [CommandExecutionPolicy](Modules/Core/CommandExecutionPolicy.cls), [Infra_AppStateGuard](Modules/Infrastructure/Infra_AppStateGuard.cls), [Infra_CommandSupport](Modules/Infrastructure/Infra_CommandSupport.bas), [Infra_Error](Modules/Infrastructure/Infra_Error.cls) | Command filter that manages Excel application state toggles based on command execution policy. |
+| **[Infra_HotkeyDefinition](Modules/Infrastructure/Infra_HotkeyDefinition.cls)** | 21 | [Infra_Config](Modules/Infrastructure/Infra_Config.cls), [Infra_ConfigManifest](Modules/Infrastructure/Infra_ConfigManifest.bas) | None | Typed hotkey definition loaded from config.json. |
 | **[Infra_Hotkeys](Modules/Infrastructure/Infra_Hotkeys.bas)** | 205 | [FeatCmd_ShowHelpCenter](Modules/Commands/FeatCmd_ShowHelpCenter.cls), [Infra_Bootstrap](Modules/Infrastructure/Infra_Bootstrap.bas), [Test_Runner](Modules/Tests/Test_Runner.bas), [Test_UI](Modules/Tests/Test_UI.bas), [UI_HelpCenter](Modules/UI/UI_HelpCenter.frm), [ThisWorkbook](ThisWorkbook.cls) | [Infra_Config](Modules/Infrastructure/Infra_Config.cls), [Infra_Error](Modules/Infrastructure/Infra_Error.cls), [Lib_UdfRegistry](Modules/Libraries/Lib_UdfRegistry.bas) | Central registry for all keyboard shortcuts, now loaded from config.json. |
-| **[Infra_Interaction](Modules/Infrastructure/Infra_Interaction.bas)** | 454 | [FeatCmd_BankStatementCleaner](Modules/Commands/FeatCmd_BankStatementCleaner.cls), [FeatCmd_CreateNamedRanges](Modules/Commands/FeatCmd_CreateNamedRanges.cls), [FeatCmd_FinancialModelling](Modules/Commands/FeatCmd_FinancialModelling.cls), [FeatCmd_ForceNumber](Modules/Commands/FeatCmd_ForceNumber.cls), [FeatCmd_HighlightData](Modules/Commands/FeatCmd_HighlightData.cls), [FeatCmd_ModifyData](Modules/Commands/FeatCmd_ModifyData.cls), [FeatCmd_TableOfContents](Modules/Commands/FeatCmd_TableOfContents.cls), [FeatCmd_UnmergeFill](Modules/Commands/FeatCmd_UnmergeFill.cls), [FeatCmd_Wrap](Modules/Commands/FeatCmd_Wrap.cls), [Infra_BatchProcessor](Modules/Infrastructure/Infra_BatchProcessor.cls), [Infra_CommandSupport](Modules/Infrastructure/Infra_CommandSupport.bas), [UI_DialogCleanData](Modules/UI/UI_DialogCleanData.bas), [UI_DialogExport](Modules/UI/UI_DialogExport.bas), [UI_DialogHighlightData](Modules/UI/UI_DialogHighlightData.bas), [UI_DialogModifyData](Modules/UI/UI_DialogModifyData.bas), [UI_DialogShared](Modules/UI/UI_DialogShared.bas), [UI_DialogSheet](Modules/UI/UI_DialogSheet.bas), [UI_DialogWrap](Modules/UI/UI_DialogWrap.bas) | [Infra_Config](Modules/Infrastructure/Infra_Config.cls), [Infra_Error](Modules/Infrastructure/Infra_Error.cls) | Centralized user interaction helpers for prompts, confirmations, and notifications. |
+| **[Infra_Interaction](Modules/Infrastructure/Infra_Interaction.bas)** | 454 | [FeatCmd_AddSheet](Modules/Commands/FeatCmd_AddSheet.cls), [FeatCmd_ApplyCustomNumberFormat](Modules/Commands/FeatCmd_ApplyCustomNumberFormat.cls), [FeatCmd_BankStatementCleaner](Modules/Commands/FeatCmd_BankStatementCleaner.cls), [FeatCmd_BreakExternalLinks](Modules/Commands/FeatCmd_BreakExternalLinks.cls), [FeatCmd_CleanData](Modules/Commands/FeatCmd_CleanData.cls), [FeatCmd_CreateNamedRanges](Modules/Commands/FeatCmd_CreateNamedRanges.cls), [FeatCmd_Duplicate](Modules/Commands/FeatCmd_Duplicate.cls), [FeatCmd_FilterByCell](Modules/Commands/FeatCmd_FilterByCell.cls), [FeatCmd_FinancialModelling](Modules/Commands/FeatCmd_FinancialModelling.cls), [FeatCmd_ForceNumber](Modules/Commands/FeatCmd_ForceNumber.cls), [FeatCmd_FormatRange](Modules/Commands/FeatCmd_FormatRange.cls), [FeatCmd_HighlightData](Modules/Commands/FeatCmd_HighlightData.cls), [FeatCmd_ModifyData](Modules/Commands/FeatCmd_ModifyData.cls), [FeatCmd_PasteFormat](Modules/Commands/FeatCmd_PasteFormat.cls), [FeatCmd_SeparateSheet](Modules/Commands/FeatCmd_SeparateSheet.cls), [FeatCmd_StaticSheetWorkbook](Modules/Commands/FeatCmd_StaticSheetWorkbook.cls), [FeatCmd_TableOfContents](Modules/Commands/FeatCmd_TableOfContents.cls), [FeatCmd_UnmergeFill](Modules/Commands/FeatCmd_UnmergeFill.cls), [FeatCmd_Wrap](Modules/Commands/FeatCmd_Wrap.cls), [Infra_BatchProcessor](Modules/Infrastructure/Infra_BatchProcessor.cls), [Infra_CommandSupport](Modules/Infrastructure/Infra_CommandSupport.bas), [UI_DialogCleanData](Modules/UI/UI_DialogCleanData.bas), [UI_DialogExport](Modules/UI/UI_DialogExport.bas), [UI_DialogHighlightData](Modules/UI/UI_DialogHighlightData.bas), [UI_DialogModifyData](Modules/UI/UI_DialogModifyData.bas), [UI_DialogShared](Modules/UI/UI_DialogShared.bas), [UI_DialogSheet](Modules/UI/UI_DialogSheet.bas), [UI_DialogWrap](Modules/UI/UI_DialogWrap.bas) | [Infra_Config](Modules/Infrastructure/Infra_Config.cls), [Infra_Error](Modules/Infrastructure/Infra_Error.cls) | Centralized user interaction helpers for prompts, confirmations, and notifications. |
 | **[Infra_OperationContext](Modules/Infrastructure/Infra_OperationContext.cls)** | 40 | [Infra_Error](Modules/Infrastructure/Infra_Error.cls) | [Infra_Diagnostics](Modules/Infrastructure/Infra_Diagnostics.bas), [Infra_Error](Modules/Infrastructure/Infra_Error.cls) | RAII operation scope with diagnostics and breadcrumb cleanup. |
 | **[Infra_PageSetupBackup](Modules/Infrastructure/Infra_PageSetupBackup.cls)** | 80 | [FeatCmd_ExportImageOrPdf](Modules/Commands/FeatCmd_ExportImageOrPdf.cls) | None | Backs up and restores worksheet PageSetup settings and visibility. |
-| **[Infra_Progress](Modules/Infrastructure/Infra_Progress.bas)** | 170 | [FeatCmd_FinancialModelling](Modules/Commands/FeatCmd_FinancialModelling.cls), [FeatCmd_ForceNumber](Modules/Commands/FeatCmd_ForceNumber.cls), [FeatCmd_HighlightData](Modules/Commands/FeatCmd_HighlightData.cls), [FeatCmd_ModifyData](Modules/Commands/FeatCmd_ModifyData.cls), [FeatCmd_UnmergeFill](Modules/Commands/FeatCmd_UnmergeFill.cls), [Infra_BatchProcessor](Modules/Infrastructure/Infra_BatchProcessor.cls) | [Infra_Error](Modules/Infrastructure/Infra_Error.cls), [Infra_ProgressState](Modules/Infrastructure/Infra_ProgressState.cls) | Centralized progress reporting and UI responsiveness management. |
+| **[Infra_Progress](Modules/Infrastructure/Infra_Progress.bas)** | 170 | [FeatCmd_FinancialModelling](Modules/Commands/FeatCmd_FinancialModelling.cls), [FeatCmd_ForceNumber](Modules/Commands/FeatCmd_ForceNumber.cls), [FeatCmd_FormatRange](Modules/Commands/FeatCmd_FormatRange.cls), [FeatCmd_HighlightData](Modules/Commands/FeatCmd_HighlightData.cls), [FeatCmd_MakePermanent](Modules/Commands/FeatCmd_MakePermanent.cls), [FeatCmd_ModifyData](Modules/Commands/FeatCmd_ModifyData.cls), [FeatCmd_UnmergeFill](Modules/Commands/FeatCmd_UnmergeFill.cls), [Infra_BatchProcessor](Modules/Infrastructure/Infra_BatchProcessor.cls) | [Infra_Error](Modules/Infrastructure/Infra_Error.cls), [Infra_ProgressState](Modules/Infrastructure/Infra_ProgressState.cls) | Centralized progress reporting and UI responsiveness management. |
 | **[Infra_ProgressState](Modules/Infrastructure/Infra_ProgressState.cls)** | 22 | [Infra_Progress](Modules/Infrastructure/Infra_Progress.bas) | None | Mutable progress session state for Infra_Progress. |
-| **[Infra_RibbonManager](Modules/Infrastructure/Infra_RibbonManager.bas)** | 123 | None | [Infra_Config](Modules/Infrastructure/Infra_Config.cls), [Infra_Error](Modules/Infrastructure/Infra_Error.cls) | Centralized ribbon state manager, UI invalidation, and dynamic callback handler. |
-| **[Infra_TestResult](Modules/Infrastructure/Infra_TestResult.cls)** | 21 | None | None | Simple object to hold a single unit test result for Test_Runner. |
-| **[Infra_Undo](Modules/Infrastructure/Infra_Undo.bas)** | 555 | [FeatCmd_CreateNamedRanges](Modules/Commands/FeatCmd_CreateNamedRanges.cls), [FeatCmd_FinancialModelling](Modules/Commands/FeatCmd_FinancialModelling.cls), [FeatCmd_ForceNumber](Modules/Commands/FeatCmd_ForceNumber.cls), [FeatCmd_HelloWorld](Modules/Commands/FeatCmd_HelloWorld.cls), [FeatCmd_HighlightData](Modules/Commands/FeatCmd_HighlightData.cls), [FeatCmd_ModifyData](Modules/Commands/FeatCmd_ModifyData.cls), [FeatCmd_UnmergeFill](Modules/Commands/FeatCmd_UnmergeFill.cls), [FeatCmd_Wrap](Modules/Commands/FeatCmd_Wrap.cls), [Infra_BatchProcessor](Modules/Infrastructure/Infra_BatchProcessor.cls), [Test_Feat_CleanData](Modules/Tests/Test_Feat_CleanData.bas), [Test_Feat_Editing](Modules/Tests/Test_Feat_Editing.bas), [Test_Feat_Formatting](Modules/Tests/Test_Feat_Formatting.bas), [Test_Feat_General](Modules/Tests/Test_Feat_General.bas), [Test_Feat_HighlightData](Modules/Tests/Test_Feat_HighlightData.bas), [Test_Feat_ModifyData](Modules/Tests/Test_Feat_ModifyData.bas), [Test_Feat_Workbook](Modules/Tests/Test_Feat_Workbook.bas) | [Infra_Error](Modules/Infrastructure/Infra_Error.cls) | Custom Undo management for macro-driven changes. |
-| **[Infra_ValueConversion](Modules/Infrastructure/Infra_ValueConversion.bas)** | 618 | None | [Infra_Error](Modules/Infrastructure/Infra_Error.cls), [Lib_ValueConversionFunction](Modules/Libraries/Lib_ValueConversionFunction.bas) | Shared helpers for converting selections, formulas, and spill ranges to static values. |
-| **[Test_CommandInfrastructure](Modules/Tests/Test_CommandInfrastructure.bas)** | 150 | None | [Test_Runner](Modules/Tests/Test_Runner.bas), [Infra_CommandRegistry](Modules/Infrastructure/Infra_CommandRegistry.bas), [AppContainer](Modules/Infrastructure/AppContainer.cls), [Infra_Error](Modules/Infrastructure/Infra_Error.cls) | Tests for manifest-driven command resolution and typed command context capture. |
-| **[Test_Manifest](Modules/Tests/Test_Manifest.bas)** | 119 | [Test_Runner](Modules/Tests/Test_Runner.bas) | [Infra_Error](Modules/Infrastructure/Infra_Error.cls) | Generated test manifest that orchestrates all Test_* procedures. |
-| **[Test_Runner](Modules/Tests/Test_Runner.bas)** | 364 | [Test_CommandInfrastructure](Modules/Tests/Test_CommandInfrastructure.bas), [Test_Feat_BankStatementCleaner](Modules/Tests/Test_Feat_BankStatementCleaner.bas), [Test_Feat_BreakLinks](Modules/Tests/Test_Feat_BreakLinks.bas), [Test_Feat_CleanData](Modules/Tests/Test_Feat_CleanData.bas), [Test_Feat_CreateNamedRanges](Modules/Tests/Test_Feat_CreateNamedRanges.bas), [Test_Feat_Editing](Modules/Tests/Test_Feat_Editing.bas), [Test_Feat_FinancialModelling](Modules/Tests/Test_Feat_FinancialModelling.bas), [Test_Feat_Formatting](Modules/Tests/Test_Feat_Formatting.bas), [Test_Feat_General](Modules/Tests/Test_Feat_General.bas), [Test_Feat_HighlightData](Modules/Tests/Test_Feat_HighlightData.bas), [Test_Feat_ModifyData](Modules/Tests/Test_Feat_ModifyData.bas), [Test_Feat_Workbook](Modules/Tests/Test_Feat_Workbook.bas), [Test_Feat_Wrap](Modules/Tests/Test_Feat_Wrap.bas), [Test_UI](Modules/Tests/Test_UI.bas) | [Infra_Error](Modules/Infrastructure/Infra_Error.cls), [Infra_Config](Modules/Infrastructure/Infra_Config.cls), [Infra_Hotkeys](Modules/Infrastructure/Infra_Hotkeys.bas), [Test_Manifest](Modules/Tests/Test_Manifest.bas) | Lightweight unit testing framework with structured result export for automated verification. |
-| **[ThisWorkbook](ThisWorkbook.cls)** | 52 | None | [Infra_Hotkeys](Modules/Infrastructure/Infra_Hotkeys.bas), [Infra_Error](Modules/Infrastructure/Infra_Error.cls) | Workbook event bridge for Excel add-in startup and shutdown hooks. |
+| **[Infra_TestResult](Modules/Infrastructure/Infra_TestResult.cls)** | 22 | None | None | Simple object to hold a single unit test result for Test_Runner. |
+| **[Infra_Undo](Modules/Infrastructure/Infra_Undo.bas)** | 555 | [FeatCmd_ApplyCustomNumberFormat](Modules/Commands/FeatCmd_ApplyCustomNumberFormat.cls), [FeatCmd_ApplyDefaultFormat](Modules/Commands/FeatCmd_ApplyDefaultFormat.cls), [FeatCmd_Backspace](Modules/Commands/FeatCmd_Backspace.cls), [FeatCmd_BreakExternalLinks](Modules/Commands/FeatCmd_BreakExternalLinks.cls), [FeatCmd_CreateNamedRanges](Modules/Commands/FeatCmd_CreateNamedRanges.cls), [FeatCmd_Delete](Modules/Commands/FeatCmd_Delete.cls), [FeatCmd_FillDown](Modules/Commands/FeatCmd_FillDown.cls), [FeatCmd_FillRight](Modules/Commands/FeatCmd_FillRight.cls), [FeatCmd_FinancialModelling](Modules/Commands/FeatCmd_FinancialModelling.cls), [FeatCmd_ForceNumber](Modules/Commands/FeatCmd_ForceNumber.cls), [FeatCmd_FormatRange](Modules/Commands/FeatCmd_FormatRange.cls), [FeatCmd_HighlightData](Modules/Commands/FeatCmd_HighlightData.cls), [FeatCmd_MakePermanent](Modules/Commands/FeatCmd_MakePermanent.cls), [FeatCmd_ModifyData](Modules/Commands/FeatCmd_ModifyData.cls), [FeatCmd_PasteFormat](Modules/Commands/FeatCmd_PasteFormat.cls), [FeatCmd_UnmergeFill](Modules/Commands/FeatCmd_UnmergeFill.cls), [FeatCmd_Wrap](Modules/Commands/FeatCmd_Wrap.cls), [CommandInvoker](Modules/Infrastructure/CommandInvoker.cls), [Infra_BatchProcessor](Modules/Infrastructure/Infra_BatchProcessor.cls), [Test_Feat_CleanData](Modules/Tests/Test_Feat_CleanData.bas), [Test_Feat_Editing](Modules/Tests/Test_Feat_Editing.bas), [Test_Feat_Formatting](Modules/Tests/Test_Feat_Formatting.bas), [Test_Feat_General](Modules/Tests/Test_Feat_General.bas), [Test_Feat_HighlightData](Modules/Tests/Test_Feat_HighlightData.bas), [Test_Feat_ModifyData](Modules/Tests/Test_Feat_ModifyData.bas), [Test_Feat_Workbook](Modules/Tests/Test_Feat_Workbook.bas) | [Infra_Error](Modules/Infrastructure/Infra_Error.cls) | Custom Undo management for macro-driven changes. |
+| **[Infra_ValueConversion](Modules/Infrastructure/Infra_ValueConversion.bas)** | 618 | [FeatCmd_BreakExternalLinks](Modules/Commands/FeatCmd_BreakExternalLinks.cls), [FeatCmd_CleanData](Modules/Commands/FeatCmd_CleanData.cls), [FeatCmd_MakePermanent](Modules/Commands/FeatCmd_MakePermanent.cls), [FeatCmd_StaticSheetWorkbook](Modules/Commands/FeatCmd_StaticSheetWorkbook.cls) | [Infra_Error](Modules/Infrastructure/Infra_Error.cls), [Lib_ValueConversionFunction](Modules/Libraries/Lib_ValueConversionFunction.bas) | Shared helpers for converting selections, formulas, and spill ranges to static values. |
+| **[ThisWorkbook](ThisWorkbook.cls)** | 51 | None | [Infra_Hotkeys](Modules/Infrastructure/Infra_Hotkeys.bas), [Infra_Error](Modules/Infrastructure/Infra_Error.cls) | Workbook event bridge for Excel add-in startup and shutdown hooks. |
 
 ### Library Layer
 
 | Module | LOC | Used By (Fan-In) | Dependencies (Fan-Out) | Description |
 | :--- | :---: | :--- | :--- | :--- |
-| **[Lib_HelpManifest](Modules/Libraries/Lib_HelpManifest.bas)** | 211 | None | [Infra_Error](Modules/Infrastructure/Infra_Error.cls) | Generated help manifest containing ribbon feature descriptions for dynamic help display. |
+| **[Lib_HelpManifest](Modules/Libraries/Lib_HelpManifest.bas)** | 217 | None | [Infra_Error](Modules/Infrastructure/Infra_Error.cls) | Generated help manifest containing ribbon feature descriptions for dynamic help display. |
 | **[Lib_JsonConverter](Modules/Libraries/Lib_JsonConverter.bas)** | 239 | [Infra_Config](Modules/Infrastructure/Infra_Config.cls) | `Microsoft Scripting Runtime` | Standard JSON parser for VBA. Requires reference to "Microsoft Scripting Runtime". |
 | **[Lib_UdfRegistry](Modules/Libraries/Lib_UdfRegistry.bas)** | 66 | [Infra_Bootstrap](Modules/Infrastructure/Infra_Bootstrap.bas), [Infra_Hotkeys](Modules/Infrastructure/Infra_Hotkeys.bas), [Test_UI](Modules/Tests/Test_UI.bas), [UI_HelpCenter](Modules/UI/UI_HelpCenter.frm) | [Infra_Error](Modules/Infrastructure/Infra_Error.cls) | Generated registry of User Defined Functions (UDFs) metadata for Beaver Add-in. |
 | **[Lib_ValueConversionFunction](Modules/Libraries/Lib_ValueConversionFunction.bas)** | 221 | [Infra_ValueConversion](Modules/Infrastructure/Infra_ValueConversion.bas), [Lib_XFilterFunction](Modules/Libraries/Lib_XFilterFunction.bas), [Lib_XUnpivotFunction](Modules/Libraries/Lib_XUnpivotFunction.bas) | None | Pure helper functions for variant types, cell value parsing, and type conversions. |
 | **[Lib_XFilterFunction](Modules/Libraries/Lib_XFilterFunction.bas)** | 117 | [Test_Feat_General](Modules/Tests/Test_Feat_General.bas) | [Lib_ValueConversionFunction](Modules/Libraries/Lib_ValueConversionFunction.bas) | UDF for advanced set filtering (Intersection, Difference) between ranges. |
 | **[Lib_XUnpivotFunction](Modules/Libraries/Lib_XUnpivotFunction.bas)** | 137 | [Test_Feat_General](Modules/Tests/Test_Feat_General.bas) | [Lib_ValueConversionFunction](Modules/Libraries/Lib_ValueConversionFunction.bas) | UDF to unpivot wide data into long format, auto-detecting columns by trailing numeric values. |
-| **[Test_Feat_BankStatementCleaner](Modules/Tests/Test_Feat_BankStatementCleaner.bas)** | 157 | None | [Test_Runner](Modules/Tests/Test_Runner.bas), [Infra_Error](Modules/Infrastructure/Infra_Error.cls), [FeatCmd_BankStatementCleaner](Modules/Commands/FeatCmd_BankStatementCleaner.cls) | Integration tests for Bank Statement Cleaner feature. |
+
+### Test Layer
+
+| Module | LOC | Used By (Fan-In) | Dependencies (Fan-Out) | Description |
+| :--- | :---: | :--- | :--- | :--- |
+| **[Test_CommandInfrastructure](Modules/Tests/Test_CommandInfrastructure.bas)** | 150 | None | [Test_Runner](Modules/Tests/Test_Runner.bas), [Infra_CommandRegistry](Modules/Infrastructure/Infra_CommandRegistry.bas), [AppContainer](Modules/Infrastructure/AppContainer.cls), [Infra_Error](Modules/Infrastructure/Infra_Error.cls) | Tests for manifest-driven command resolution and typed command context capture. |
+| **[Test_Feat_BankStatementCleaner](Modules/Tests/Test_Feat_BankStatementCleaner.bas)** | 213 | None | [Test_Runner](Modules/Tests/Test_Runner.bas), [Infra_Error](Modules/Infrastructure/Infra_Error.cls), [FeatCmd_BankStatementCleaner](Modules/Commands/FeatCmd_BankStatementCleaner.cls) | Integration tests for Bank Statement Cleaner feature. |
 | **[Test_Feat_BreakLinks](Modules/Tests/Test_Feat_BreakLinks.bas)** | 138 | None | [Test_Runner](Modules/Tests/Test_Runner.bas), [AppContainer](Modules/Infrastructure/AppContainer.cls), [Infra_Error](Modules/Infrastructure/Infra_Error.cls), [FeatCmd_BreakExternalLinks](Modules/Commands/FeatCmd_BreakExternalLinks.cls) | Unit and integration tests for link breaking commands. |
 | **[Test_Feat_CleanData](Modules/Tests/Test_Feat_CleanData.bas)** | 677 | None | [Test_Runner](Modules/Tests/Test_Runner.bas), [AppContainer](Modules/Infrastructure/AppContainer.cls), [Infra_Error](Modules/Infrastructure/Infra_Error.cls), [Infra_Undo](Modules/Infrastructure/Infra_Undo.bas), `Lib_ValueConversion`, [FeatCmd_CleanData](Modules/Commands/FeatCmd_CleanData.cls), [CleanDataRequest](Modules/Core/CleanDataRequest.cls) | Integration tests for data clean features. |
 | **[Test_Feat_CreateNamedRanges](Modules/Tests/Test_Feat_CreateNamedRanges.bas)** | 446 | None | [Test_Runner](Modules/Tests/Test_Runner.bas), [AppContainer](Modules/Infrastructure/AppContainer.cls), [Infra_Error](Modules/Infrastructure/Infra_Error.cls), [FeatCmd_CreateNamedRanges](Modules/Commands/FeatCmd_CreateNamedRanges.cls) | Unit tests for Bulk Named Ranges feature. |
 | **[Test_Feat_Editing](Modules/Tests/Test_Feat_Editing.bas)** | 637 | None | [Test_Runner](Modules/Tests/Test_Runner.bas), [AppContainer](Modules/Infrastructure/AppContainer.cls), [Infra_Error](Modules/Infrastructure/Infra_Error.cls), [Infra_Undo](Modules/Infrastructure/Infra_Undo.bas), [FeatCmd_MakePermanent](Modules/Commands/FeatCmd_MakePermanent.cls), [FeatCmd_FillDown](Modules/Commands/FeatCmd_FillDown.cls), [FeatCmd_FillRight](Modules/Commands/FeatCmd_FillRight.cls), [FeatCmd_Delete](Modules/Commands/FeatCmd_Delete.cls), [FeatCmd_FilterByCell](Modules/Commands/FeatCmd_FilterByCell.cls) | Integration tests for basic cell editing, deleting, fill, and filter features. |
 | **[Test_Feat_FinancialModelling](Modules/Tests/Test_Feat_FinancialModelling.bas)** | 94 | None | [Test_Runner](Modules/Tests/Test_Runner.bas), [AppContainer](Modules/Infrastructure/AppContainer.cls), [Infra_Error](Modules/Infrastructure/Infra_Error.cls), [FeatCmd_FinancialModelling](Modules/Commands/FeatCmd_FinancialModelling.cls) | Unit tests for financial model coloring auto-formatter. |
 | **[Test_Feat_Formatting](Modules/Tests/Test_Feat_Formatting.bas)** | 412 | None | [Test_Runner](Modules/Tests/Test_Runner.bas), [AppContainer](Modules/Infrastructure/AppContainer.cls), [Infra_Error](Modules/Infrastructure/Infra_Error.cls), [Infra_Undo](Modules/Infrastructure/Infra_Undo.bas), [FeatCmd_ApplyCustomNumberFormat](Modules/Commands/FeatCmd_ApplyCustomNumberFormat.cls), [FeatCmd_ApplyDefaultFormat](Modules/Commands/FeatCmd_ApplyDefaultFormat.cls), [FeatCmd_PasteFormat](Modules/Commands/FeatCmd_PasteFormat.cls), [FeatCmd_FormatRange](Modules/Commands/FeatCmd_FormatRange.cls) | Unit and integration tests for formatting feature commands. |
-| **[Test_Feat_General](Modules/Tests/Test_Feat_General.bas)** | 598 | None | [Test_Runner](Modules/Tests/Test_Runner.bas), [AppContainer](Modules/Infrastructure/AppContainer.cls), [Infra_Error](Modules/Infrastructure/Infra_Error.cls), [Infra_Undo](Modules/Infrastructure/Infra_Undo.bas), [Lib_XFilterFunction](Modules/Libraries/Lib_XFilterFunction.bas), [Lib_XUnpivotFunction](Modules/Libraries/Lib_XUnpivotFunction.bas), [FeatCmd_CleanData](Modules/Commands/FeatCmd_CleanData.cls), [FeatCmd_ModifyData](Modules/Commands/FeatCmd_ModifyData.cls), [FeatCmd_StaticSheetWorkbook](Modules/Commands/FeatCmd_StaticSheetWorkbook.cls), [FeatCmd_UnmergeFill](Modules/Commands/FeatCmd_UnmergeFill.cls), [FeatCmd_ForceNumber](Modules/Commands/FeatCmd_ForceNumber.cls), [FeatCmd_Duplicate](Modules/Commands/FeatCmd_Duplicate.cls) | Integration tests for general framework features, spill calculations, and regression checks. |
+| **[Test_Feat_General](Modules/Tests/Test_Feat_General.bas)** | 540 | None | [Test_Runner](Modules/Tests/Test_Runner.bas), [AppContainer](Modules/Infrastructure/AppContainer.cls), [Infra_Error](Modules/Infrastructure/Infra_Error.cls), [Infra_Undo](Modules/Infrastructure/Infra_Undo.bas), [Lib_XFilterFunction](Modules/Libraries/Lib_XFilterFunction.bas), [Lib_XUnpivotFunction](Modules/Libraries/Lib_XUnpivotFunction.bas), [FeatCmd_CleanData](Modules/Commands/FeatCmd_CleanData.cls), [FeatCmd_ModifyData](Modules/Commands/FeatCmd_ModifyData.cls), [FeatCmd_StaticSheetWorkbook](Modules/Commands/FeatCmd_StaticSheetWorkbook.cls), [FeatCmd_UnmergeFill](Modules/Commands/FeatCmd_UnmergeFill.cls), [FeatCmd_ForceNumber](Modules/Commands/FeatCmd_ForceNumber.cls), [FeatCmd_Duplicate](Modules/Commands/FeatCmd_Duplicate.cls) | Integration tests for general framework features, spill calculations, and regression checks. |
 | **[Test_Feat_HighlightData](Modules/Tests/Test_Feat_HighlightData.bas)** | 448 | None | [Test_Runner](Modules/Tests/Test_Runner.bas), [AppContainer](Modules/Infrastructure/AppContainer.cls), [Infra_Error](Modules/Infrastructure/Infra_Error.cls), [Infra_Undo](Modules/Infrastructure/Infra_Undo.bas), [FeatCmd_HighlightData](Modules/Commands/FeatCmd_HighlightData.cls), [HighlightDataRequest](Modules/Core/HighlightDataRequest.cls) | Integration tests for data highlighting features. |
 | **[Test_Feat_ModifyData](Modules/Tests/Test_Feat_ModifyData.bas)** | 364 | None | [Test_Runner](Modules/Tests/Test_Runner.bas), [AppContainer](Modules/Infrastructure/AppContainer.cls), [Infra_Error](Modules/Infrastructure/Infra_Error.cls), [Infra_Undo](Modules/Infrastructure/Infra_Undo.bas), [FeatCmd_ModifyData](Modules/Commands/FeatCmd_ModifyData.cls), [ModifyDataRequest](Modules/Core/ModifyDataRequest.cls) | Integration tests for data modification (casing, dates) features. |
 | **[Test_Feat_Workbook](Modules/Tests/Test_Feat_Workbook.bas)** | 391 | None | [Test_Runner](Modules/Tests/Test_Runner.bas), [AppContainer](Modules/Infrastructure/AppContainer.cls), [Infra_Error](Modules/Infrastructure/Infra_Error.cls), [Infra_Undo](Modules/Infrastructure/Infra_Undo.bas), [FeatCmd_StaticSheetWorkbook](Modules/Commands/FeatCmd_StaticSheetWorkbook.cls), [FeatCmd_TableOfContents](Modules/Commands/FeatCmd_TableOfContents.cls), [FeatCmd_ExportImageOrPdf](Modules/Commands/FeatCmd_ExportImageOrPdf.cls) | Integration tests for workbook duplication, named sheet creation, export, and index reports. |
 | **[Test_Feat_Wrap](Modules/Tests/Test_Feat_Wrap.bas)** | 91 | None | [Test_Runner](Modules/Tests/Test_Runner.bas), [AppContainer](Modules/Infrastructure/AppContainer.cls), [Infra_Error](Modules/Infrastructure/Infra_Error.cls), [FeatCmd_Wrap](Modules/Commands/FeatCmd_Wrap.cls) | Unit and integration tests for formula wrapping feature. |
+| **[Test_Manifest](Modules/Tests/Test_Manifest.bas)** | 122 | [Test_Runner](Modules/Tests/Test_Runner.bas) | [Infra_Error](Modules/Infrastructure/Infra_Error.cls) | Generated test manifest that orchestrates all Test_* procedures. |
+| **[Test_Runner](Modules/Tests/Test_Runner.bas)** | 360 | [Test_CommandInfrastructure](Modules/Tests/Test_CommandInfrastructure.bas), [Test_Feat_BankStatementCleaner](Modules/Tests/Test_Feat_BankStatementCleaner.bas), [Test_Feat_BreakLinks](Modules/Tests/Test_Feat_BreakLinks.bas), [Test_Feat_CleanData](Modules/Tests/Test_Feat_CleanData.bas), [Test_Feat_CreateNamedRanges](Modules/Tests/Test_Feat_CreateNamedRanges.bas), [Test_Feat_Editing](Modules/Tests/Test_Feat_Editing.bas), [Test_Feat_FinancialModelling](Modules/Tests/Test_Feat_FinancialModelling.bas), [Test_Feat_Formatting](Modules/Tests/Test_Feat_Formatting.bas), [Test_Feat_General](Modules/Tests/Test_Feat_General.bas), [Test_Feat_HighlightData](Modules/Tests/Test_Feat_HighlightData.bas), [Test_Feat_ModifyData](Modules/Tests/Test_Feat_ModifyData.bas), [Test_Feat_Workbook](Modules/Tests/Test_Feat_Workbook.bas), [Test_Feat_Wrap](Modules/Tests/Test_Feat_Wrap.bas), [Test_UI](Modules/Tests/Test_UI.bas) | [Infra_Error](Modules/Infrastructure/Infra_Error.cls), [Infra_Config](Modules/Infrastructure/Infra_Config.cls), [Infra_Hotkeys](Modules/Infrastructure/Infra_Hotkeys.bas), [Test_Manifest](Modules/Tests/Test_Manifest.bas) | Lightweight unit testing framework with structured result export for automated verification. |
 | **[Test_UI](Modules/Tests/Test_UI.bas)** | 233 | None | [Test_Runner](Modules/Tests/Test_Runner.bas), [AppContainer](Modules/Infrastructure/AppContainer.cls), [Infra_Error](Modules/Infrastructure/Infra_Error.cls), [Infra_Hotkeys](Modules/Infrastructure/Infra_Hotkeys.bas), [Lib_UdfRegistry](Modules/Libraries/Lib_UdfRegistry.bas) | Unit and integration tests for userforms and UI components. |
 
 ### UI Layer
@@ -833,5 +1014,5 @@ flowchart TD
 | **[UI_HelpCenter](Modules/UI/UI_HelpCenter.frm)** | 414 | None | [Infra_Hotkeys](Modules/Infrastructure/Infra_Hotkeys.bas), [Lib_UdfRegistry](Modules/Libraries/Lib_UdfRegistry.bas), [Infra_Config](Modules/Infrastructure/Infra_Config.cls), [Infra_Error](Modules/Infrastructure/Infra_Error.cls) | Custom scrollable Help Center dialog displaying Beaver features, hotkeys, and diagnostics. |
 | **[UI_Hotkeys](Modules/UI/UI_Hotkeys.bas)** | 151 | None | [AppContainer](Modules/Infrastructure/AppContainer.cls), [Infra_Error](Modules/Infrastructure/Infra_Error.cls) | Generated hotkey wrappers that route through the command pipeline. |
 | **[UI_OptionPicker](Modules/UI/UI_OptionPicker.frm)** | 711 | None | [Infra_Error](Modules/Infrastructure/Infra_Error.cls) | Dedicated option-picker form reused by interactive command dialogs. |
-| **[UI_Ribbon](Modules/UI/UI_Ribbon.bas)** | 82 | None | [AppContainer](Modules/Infrastructure/AppContainer.cls), [Infra_Config](Modules/Infrastructure/Infra_Config.cls), [Infra_Error](Modules/Infrastructure/Infra_Error.cls) | Generated Ribbon callbacks for the Beaver Add-in. |
+| **[UI_Ribbon](Modules/UI/UI_Ribbon.bas)** | 56 | None | [AppContainer](Modules/Infrastructure/AppContainer.cls), [Infra_Config](Modules/Infrastructure/Infra_Config.cls), [Infra_Error](Modules/Infrastructure/Infra_Error.cls) | Generated Ribbon callbacks for the Beaver Add-in. |
 

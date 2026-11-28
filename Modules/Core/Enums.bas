@@ -4,6 +4,7 @@ Option Explicit
 ' @Module: Enums
 ' @Category: Core
 ' @Description: Centralized shared enumerations for scopes, modes, and command options.
+' @Dependencies: None
 ' @ManagedBy: BeaverAddin Agent
 
 ' Unified target/execution scope for operations.

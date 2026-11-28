@@ -17,15 +17,12 @@ Write-Host "=========================================" -ForegroundColor Cyan
 Write-Host "    BEAVER ADD-IN: AGENT PUSH PIPELINE   " -ForegroundColor Cyan
 Write-Host "=========================================" -ForegroundColor Cyan
 
-# 1. Clear locks and clean up running Excel sessions
-Write-Host "Checking for active Excel processes..." -ForegroundColor Yellow
-$excelProcesses = Get-Process -Name "EXCEL" -ErrorAction SilentlyContinue
-if ($excelProcesses) {
-    Write-Host "  Found active Excel processes. Cleaning up sessions to release workbook locks..." -ForegroundColor Yellow
-    foreach ($p in $excelProcesses) {
-        Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
-    }
-    Start-Sleep -Seconds 1
+# 1. Clear orphaned background Excel locks without closing the user's visible Excel windows
+Write-Host "Checking for orphaned background Excel processes..." -ForegroundColor Yellow
+. (Join-Path $PSScriptRoot ".build\lib\ComUtils.ps1")
+$stoppedAny = Remove-OrphanedExcelProcesses
+if (-not $stoppedAny) {
+    Write-Host "  No orphaned background Excel processes found." -ForegroundColor Gray
 }
 
 # 2. Run local compilation, linting and verification
@@ -35,8 +32,8 @@ if ($DryRun) {
     Write-Host "  [DryRun] Compiling and running tests headless..." -ForegroundColor Gray
 }
 
-# Invoke Update.ps1
-& pwsh -File $updateScript -Force
+# Invoke Update.ps1 with -ExportAddin so Beaver.xlam is always verified and rebuilt
+& pwsh -File $updateScript -Force -ExportAddin
 if ($LASTEXITCODE -ne 0) {
     Write-Error "Local verification pipeline failed! Fix errors before pushing."
     exit 1
@@ -138,9 +135,9 @@ if (-not $DryRun) {
     $configJson = $config | ConvertTo-Json -Depth 10
     [System.IO.File]::WriteAllText($configPath, $configJson, [System.Text.Encoding]::UTF8)
     
-    # We must rebuild/recompile once more to embed the bumped version into the compiled workbook!
-    Write-Host "Re-compiling workbook to embed the new version..." -ForegroundColor Cyan
-    & pwsh -File $updateScript -Force -SkipRuntimeTests
+    # We must rebuild/recompile once more to embed the bumped version into Beaver.xlam!
+    Write-Host "Re-compiling add-in to embed the new version..." -ForegroundColor Cyan
+    & pwsh -File $updateScript -Force -SkipRuntimeTests -ExportAddin -GenerateDocs
     if ($LASTEXITCODE -ne 0) {
         Write-Error "Embed compilation failed!"
         exit 1
@@ -152,7 +149,7 @@ if (-not $DryRun) {
 # 5. Git commit & push
 if (-not $DryRun) {
     Write-Host "Staging files..." -ForegroundColor Cyan
-    git add config.json features.json ribbon.xml Modules/ ThisWorkbook.cls ARCHITECTURE.md
+    git add config.json features.json features.schema.json ribbon.xml Modules/ ThisWorkbook.cls ARCHITECTURE.md Update.ps1 Push.ps1 Watch.ps1 .build/ .agents/ .github/ .gitignore
     
     $fullMessage = "$commitSubject`n`n$commitBody"
     Write-Host "Committing changes..." -ForegroundColor Cyan

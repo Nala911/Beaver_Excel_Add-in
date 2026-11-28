@@ -2,7 +2,7 @@ Attribute VB_Name = "Test_Feat_FinancialModelling"
 Option Explicit
 
 ' @Module: Test_Feat_FinancialModelling
-' @Category: Library
+' @Category: Test
 ' @Description: Unit tests for financial model coloring auto-formatter.
 ' @ManagedBy: BeaverAddin Agent
 ' @Dependencies: Test_Runner, AppContainer, Infra_Error, FeatCmd_FinancialModelling

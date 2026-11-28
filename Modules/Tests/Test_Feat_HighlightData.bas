@@ -2,7 +2,7 @@ Attribute VB_Name = "Test_Feat_HighlightData"
 Option Explicit
 
 ' @Module: Test_Feat_HighlightData
-' @Category: Library
+' @Category: Test
 ' @Description: Integration tests for data highlighting features.
 ' @ManagedBy: BeaverAddin Agent
 ' @Dependencies: Test_Runner, AppContainer, Infra_Error, Infra_Undo, FeatCmd_HighlightData, HighlightDataRequest

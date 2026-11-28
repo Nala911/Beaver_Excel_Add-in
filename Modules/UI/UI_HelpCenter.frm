@@ -78,7 +78,7 @@ Private Sub UserForm_Initialize()
     
     Dim lblSubtitle As Object
     Set lblSubtitle = pnlBanner.Controls.Add("Forms.Label.1", "lblSubtitle")
-    lblSubtitle.Caption = "Quick reference guide for keyboard shortcuts, functions, and support."
+    lblSubtitle.Caption = "v" & Infra_Config.ADDIN_VERSION & "  |  Quick reference guide for keyboard shortcuts, functions, and support."
     lblSubtitle.Left = 15
     lblSubtitle.Top = 27
     lblSubtitle.Width = pnlBanner.Width - 30

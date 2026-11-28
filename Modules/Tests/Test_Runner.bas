@@ -2,7 +2,7 @@ Attribute VB_Name = "Test_Runner"
 Option Explicit
 
 ' @Module: Test_Runner
-' @Category: Infrastructure
+' @Category: Test
 ' @Description: Lightweight unit testing framework with structured result export for automated verification.
 ' @ManagedBy: BeaverAddin Agent
 ' @Dependencies: Infra_Error, Infra_Config, Infra_Hotkeys, Test_Manifest
@@ -268,10 +268,6 @@ Private Sub ReportResults()
     Debug.Print "Failed: " & failCount
     Debug.Print "--------------------"
     PersistResults pResults, passCount, failCount
-    
-    If failCount > 0 Then
-        Err.Raise 9999, "Test_Runner", "Unit tests failed. See Immediate Window for details."
-    End If
 
 CleanExit:
     Exit Sub

@@ -259,11 +259,27 @@ function Get-EnabledHeadlessCallbacks {
 }
 
 function Set-RibbonUiErrors {
-    param ([bool]$Enabled)
+    param ([bool]$Enabled, [object]$RestoreValue = $null)
     $regPath = "HKCU:\Software\Microsoft\Office\16.0\Common\General"
-    if (-not (Test-Path $regPath)) { New-Item -Path $regPath -Force | Out-Null }
-    $val = if ($Enabled) { 1 } else { 0 }
-    Set-ItemProperty -Path $regPath -Name "ShowErrors" -Value $val -Type DWord -Force
+    if ($Enabled) {
+        $prev = $null
+        if (Test-Path $regPath) {
+            try { $prev = (Get-ItemProperty -Path $regPath -Name "ShowErrors" -ErrorAction SilentlyContinue).ShowErrors } catch {}
+        } else {
+            New-Item -Path $regPath -Force | Out-Null
+        }
+        Set-ItemProperty -Path $regPath -Name "ShowErrors" -Value 1 -Type DWord -Force
+        return $prev
+    } else {
+        if (Test-Path $regPath) {
+            if ($null -eq $RestoreValue) {
+                Remove-ItemProperty -Path $regPath -Name "ShowErrors" -Force -ErrorAction SilentlyContinue
+            } else {
+                Set-ItemProperty -Path $regPath -Name "ShowErrors" -Value ([int]$RestoreValue) -Type DWord -Force
+            }
+        }
+        return $null
+    }
 }
 
 
@@ -328,12 +344,13 @@ try {
 
         $watcher = $null
         $ribbonUiErrorsEnabled = $false
+        $prevShowErrors = $null
         $testExcelPid = 0
         $signalFile = Join-Path $env:TEMP ("BeaverRibbonSignal_" + [System.Guid]::NewGuid().ToString("N") + ".tmp")
 
         try {
             if ($CheckRibbon) {
-                Set-RibbonUiErrors -Enabled $true
+                $prevShowErrors = Set-RibbonUiErrors -Enabled $true
                 $ribbonUiErrorsEnabled = $true
 
                 $testExcelPid = Get-ExcelProcessId -ExcelApplication $testExcel
@@ -557,7 +574,7 @@ try {
                 Remove-Item -Path $signalFile -Force -ErrorAction SilentlyContinue
             }
             if ($ribbonUiErrorsEnabled) {
-                Set-RibbonUiErrors -Enabled $false
+                $null = Set-RibbonUiErrors -Enabled $false -RestoreValue $prevShowErrors
             }
             if ($null -ne $testWorkbook) {
                 try {

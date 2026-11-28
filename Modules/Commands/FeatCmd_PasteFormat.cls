@@ -14,6 +14,7 @@ Implements ICommand
 ' @Module: FeatCmd_PasteFormat
 ' @Category: Feature
 ' @Description: Pastes cell formatting only. Requires user to have copied something first.
+' @Dependencies: ActionContext, CommandExecutionPolicy, CommandValidationResult, ICommand, ICommandContext, Infra_CommandSupport, Infra_Error, Infra_Interaction, Infra_Undo
 
 Private Property Get ICommand_ExecutionPolicy() As CommandExecutionPolicy
     ' Keep the current calculation mode to avoid clearing the clipboard (CutCopyMode)

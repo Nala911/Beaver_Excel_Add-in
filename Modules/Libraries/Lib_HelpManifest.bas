@@ -166,12 +166,6 @@ Public Function GetFeatureHelp() As Collection
     col.Add dict
 
     Set dict = CreateObject("Scripting.Dictionary")
-    dict.Add "Label", "Hello World"
-    dict.Add "Screentip", "Say Hello World"
-    dict.Add "Supertip", "Puts 'Hello world' into the active cell (metadata test)."
-    col.Add dict
-
-    Set dict = CreateObject("Scripting.Dictionary")
     dict.Add "Label", "Report Generator"
     dict.Add "Screentip", "Report Generator"
     dict.Add "Supertip", "Generate structured Table of Contents."

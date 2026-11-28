@@ -14,6 +14,7 @@ Implements ICommand
 ' @Module: FeatCmd_CreateSheet
 ' @Category: Feature
 ' @Description: Creates a new worksheet with a user-supplied name and explicit placement.
+' @Dependencies: ActionContext, AppContainer, CommandExecutionPolicy, CommandValidationResult, Enums, ICommand, ICommandContext, Infra_CommandSupport, Infra_Error
 
 Private Property Get ICommand_ExecutionPolicy() As CommandExecutionPolicy
     Set ICommand_ExecutionPolicy = Infra_CommandSupport.PolicyInteractiveUI()
@@ -35,10 +36,14 @@ Private Sub ICommand_Execute(ByVal context As ICommandContext)
     Set ctx = Infra_CommandSupport.ActionContextFromCommandContext(context)
     If ctx Is Nothing Then GoTo CleanExit
 
-    sheetName = UI_Factory.PromptForSheetName(ctx)
+    Dim uiFactory As Object
+    Set uiFactory = AppContainer.Resolve("IUIFactory")
+    If uiFactory Is Nothing Then GoTo CleanExit
+
+    sheetName = uiFactory.PromptForSheetName(ctx)
     If sheetName = vbNullString Then GoTo CleanExit
 
-    insertPosition = UI_Factory.PromptForSheetInsertPosition(ctx, sheetName)
+    insertPosition = uiFactory.PromptForSheetInsertPosition(ctx, sheetName)
     If insertPosition = 0 Then GoTo CleanExit
 
     If insertPosition = SheetInsertPositionBeforeCurrent Then

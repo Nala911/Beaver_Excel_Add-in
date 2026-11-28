@@ -28,7 +28,7 @@
   },
   "FeatureFlags": {
     "ManifestFile": "features.json",
-    "GeneratedFeatureCount": 33
+    "GeneratedFeatureCount": 32
   },
   "Hotkeys": [
     {
@@ -124,7 +124,6 @@
     "BtnExportPng": "FileSaveAs",
     "BtnExportPdf": "Export",
     "BtnHelpCenter": "Help",
-    "BtnHelloWorld": "HappyFace",
     "BtnReportGenerator": "TableProperties",
     "BtnTableOfContents": "TableOfContentsDialog",
     "BtnUnmergeFill": "TableProperties",

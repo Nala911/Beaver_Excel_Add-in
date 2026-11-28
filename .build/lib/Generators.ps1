@@ -61,11 +61,10 @@ function Sync-FeatureManifest {
                     foreach ($subId in $feature.MenuItems) {
                         $subFeature = $enabledFeatures | Where-Object { $_.ControlId -eq $subId }
                         if ($null -ne $subFeature) {
-                            $menuItemsXml.Add(('            <button id="{0}" label="{1}" imageMso="{2}" onAction="Ribbon_OnAction" keytip="{4}" screentip="{5}" supertip="{6}" />' -f `
+                            $menuItemsXml.Add(('            <button id="{0}" label="{1}" imageMso="{2}" onAction="Ribbon_OnAction" keytip="{3}" screentip="{4}" supertip="{5}" />' -f `
                                 $subFeature.ControlId,
                                 [System.Security.SecurityElement]::Escape($subFeature.Label),
                                 [System.Security.SecurityElement]::Escape($subFeature.Icon),
-                                $subFeature.OnAction,
                                 $subFeature.Keytip,
                                 [System.Security.SecurityElement]::Escape($subFeature.Screentip),
                                 [System.Security.SecurityElement]::Escape($subFeature.Supertip)))
@@ -80,11 +79,10 @@ function Sync-FeatureManifest {
                         [System.Security.SecurityElement]::Escape($feature.Supertip),
                         ($menuItemsXml -join "`r`n")
                 } else {
-                    '          <button id="{0}" label="{1}" imageMso="{2}" size="large" onAction="Ribbon_OnAction" keytip="{4}" screentip="{5}" supertip="{6}" />' -f `
+                    '          <button id="{0}" label="{1}" imageMso="{2}" size="large" onAction="Ribbon_OnAction" keytip="{3}" screentip="{4}" supertip="{5}" />' -f `
                         $feature.ControlId,
                         [System.Security.SecurityElement]::Escape($feature.Label),
                         [System.Security.SecurityElement]::Escape($feature.Icon),
-                        $feature.OnAction,
                         $feature.Keytip,
                         [System.Security.SecurityElement]::Escape($feature.Screentip),
                         [System.Security.SecurityElement]::Escape($feature.Supertip)
@@ -152,7 +150,7 @@ function Sync-TestManifest {
         'Option Explicit',
         '',
         ''' @Module: Test_Manifest',
-        ''' @Category: Infrastructure',
+        ''' @Category: Test',
         ''' @Description: Generated test manifest that orchestrates all Test_* procedures.',
         ''' @ManagedBy: BeaverAddin Agent',
         ''' @Dependencies: Infra_Error'
@@ -305,7 +303,7 @@ ErrHandler:
     Resume CleanExit
 End Sub
 "@
-            [System.IO.File]::WriteAllText($classFile, $content, [System.Text.Encoding]::UTF8)
+            [System.IO.File]::WriteAllText($classFile, $content, (New-Object System.Text.UTF8Encoding($false)))
             
             # If orchestrator has a changedFiles list, register it so the compiler imports it!
             if ($null -ne $script:changedFiles) {
@@ -516,32 +514,6 @@ function Sync-UiRibbonModule {
     $lines += '    Infra_Error.HandleError "EnsureUIServicesRegistered", Err'
     $lines += '    Resume CleanExit'
     $lines += 'End Sub'
-    $lines += ''
-    $lines += 'Public Function GetUIFactory() As Object'
-    $lines += '    Dim tracker As Object: Set tracker = Infra_Error.Track("GetUIFactory")'
-    $lines += '    On Error GoTo ErrHandler'
-    $lines += ''
-    $lines += '    Set GetUIFactory = UI_Factory'
-    $lines += ''
-    $lines += 'CleanExit:'
-    $lines += '    Exit Function'
-    $lines += 'ErrHandler:'
-    $lines += '    Infra_Error.HandleError "GetUIFactory", Err'
-    $lines += '    Resume CleanExit'
-    $lines += 'End Function'
-    $lines += ''
-    $lines += 'Public Function GetUIHelpCenter() As Object'
-    $lines += '    Dim tracker As Object: Set tracker = Infra_Error.Track("GetUIHelpCenter")'
-    $lines += '    On Error GoTo ErrHandler'
-    $lines += ''
-    $lines += '    Set GetUIHelpCenter = UI_HelpCenter'
-    $lines += ''
-    $lines += 'CleanExit:'
-    $lines += '    Exit Function'
-    $lines += 'ErrHandler:'
-    $lines += '    Infra_Error.HandleError "GetUIHelpCenter", Err'
-    $lines += '    Resume CleanExit'
-    $lines += 'End Function'
 
     $null = Write-FileIfChanged -Path $OutputPath -Content ($lines -join "`r`n")
     Write-Host "  Ribbon entry module generated." -ForegroundColor Green
@@ -703,6 +675,19 @@ function Sync-ConfigManifest {
         [pscustomobject]@{}
     }
 
+    $addinName = "Beaver Add-in"
+    $addinVersion = "2.0.0"
+    if ($null -ne $config.PSObject.Properties['AddinIdentity'] -and $null -ne $config.AddinIdentity) {
+        if ($null -ne $config.AddinIdentity.PSObject.Properties['Name'] -and -not [string]::IsNullOrWhiteSpace($config.AddinIdentity.Name)) {
+            $addinName = [string]$config.AddinIdentity.Name
+        }
+        if ($null -ne $config.AddinIdentity.PSObject.Properties['Version'] -and -not [string]::IsNullOrWhiteSpace($config.AddinIdentity.Version)) {
+            $addinVersion = [string]$config.AddinIdentity.Version
+        }
+    }
+    $addinNameEsc = $addinName.Replace('"', '""')
+    $addinVersionEsc = $addinVersion.Replace('"', '""')
+
     $lines = @(
         'Attribute VB_Name = "Infra_ConfigManifest"',
         'Option Explicit',
@@ -713,6 +698,32 @@ function Sync-ConfigManifest {
         ''' @Description: Compiled configuration manifest generated automatically from features.json and config.json.',
         ''' @ManagedBy: BeaverAddin Agent',
         ''' @Dependencies: Infra_Error, Infra_HotkeyDefinition',
+        '',
+        'Public Function GetEmbeddedAddinName() As String',
+        '    Dim tracker As Object: Set tracker = Infra_Error.Track("GetEmbeddedAddinName")',
+        '    On Error GoTo ErrHandler',
+        '    ',
+        ('    GetEmbeddedAddinName = "{0}"' -f $addinNameEsc),
+        '',
+        'CleanExit:',
+        '    Exit Function',
+        'ErrHandler:',
+        '    Infra_Error.HandleError "GetEmbeddedAddinName", Err',
+        '    Resume CleanExit',
+        'End Function',
+        '',
+        'Public Function GetEmbeddedAddinVersion() As String',
+        '    Dim tracker As Object: Set tracker = Infra_Error.Track("GetEmbeddedAddinVersion")',
+        '    On Error GoTo ErrHandler',
+        '    ',
+        ('    GetEmbeddedAddinVersion = "{0}"' -f $addinVersionEsc),
+        '',
+        'CleanExit:',
+        '    Exit Function',
+        'ErrHandler:',
+        '    Infra_Error.HandleError "GetEmbeddedAddinVersion", Err',
+        '    Resume CleanExit',
+        'End Function',
         '',
         'Public Function GetEmbeddedHotkeys() As Collection',
         '    Dim tracker As Object: Set tracker = Infra_Error.Track("GetEmbeddedHotkeys")',
@@ -818,12 +829,14 @@ function New-NormalizedImportCopy {
         [string]$TempRoot
     )
 
+    $bytes = [System.IO.File]::ReadAllBytes($SourcePath)
+    $hasBom = ($bytes.Length -ge 3 -and $bytes[0] -eq 0xEF -and $bytes[1] -eq 0xBB -and $bytes[2] -eq 0xBF)
     $content = [System.IO.File]::ReadAllText($SourcePath)
     # Check if there is any solo LF (LF not preceded by CR)
     $hasSoloLf = $content -match "(?<!`r)`n"
     
-    if (-not $hasSoloLf) {
-        # File is already CRLF normalized. We can import it directly from the source!
+    if (-not $hasSoloLf -and -not $hasBom) {
+        # File is already CRLF normalized and BOM-free. We can import it directly from the source!
         return $SourcePath
     }
 
@@ -1002,7 +1015,7 @@ function Sync-UnitTestStub {
         'Option Explicit',
         '',
         "' @Module: $moduleName",
-        "' @Category: Feature",
+        "' @Category: Test",
         "' @Description: Unit test suite for $CommandName feature.",
         "' @ManagedBy: BeaverAddin Agent",
         "' @Dependencies: Test_Runner, AppContainer, Infra_Error, $className",

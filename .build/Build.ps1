@@ -295,38 +295,14 @@ try {
             Write-Warning "Graceful close via COM failed: $($_.Exception.Message)"
         }
 
-        # 3. If still locked, handle termination safety
+        # 3. If still locked, clean up only orphaned automation Excel processes (never user windows)
         if (Test-FileLocked -Path $excelPath) {
-            # Check for visible Excel windows
-            $excelProcesses = @(Get-Process -Name "EXCEL" -ErrorAction SilentlyContinue)
-            $visibleExcel = @(
-                $excelProcesses | Where-Object {
-                    $_.MainWindowHandle -ne 0 -or -not [string]::IsNullOrWhiteSpace($_.MainWindowTitle)
-                }
-            )
-
-            if ($visibleExcel.Count -gt 0) {
-                Write-Host "  Visible Excel process(es) holding the lock. Force closing..." -ForegroundColor Yellow
-                foreach ($process in $visibleExcel) {
-                    Stop-Process -Id $process.Id -Force -ErrorAction SilentlyContinue
-                }
-                Start-Sleep -Seconds 2
-            }
-
-            # Refresh processes list
-            $excelProcesses = @(Get-Process -Name "EXCEL" -ErrorAction SilentlyContinue)
-            if ($excelProcesses.Count -gt 0) {
-                Write-Host "  Found background Excel process(es) holding the lock. Cleaning up..." -ForegroundColor Yellow
-                foreach ($process in $excelProcesses) {
-                    Stop-Process -Id $process.Id -Force -ErrorAction SilentlyContinue
-                }
-                Start-Sleep -Seconds 2
-            }
+            $null = Remove-OrphanedExcelProcesses
         }
 
         # Final verify
         if (Test-FileLocked -Path $excelPath) {
-            throw "Excel file is still open and locked. Please close it manually and retry."
+            throw "Excel file '$excelPath' is still open and locked. Please close it manually and retry."
         }
 
         return "lock cleared"

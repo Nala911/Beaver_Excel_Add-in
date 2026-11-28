@@ -48,5 +48,4 @@ CleanExit:
 ErrHandler:
     Infra_Error.HandleError "Workbook_BeforeClose", Err
     Resume CleanExit
-    ' Trigger incremental build compile test
 End Sub

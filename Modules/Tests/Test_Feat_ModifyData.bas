@@ -1,8 +1,8 @@
-﻿Attribute VB_Name = "Test_Feat_ModifyData"
+Attribute VB_Name = "Test_Feat_ModifyData"
 Option Explicit
 
 ' @Module: Test_Feat_ModifyData
-' @Category: Library
+' @Category: Test
 ' @Description: Integration tests for data modification (casing, dates) features.
 ' @ManagedBy: BeaverAddin Agent
 ' @Dependencies: Test_Runner, AppContainer, Infra_Error, Infra_Undo, FeatCmd_ModifyData, ModifyDataRequest

@@ -12,6 +12,7 @@ Option Explicit
 ' @Module: FeatCmd_FillRight
 ' @Category: Feature
 ' @Description: Intelligent fill-right functionality that respects tables and filtered data.
+' @Dependencies: ActionContext, CommandExecutionPolicy, CommandValidationResult, ICommand, ICommandContext, Infra_CommandSupport, Infra_Config, Infra_Error, Infra_Undo
 
 Implements ICommand
 

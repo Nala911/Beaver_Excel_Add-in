@@ -8,6 +8,32 @@ Option Private Module
 ' @ManagedBy: BeaverAddin Agent
 ' @Dependencies: Infra_Error, Infra_HotkeyDefinition
 
+Public Function GetEmbeddedAddinName() As String
+    Dim tracker As Object: Set tracker = Infra_Error.Track("GetEmbeddedAddinName")
+    On Error GoTo ErrHandler
+    
+    GetEmbeddedAddinName = "Beaver Add-in"
+
+CleanExit:
+    Exit Function
+ErrHandler:
+    Infra_Error.HandleError "GetEmbeddedAddinName", Err
+    Resume CleanExit
+End Function
+
+Public Function GetEmbeddedAddinVersion() As String
+    Dim tracker As Object: Set tracker = Infra_Error.Track("GetEmbeddedAddinVersion")
+    On Error GoTo ErrHandler
+    
+    GetEmbeddedAddinVersion = "2.0.68"
+
+CleanExit:
+    Exit Function
+ErrHandler:
+    Infra_Error.HandleError "GetEmbeddedAddinVersion", Err
+    Resume CleanExit
+End Function
+
 Public Function GetEmbeddedHotkeys() As Collection
     Dim tracker As Object: Set tracker = Infra_Error.Track("GetEmbeddedHotkeys")
     On Error GoTo ErrHandler

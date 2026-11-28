@@ -14,6 +14,7 @@ Implements ICommand
 ' @Module: FeatCmd_FormatRange
 ' @Category: Feature
 ' @Description: Bulk formatting tools for tables, custom numbering, and specialized pasting.
+' @Dependencies: ActionContext, CommandExecutionPolicy, CommandValidationResult, ICommand, ICommandContext, Infra_CommandSupport, Infra_Config, Infra_Error, Infra_Interaction, Infra_Progress, Infra_Undo
 
 Private Property Get ICommand_ExecutionPolicy() As CommandExecutionPolicy
     Set ICommand_ExecutionPolicy = Infra_CommandSupport.PolicyBulkWrite()

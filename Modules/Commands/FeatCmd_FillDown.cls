@@ -14,6 +14,7 @@ Implements ICommand
 ' @Module: FeatCmd_FillDown
 ' @Category: Feature
 ' @Description: Intelligent fill-down functionality that respects tables and filtered data.
+' @Dependencies: ActionContext, CommandExecutionPolicy, CommandValidationResult, ICommand, ICommandContext, Infra_CommandSupport, Infra_Config, Infra_Error, Infra_Undo
 
 Private Property Get ICommand_ExecutionPolicy() As CommandExecutionPolicy
     Set ICommand_ExecutionPolicy = Infra_CommandSupport.PolicyBulkWrite()

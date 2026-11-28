@@ -158,6 +158,7 @@ $layerPrecedence = @{
     "Infrastructure" = 2
     "Library" = 1
     "Core" = 0
+    "Test" = 5
     "Unknown" = -1
 }
 
@@ -205,16 +206,19 @@ if (Test-Path $featuresJsonPath) {
         if ($null -ne $featuresData.Features) {
             foreach ($f in $featuresData.Features) {
                 $cmdName = Get-SafeProperty $f "CommandName"
-                if ([string]::IsNullOrEmpty($cmdName)) { continue }
+                $explicitClass = Get-SafeProperty $f "CommandClass"
+                $fType = Get-SafeProperty $f "Type"
+                if ([string]::IsNullOrEmpty($cmdName) -and [string]::IsNullOrEmpty($explicitClass)) { continue }
                 
-                $cmdClass = "FeatCmd_" + $cmdName
+                $cmdClass = if (-not [string]::IsNullOrEmpty($explicitClass)) { $explicitClass } else { "FeatCmd_" + $cmdName }
                 $target = $moduleMap[$cmdClass]
                 $classLink = if ($null -ne $target) { "**[$cmdClass]($($target.RelPath))**" } else { '`' + $cmdClass + '`' }
+                $entryMacro = if ($fType -eq "Menu") { "(Menu Container)" } else { "UI_Ribbon.Ribbon_OnAction" }
                 $uiTriggers.Add([pscustomobject]@{
-                    Type = "Ribbon Button"
+                    Type = if ($fType -eq "Menu") { "Ribbon Menu" } else { "Ribbon Button" }
                     ControlId = Get-SafeProperty $f "ControlId"
                     Label = Get-SafeProperty $f "Label"
-                    TriggerMacro = Get-SafeProperty $f "Macro"
+                    TriggerMacro = $entryMacro
                     CommandClass = $classLink
                     Description = Get-SafeProperty $f "Screentip"
                 })
@@ -406,6 +410,7 @@ Add-Line '    classDef ui fill:#f5d6eb,stroke:#85145c,stroke-width:1px,color:#4a
 Add-Line '    classDef feature fill:#d6f5d6,stroke:#148514,stroke-width:1px,color:#054a05;'
 Add-Line '    classDef infra fill:#f5f5d6,stroke:#858514,stroke-width:1px,color:#4a4a05;'
 Add-Line '    classDef lib fill:#f5ded6,stroke:#853714,stroke-width:1px,color:#4a1905;'
+Add-Line '    classDef test fill:#e8e8e8,stroke:#555555,stroke-width:1px,color:#222222;'
 Add-Line ''
 
 # Output subgraphs by category
@@ -442,6 +447,7 @@ foreach ($cat in $categories) {
         "Feature" { "feature" }
         "Infrastructure" { "infra" }
         "Library" { "lib" }
+        "Test" { "test" }
         default { "core" }
     }
     foreach ($mod in $cat.Group) {
