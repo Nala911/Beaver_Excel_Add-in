@@ -148,3 +148,78 @@ ErrHandler:
     Resume CleanExit
 End Sub
 
+Public Sub Test_AppStateGuard_NestedAndPageBreaks()
+    Dim tracker As Object: Set tracker = Infra_Error.Track("Test_AppStateGuard_NestedAndPageBreaks")
+    On Error GoTo ErrHandler
+
+    Dim wb As Workbook: Set wb = Workbooks.Add
+    Dim ws As Worksheet: Set ws = wb.Worksheets(1)
+    ws.Range("A1").Value = "Test"
+
+    On Error Resume Next
+    ws.DisplayPageBreaks = True
+    On Error GoTo ErrHandler
+
+    Dim outerGuard As New Infra_AppStateGuard
+    outerGuard.ScreenUpdating = True
+    outerGuard.EnableEvents = True
+    outerGuard.DisplayAlerts = True
+    outerGuard.Calculation = xlCalculationAutomatic
+    outerGuard.UpdateState
+
+    Dim innerGuard As New Infra_AppStateGuard
+    innerGuard.ApplySilent
+    innerGuard.TrackWorksheet ws
+
+    AssertEqual Application.ScreenUpdating, False, "Inner silent guard should disable ScreenUpdating"
+    AssertEqual ws.DisplayPageBreaks, False, "Inner guard should suppress DisplayPageBreaks"
+
+    Set innerGuard = Nothing
+
+    AssertEqual Application.ScreenUpdating, True, "Destroying inner guard should restore outer ScreenUpdating=True"
+    AssertEqual ws.DisplayPageBreaks, True, "Destroying inner guard should restore original DisplayPageBreaks=True"
+
+    Set outerGuard = Nothing
+    wb.Close SaveChanges:=False
+
+CleanExit:
+    Exit Sub
+
+ErrHandler:
+    On Error Resume Next
+    Set innerGuard = Nothing
+    Set outerGuard = Nothing
+    If Not wb Is Nothing Then wb.Close SaveChanges:=False
+    On Error GoTo 0
+    Infra_Error.HandleError "Test_AppStateGuard_NestedAndPageBreaks", Err
+    Resume CleanExit
+End Sub
+
+Public Sub Test_ValueConversion_AreaHasSpill_NonSpillFastPath()
+    Dim tracker As Object: Set tracker = Infra_Error.Track("Test_ValueConversion_AreaHasSpill_NonSpillFastPath")
+    On Error GoTo ErrHandler
+
+    Dim wb As Workbook: Set wb = Workbooks.Add
+    Dim ws As Worksheet: Set ws = wb.Worksheets(1)
+
+    ws.Range("A1:A100").Formula2 = "=ROW()*2"
+    ws.Calculate
+
+    AssertEqual Infra_ValueConversion.AreaHasSpill(ws.Range("A1:A10")), False, "AreaHasSpill should return False when sheet has no spills"
+    Dim expanded As Range
+    Set expanded = Infra_ValueConversion.ResolveSpillExpandedRange(ws.Range("A1:A10"))
+    AssertEqual expanded.Address(False, False), "A1:A10", "ResolveSpillExpandedRange should return A1:A10 when no spills exist"
+
+    wb.Close SaveChanges:=False
+
+CleanExit:
+    Exit Sub
+
+ErrHandler:
+    On Error Resume Next
+    If Not wb Is Nothing Then wb.Close SaveChanges:=False
+    On Error GoTo 0
+    Infra_Error.HandleError "Test_ValueConversion_AreaHasSpill_NonSpillFastPath", Err
+    Resume CleanExit
+End Sub
+

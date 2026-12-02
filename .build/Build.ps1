@@ -709,8 +709,31 @@ try {
         }
     } | Out-Null
 
-    # Save successful build state to persist actual final hashes of all files on disk
-    Save-BuildState -FileHashes (Get-SourceFileHashes -Force)
+    # Track whether workbook save was deferred to orchestrator Save-On-Success
+    $saveDeferred = ($global:BeaverOrchestratorActive -and -not $forceFullBuild -and -not $manifestChanged -and ($changedFiles.Count -gt 0 -or $deletedFiles.Count -gt 0))
+    $currentFinalHashes = Get-SourceFileHashes -Force
+    if ($saveDeferred) {
+        # Preserve prior clean hashes for changed files until Beaver.xlsm is actually saved on disk
+        $existingState = Get-BuildState
+        $committedHashes = @{}
+        foreach ($k in $currentFinalHashes.Keys) {
+            $committedHashes[$k] = $currentFinalHashes[$k]
+        }
+        if ($null -ne $existingState -and $null -ne $existingState.Files) {
+            foreach ($cf in $changedFiles) {
+                if ($existingState.Files.PSObject.Properties.Name -contains $cf) {
+                    $committedHashes[$cf] = $existingState.Files.$cf
+                } else {
+                    $committedHashes.Remove($cf)
+                }
+            }
+        }
+        $global:BeaverPendingBuildHashes = $currentFinalHashes
+        Save-BuildState -FileHashes $committedHashes -PendingFiles @($changedFiles) -FailedFiles @()
+    } else {
+        $global:BeaverPendingBuildHashes = $null
+        Save-BuildState -FileHashes $currentFinalHashes -PendingFiles @() -FailedFiles @()
+    }
 
     Write-StageSummary
     Save-BuildLog -Status "success"

@@ -105,7 +105,7 @@ function Write-StructuredTestResultsSummary {
         }
     }
 
-    if ($failedCount -eq 0) {
+    if ($failedCount -eq 0 -and $StructuredResults.Summary.Failed -eq 0 -and $StructuredResults.Results.Count -eq $StructuredResults.Summary.Total) {
         Write-Host "    All assertions passed successfully." -ForegroundColor Green
     }
 }
@@ -121,6 +121,10 @@ function Assert-StructuredTestResults {
     }
 
     Write-StructuredTestResultsSummary -StructuredResults $StructuredResults
+
+    if ($StructuredResults.Results.Count -ne $StructuredResults.Summary.Total) {
+        throw "Structured test results file was truncated: expected $($StructuredResults.Summary.Total) RESULT rows, found $($StructuredResults.Results.Count) in $Path"
+    }
 
     if ($StructuredResults.Summary.Failed -gt 0) {
         $failedNames = @($StructuredResults.Results | Where-Object { -not $_.Passed } | ForEach-Object { $_.Name })
@@ -426,6 +430,10 @@ try {
                                 }
                                 $Filter = $wrappedFailed -join ","
                                 Write-Host "Smart Retry: Found $($failedTestNames.Count) previous failure(s). Filtering tests to: $Filter" -ForegroundColor Yellow
+                            } elseif ($null -ne $logContent.testResults.unitTests.PSObject.Properties['failed'] -and [int]$logContent.testResults.unitTests.failed -gt 0) {
+                                Write-Host "Smart Retry: Previous run recorded $($logContent.testResults.unitTests.failed) failure(s) without named failure details. Falling back to full unit test suite." -ForegroundColor Yellow
+                                $Filter = ""
+                                $SkipUnitTests = $false
                             } else {
                                 Write-Host "Smart Retry: No previous test failures recorded. Skipping tests." -ForegroundColor Green
                                 $SkipUnitTests = $true

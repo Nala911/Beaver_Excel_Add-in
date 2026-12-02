@@ -119,6 +119,7 @@ Private Sub ICommand_Execute(ByVal context As ICommandContext)
 
     ' --- Step 4: Open or Create Destination Workbook ---
     Dim guard As New Infra_AppStateGuard
+    guard.ApplySilent
     Dim destWB As Workbook
     Dim isNewDestWb As Boolean
     isNewDestWb = False

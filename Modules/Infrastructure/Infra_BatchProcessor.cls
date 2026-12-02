@@ -13,7 +13,7 @@ Option Explicit
 ' @Category: Infrastructure
 ' @Description: Centralized engine for executing scoped workbook/sheet/range batch operations with unified progress, undo, and state management.
 ' @ManagedBy: BeaverAddin Agent
-' @Dependencies: IBatchProcessor, ActionContext, Infra_Progress, Infra_Undo, Infra_Error, Infra_CommandSupport, Infra_Interaction
+' @Dependencies: IBatchProcessor, ActionContext, Infra_Progress, Infra_Undo, Infra_Error, Infra_CommandSupport, Infra_Interaction, Infra_AppStateGuard
 
 Public Function Execute( _
     ByVal ctx As ActionContext, _
@@ -59,16 +59,17 @@ Public Function Execute( _
         End If
     End If
 
-    If Not targetRange Is Nothing Then
-        If Not Infra_Undo.SaveStateOrConfirm(targetRange, operationName, captureMode) Then GoTo CleanExit
-    End If
-
-    ' --- 2. Configure app state ---
+    ' --- 2. Configure app state BEFORE capturing Undo state ---
     guard.ScreenUpdating = False
     guard.EnableEvents = False
     guard.DisplayAlerts = True
     guard.Calculation = xlCalculationManual
     guard.UpdateState
+
+    If Not targetRange Is Nothing Then
+        guard.TrackWorksheet targetRange.Worksheet
+        If Not Infra_Undo.SaveStateOrConfirm(targetRange, operationName, captureMode) Then GoTo CleanExit
+    End If
 
     ' --- 3. Resolve worksheets ---
     Set sheetsToProcess = Infra_CommandSupport.ResolveWorksheetsToProcess(ctx, scope)
@@ -101,6 +102,7 @@ Public Function Execute( _
     For Each wsItem In sheetsToProcess
         index = index + 1
         Set ws = wsItem
+        guard.TrackWorksheet ws
 
         ' Run worksheet level task
         totalProcessed = totalProcessed + processor.ProcessWorksheet(ws)

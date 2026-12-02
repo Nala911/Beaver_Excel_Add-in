@@ -13,7 +13,7 @@ Option Explicit
 ' @Category: Feature
 ' @Description: Generates a hyperlinked Table of Contents sheet in the active workbook.
 ' @ManagedBy: BeaverAddin Agent
-' @Dependencies: ICommand, ICommandContext, Infra_Error, Infra_CommandSupport, Infra_Config, Infra_Interaction
+' @Dependencies: ICommand, ICommandContext, Infra_Error, Infra_CommandSupport, Infra_Config, Infra_Interaction, Infra_AppStateGuard
 
 Implements ICommand
 
@@ -87,9 +87,13 @@ Private Sub ICommand_Execute(ByVal context As ICommandContext)
         Set wsTOC = Nothing
     End If
 
+    Dim guard As New Infra_AppStateGuard
+    guard.ApplySilent
+
     ' Create new sheet at the beginning
     Set wsTOC = wb.Worksheets.Add(Before:=wb.Sheets(1))
     wsTOC.Name = "Table of Contents"
+    guard.TrackWorksheet wsTOC
 
     ' Enable gridlines (requires sheet to be active in the window)
     wsTOC.Activate

@@ -15,7 +15,7 @@ Implements ICommand
 ' @Category: Feature
 ' @Description: Exports selected range as a PNG image or high-quality PDF.
 ' @ManagedBy: BeaverAddin Agent
-' @Dependencies: AppContainer, Infra_PageSetupBackup
+' @Dependencies: AppContainer, Infra_PageSetupBackup, Infra_AppStateGuard
 
 Private Property Get ICommand_ExecutionPolicy() As CommandExecutionPolicy
     Set ICommand_ExecutionPolicy = Infra_CommandSupport.PolicyInteractiveUI()
@@ -138,12 +138,8 @@ Private Function ExportAsPngImpl(ByVal selRng As Range, ByVal scaleFactor As Lon
         .Height = selRng.Height * scaleFactor
     End With
 
-    ' Wait for chart to render (polling loop instead of hardcoded 1s wait)
-    Dim i As Long
-    For i = 1 To 20
-        DoEvents
-        Application.Wait Now + TimeSerial(0, 0, 0) + (1 / 86400) / 20 ' ~50ms
-    Next i
+    ' Brief yield so chart finishes layout without hardcoded 1-second blocking loop [Allow Raw DoEvents]
+    DoEvents
 
     If Not chtObj.Chart.Export(filePath) Then
         Infra_Interaction.ShowCritical "Export failed. Try a lower scale factor or check Desktop permissions.", _
@@ -206,6 +202,10 @@ Private Function ExportAsPdfImpl(ByVal exportRng As Range, ByVal filePath As Str
     Dim ws As Worksheet
     Set ws = exportRng.Worksheet
 
+    Dim guard As New Infra_AppStateGuard
+    guard.ApplySilent True
+    guard.TrackWorksheet ws
+
     Dim backupObj As New Infra_PageSetupBackup
     backupObj.Backup ws
 
@@ -235,8 +235,10 @@ End Function
 Private Function ExportRangesPdf(ByVal ws As Worksheet, ByVal selRng As Range, ByVal outputPath As String) As Boolean
     Dim tracker As Object: Set tracker = Infra_Error.Track("ExportRangesPdf")
     Dim guard As New Infra_AppStateGuard
+    guard.ApplySilent True
+    guard.TrackWorksheet ws
     On Error GoTo ErrHandler
-    
+
     Dim backupObj As New Infra_PageSetupBackup
     backupObj.Backup ws
     
@@ -288,8 +290,10 @@ End Function
 Private Function ExportSheetPdf(ByVal ws As Worksheet, ByVal outputPath As String) As Boolean
     Dim tracker As Object: Set tracker = Infra_Error.Track("ExportSheetPdf")
     Dim guard As New Infra_AppStateGuard
+    guard.ApplySilent True
+    guard.TrackWorksheet ws
     On Error GoTo ErrHandler
-    
+
     Dim backupObj As New Infra_PageSetupBackup
     backupObj.Backup ws
     
@@ -320,6 +324,7 @@ End Function
 Private Function ExportWorkbookPdf(ByVal wb As Workbook, ByVal outputPath As String) As Boolean
     Dim tracker As Object: Set tracker = Infra_Error.Track("ExportWorkbookPdf")
     Dim guard As New Infra_AppStateGuard
+    guard.ApplySilent True
     On Error GoTo ErrHandler
     
     Dim backups As New Collection
@@ -361,6 +366,7 @@ Private Function ExportWorkbookPdf(ByVal wb As Workbook, ByVal outputPath As Str
             backups.Add backupObj
             
             If hasData Then
+                guard.TrackWorksheet ws
                 ' Set up print area and layout on visible sheets with data
                 ApplyStandardPageSetup ws, ws.UsedRange.Address
             Else

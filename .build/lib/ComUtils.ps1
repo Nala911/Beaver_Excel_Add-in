@@ -720,6 +720,10 @@ function Initialize-ExcelWorkbookSession {
                 $wbs = $excel.Workbooks
                 $ready = $true
             } catch {
+                $errMsg = $_.Exception.Message
+                if ($errMsg -match "80070005|Access is denied|E_ACCESSDENIED|restricted sandboxes|0x80040154|Class not registered") {
+                    throw
+                }
                 $retryCount++
                 Write-Host "  Excel is busy or initializing. Retrying in 1s ($retryCount/$maxRetries)..." -ForegroundColor Yellow
                 Start-Sleep -Seconds 1

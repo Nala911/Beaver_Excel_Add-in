@@ -675,3 +675,102 @@ ErrHandler:
     Infra_Error.HandleError "Test_TryConvertToNumber_Unification", Err
     Resume CleanExit
 End Sub
+
+Public Sub Test_UnmergeFill_40RowsMixedAndUndo()
+    Dim tracker As Object: Set tracker = Infra_Error.Track("Test_UnmergeFill_40RowsMixedAndUndo")
+    Dim guard As New Infra_AppStateGuard
+    On Error GoTo ErrHandler
+
+    Dim wb As Workbook: Set wb = Workbooks.Add
+    Dim ws As Worksheet: Set ws = wb.Worksheets(1)
+
+    ' Simulate post-print/PDF state where DisplayPageBreaks is True
+    On Error Resume Next
+    ws.DisplayPageBreaks = True
+    On Error GoTo ErrHandler
+
+    ' Build 40 rows of mixed vertical merges, horizontal merges, formulas, dates, and unmerged cells
+    Dim r As Long
+    For r = 1 To 40 Step 2
+        ws.Range(ws.Cells(r, 1), ws.Cells(r + 1, 1)).Merge
+        ws.Cells(r, 1).Value = "Group_" & r
+
+        ws.Range(ws.Cells(r, 2), ws.Cells(r, 3)).Merge
+        ws.Cells(r, 2).Formula2 = "=" & r & "*10"
+
+        ws.Cells(r, 4).Value = r * 100
+        ws.Cells(r + 1, 4).Value = (r + 1) * 100
+    Next r
+
+    AppContainer.Initialize Infra_Config, Infra_Error, ExcelContextProvider
+    ws.Range("A1:D40").Select
+
+    Dim startedAt As Double: startedAt = Timer
+    AppContainer.ExecuteEntryPoint "UI_Ribbon.Ribbon_OnUnmergeFill", "UnmergeFill", "Ribbon"
+    Dim elapsed As Double: elapsed = Infra_Diagnostics.TimerElapsedSeconds(startedAt)
+
+    Test_Runner.AssertTrue elapsed < 2#, "40-row UnmergeFill should complete quickly without freezing (elapsed=" & Format$(elapsed, "0.000") & "s)"
+    Test_Runner.AssertEqual ws.Range("A1:D40").MergeCells, False, "All merged cells in A1:D40 should be unmerged"
+    Test_Runner.AssertEqual ws.Range("A2").Value, "Group_1", "A2 should be filled from A1"
+    Test_Runner.AssertEqual ws.Range("A40").Value, "Group_39", "A40 should be filled from A39"
+    Test_Runner.AssertEqual ws.Range("C1").HasFormula, True, "C1 should receive formula from B1"
+    Test_Runner.AssertEqual ws.Range("C1").Value, 10#, "C1 formula should evaluate to 10"
+    Test_Runner.AssertEqual ws.Range("D2").Value, 200#, "Unmerged D2 should remain intact"
+
+    ' Verify in-memory Undo restores merged areas and formulas/values
+    Infra_Undo.RegisterPendingUndo
+    Infra_Undo.PerformUndo
+
+    Test_Runner.AssertEqual ws.Range("A1:A2").MergeCells, True, "A1:A2 should be merged again after Undo"
+    Test_Runner.AssertEqual ws.Range("A39:A40").MergeCells, True, "A39:A40 should be merged again after Undo"
+    Test_Runner.AssertEqual ws.Range("B1:C1").MergeCells, True, "B1:C1 should be merged again after Undo"
+    Test_Runner.AssertEqual ws.Range("B1").HasFormula, True, "B1 formula should be restored after Undo"
+
+    wb.Close SaveChanges:=False
+
+CleanExit:
+    Exit Sub
+ErrHandler:
+    On Error Resume Next
+    If Not wb Is Nothing Then wb.Close SaveChanges:=False
+    On Error GoTo 0
+    Infra_Error.HandleError "Test_UnmergeFill_40RowsMixedAndUndo", Err
+    Resume CleanExit
+End Sub
+
+Public Sub Test_UnmergeFill_SingleMultiCellMerge_And_NoMerges()
+    Dim tracker As Object: Set tracker = Infra_Error.Track("Test_UnmergeFill_SingleMultiCellMerge_And_NoMerges")
+    Dim guard As New Infra_AppStateGuard
+    On Error GoTo ErrHandler
+
+    Dim wb As Workbook: Set wb = Workbooks.Add
+    Dim ws As Worksheet: Set ws = wb.Worksheets(1)
+
+    ws.Range("A1:B2").Merge
+    ws.Range("A1").Value = "SingleBlock"
+    ws.Range("D1:E3").Value = "Plain"
+
+    AppContainer.Initialize Infra_Config, Infra_Error, ExcelContextProvider
+
+    ' 1. Entire multi-cell merged block selected directly
+    ws.Range("A1:B2").Select
+    AppContainer.ExecuteEntryPoint "UI_Ribbon.Ribbon_OnUnmergeFill", "UnmergeFill", "Ribbon"
+    Test_Runner.AssertEqual ws.Range("A1:B2").MergeCells, False, "A1:B2 should be unmerged"
+    Test_Runner.AssertEqual ws.Range("B2").Value, "SingleBlock", "B2 should be filled"
+
+    ' 2. Unmerged range selected
+    ws.Range("D1:E3").Select
+    AppContainer.ExecuteEntryPoint "UI_Ribbon.Ribbon_OnUnmergeFill", "UnmergeFill", "Ribbon"
+    Test_Runner.AssertEqual ws.Range("E3").Value, "Plain", "Plain selection should remain unchanged"
+
+    wb.Close SaveChanges:=False
+
+CleanExit:
+    Exit Sub
+ErrHandler:
+    On Error Resume Next
+    If Not wb Is Nothing Then wb.Close SaveChanges:=False
+    On Error GoTo 0
+    Infra_Error.HandleError "Test_UnmergeFill_SingleMultiCellMerge_And_NoMerges", Err
+    Resume CleanExit
+End Sub

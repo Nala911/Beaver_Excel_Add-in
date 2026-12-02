@@ -20,6 +20,7 @@ Implements ICellTransformer
 ' @Dependencies: AppContainer, ICommand, ActionContext, ModifyDataRequest, Infra_Error, Infra_Undo, Infra_Progress, Infra_Interaction, Infra_Config
 
 Private m_CurrentRequest As ModifyDataRequest
+Private m_CachedSysDatePattern As String
 
 Private Property Get ICommand_ExecutionPolicy() As CommandExecutionPolicy
     Set ICommand_ExecutionPolicy = Infra_CommandSupport.PolicyInteractiveUI()
@@ -138,6 +139,9 @@ Private Function ProcessRangeForModify(ByRef targetRange As Range, ByVal request
     Dim prevRequest As ModifyDataRequest
     Set prevRequest = m_CurrentRequest
     Set m_CurrentRequest = request
+    If m_CachedSysDatePattern = vbNullString Then
+        m_CachedSysDatePattern = Infra_ValueConversion.GetSystemDateFormatPattern()
+    End If
     
     ProcessRangeForModify = Infra_CommandSupport.ProcessRangeUnified(targetRange, Me, xlTextValues Or xlNumbers)
     
@@ -197,7 +201,11 @@ Private Function ModifyTextValue( _
             ' 2. Reconstruct using the system's local date format order
             If Not success Then
                 Dim sysPattern As String
-                sysPattern = Infra_ValueConversion.GetSystemDateFormatPattern()
+                If m_CachedSysDatePattern <> vbNullString Then
+                    sysPattern = m_CachedSysDatePattern
+                Else
+                    sysPattern = Infra_ValueConversion.GetSystemDateFormatPattern()
+                End If
                 On Error Resume Next
                 textValue = Format$(rawValue, sysPattern)
                 If Err.Number = 0 And Trim$(textValue) <> vbNullString Then

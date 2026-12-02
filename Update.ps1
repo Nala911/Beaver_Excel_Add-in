@@ -42,7 +42,8 @@ param(
     [string]$CommandName,
     [string]$Description,
     [switch]$ValidateManifest,
-    [switch]$Repair
+    [switch]$Repair,
+    [switch]$FullVerify
 )
 
 Set-StrictMode -Version Latest

@@ -18,5 +18,7 @@ Option Explicit
 Public Title As String
 Public CurrentStep As Double
 Public TotalSteps As Double
+Public StartTime As Double
 Public LastUpdateTime As Double
+Public HasRenderedUI As Boolean
 Public UserCancelled As Boolean

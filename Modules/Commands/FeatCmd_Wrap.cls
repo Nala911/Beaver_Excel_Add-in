@@ -15,7 +15,7 @@ Implements ICommand
 ' @Category: Feature
 ' @Description: Wraps the current selection by either applying a typed pattern or reusing a wrapper formula from another cell.
 ' @ManagedBy: BeaverAddin Agent
-' @Dependencies: AppContainer, ICommand, Infra_CommandSupport, Infra_Interaction, Infra_Undo, Infra_Error
+' @Dependencies: AppContainer, ICommand, Infra_CommandSupport, Infra_Interaction, Infra_Undo, Infra_Error, Infra_AppStateGuard
 
 Private Const PLACEHOLDER As String = "[value]"
 Private Const COMMAND_NAME As String = "Wrap"
@@ -112,6 +112,9 @@ Private Sub ExecuteWrapperCellMode(ByVal targetRange As Range)
     End If
 
     If Not Infra_Undo.SaveStateOrConfirm(targetRange, COMMAND_NAME, UndoCaptureFormulaOnly) Then GoTo CleanExit
+    Dim guard As New Infra_AppStateGuard
+    guard.ApplySilent
+    guard.TrackWorksheet targetRange.Worksheet
     Application.StatusBar = "Wrapping " & Format(targetRange.CountLarge, "#,##0") & " cells using the selected wrapper cell..."
 
     If targetRange.CountLarge = 1 Then
@@ -159,6 +162,9 @@ Private Sub ExecuteTypedPatternMode(ByVal ctx As ActionContext, ByVal rng As Ran
     If userPattern = vbNullString Then GoTo CleanExit
 
     If Not Infra_Undo.SaveStateOrConfirm(rng, COMMAND_NAME, UndoCaptureFormulaOnly) Then GoTo CleanExit
+    Dim guard As New Infra_AppStateGuard
+    guard.ApplySilent
+    guard.TrackWorksheet rng.Worksheet
     Application.StatusBar = "Wrapping " & Format(rng.CountLarge, "#,##0") & " cells with a typed formula pattern..."
 
     If rng.CountLarge = 1 Then

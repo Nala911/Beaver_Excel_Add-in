@@ -49,12 +49,22 @@ Private Sub ICommand_Execute(ByVal context As ICommandContext)
     Set selRange = ctx.SelectionRange
     If ws Is Nothing Or selRange Is Nothing Then GoTo CleanExit
 
+    ' Restrict selection to UsedRange BEFORE undo capture & table scans
+    Set selRange = Infra_CommandSupport.GetSafeProcessingRange(selRange, 50000, True)
+    If selRange Is Nothing Then GoTo CleanExit
+
     ' --- Step 2: Initialize Progress ---
     Infra_Progress.StartProgress "Formatting Range", 100
     Infra_Progress.UpdateProgress 10
 
     overlappingTableCount = CountOverlappingTables(ws, selRange)
-    hasMergedCells = selRange.MergeCells
+    Dim mergeState As Variant
+    mergeState = selRange.MergeCells
+    If IsNull(mergeState) Then
+        hasMergedCells = True
+    Else
+        hasMergedCells = CBool(mergeState)
+    End If
 
     If overlappingTableCount > 0 Or hasMergedCells Then
         If Not ConfirmStructuralFormatting(overlappingTableCount, hasMergedCells) Then GoTo CleanExit
@@ -161,25 +171,33 @@ Public Sub FormatRangeDirect(ByVal selRange As Range, ByVal ws As Worksheet)
         If col.ColumnWidth > Infra_Config.Model.ColumnWidthThreshold Then
             col.ColumnWidth = Infra_Config.Model.MaxColumnWidth
         End If
-        If i Mod 5 = 0 Then Infra_Progress.UpdateProgress 50 + (i / colCount) * 20
+        If Not Infra_Progress.YieldIfDue(50 + (i / colCount) * 20) Then Exit For
     Next i
 
     ' --- Step 9: Column-specific formatting (Date / Number) ---
     If selRange.Rows.Count > 1 Then
         Set dataRange = selRange.Offset(1, 0).Resize(selRange.Rows.Count - 1)
+        Dim firstRowVals As Variant
+        firstRowVals = dataRange.Rows(1).Value
+        Dim isSingleCol As Boolean
+        isSingleCol = Not IsArray(firstRowVals)
 
         For i = 1 To colCount
-            Set col = selRange.Columns(i)
-            Set firstDataCell = Intersect(dataRange, col).Cells(1, 1)
+            Dim sampleVal As Variant
+            If isSingleCol Then
+                sampleVal = firstRowVals
+            Else
+                sampleVal = firstRowVals(1, i)
+            End If
 
-            If Not IsEmpty(firstDataCell.Value) And Not IsError(firstDataCell.Value) Then
-                If IsDate(firstDataCell.Value) Then
-                    Intersect(dataRange, col).NumberFormat = Infra_Config.Model.DisplayDateFormat
-                ElseIf IsNumeric(firstDataCell.Value) Then
-                    Intersect(dataRange, col).NumberFormat = Infra_Config.Model.DefaultNumberFormat
+            If Not IsEmpty(sampleVal) And Not IsError(sampleVal) Then
+                If IsDate(sampleVal) Then
+                    dataRange.Columns(i).NumberFormat = Infra_Config.Model.DisplayDateFormat
+                ElseIf IsNumeric(sampleVal) Then
+                    dataRange.Columns(i).NumberFormat = Infra_Config.Model.DefaultNumberFormat
                 End If
             End If
-            If i Mod 5 = 0 Then Infra_Progress.UpdateProgress 70 + (i / colCount) * 20
+            If Not Infra_Progress.YieldIfDue(70 + (i / colCount) * 20) Then Exit For
         Next i
     End If
 

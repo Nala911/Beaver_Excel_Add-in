@@ -410,3 +410,47 @@ ErrHandler:
     Infra_Error.HandleError "Test_FormatRange_ErrorSafety", Err
     Resume CleanExit
 End Sub
+
+Public Sub Test_FormatRange_MixedMergedSelection_NullSafety()
+    Dim tracker As Object: Set tracker = Infra_Error.Track("Test_FormatRange_MixedMergedSelection_NullSafety")
+    On Error GoTo ErrHandler
+
+    Dim ws As Worksheet
+    Set ws = ThisWorkbook.Worksheets.Add
+    ws.Name = "Test_Temp_FmtMixedMerge"
+
+    ws.Range("A1:B1").Merge
+    ws.Range("A1").Value2 = "MergedHeader"
+    ws.Range("A2").Value2 = 100
+    ws.Range("B2").Value2 = 200
+
+    AppContainer.Initialize Infra_Config, Infra_Error, ExcelContextProvider
+    Dim ctx As ICommandContext
+    Set ctx = AppContainer.CreateCommandContext("FormatRange")
+    Set ctx.ActionContext.WorksheetRef = ws
+    Set ctx.ActionContext.WorkbookRef = ThisWorkbook
+    Set ctx.ActionContext.SelectionRange = ws.Range("A1:B2")
+    ctx.ActionContext.HasRangeSelection = True
+
+    Dim cmd As ICommand
+    Set cmd = AppContainer.ResolveCommand("FormatRange")
+    cmd.Execute ctx
+
+    Test_Runner.AssertEqual ws.Range("A1:B2").MergeCells, False, "Mixed merged cells should be unmerged without Error 94"
+    Test_Runner.AssertEqual ws.Range("A1").Font.Bold, True, "Header A1 should be bold"
+
+    Application.DisplayAlerts = False
+    ws.Delete
+    Application.DisplayAlerts = True
+
+CleanExit:
+    Exit Sub
+ErrHandler:
+    On Error Resume Next
+    Application.DisplayAlerts = False
+    ws.Delete
+    Application.DisplayAlerts = True
+    On Error GoTo 0
+    Infra_Error.HandleError "Test_FormatRange_MixedMergedSelection_NullSafety", Err
+    Resume CleanExit
+End Sub

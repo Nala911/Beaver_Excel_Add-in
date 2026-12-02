@@ -32,4 +32,5 @@ Public Enum UndoCaptureMode
     UndoCaptureFormulaOnly = 1
     UndoCaptureFormatOnly = 2
     UndoCaptureValueOnly = 3
+    UndoCaptureMergeAndValues = 4
 End Enum

@@ -18,8 +18,16 @@ Private m_OriginalScreenUpdating As Boolean
 Private m_OriginalEnableEvents As Boolean
 Private m_OriginalDisplayAlerts As Boolean
 Private m_OriginalCalculation As XlCalculation
-Private m_OriginalDisplayPageBreaks As Boolean
-Private m_ActiveSheetRef As Worksheet
+Private m_PrevScreenUpdating As Boolean
+Private m_PrevEnableEvents As Boolean
+Private m_PrevDisplayAlerts As Boolean
+Private m_PrevCalculation As XlCalculation
+Private m_HasApplied As Boolean
+Private m_ManagePrintComm As Boolean
+Private m_PrevPrintComm As Boolean
+Private m_HasPrintComm As Boolean
+Private m_TrackedSheets As Collection
+Private m_TrackedPageBreaks As Collection
 Private m_OriginalView As XlWindowView
 Private m_HasActiveWindow As Boolean
 
@@ -56,6 +64,9 @@ Private Sub Class_Initialize()
     m_EnableEvents = False
     m_DisplayAlerts = False
     m_Calculation = xlCalculationManual
+    m_HasApplied = False
+    m_ManagePrintComm = False
+    m_HasPrintComm = False
 
     Infra_AppState.GuardNestingLevel = Infra_AppState.GuardNestingLevel + 1
 
@@ -69,12 +80,30 @@ End Sub
 
 Private Sub Class_Terminate()
     On Error Resume Next
-    
-    ' Restore ActiveSheet DisplayPageBreaks
-    If Not m_ActiveSheetRef Is Nothing Then
-        m_ActiveSheetRef.DisplayPageBreaks = m_OriginalDisplayPageBreaks
+
+    ' Restore tracked worksheets' DisplayPageBreaks
+    If Not m_TrackedSheets Is Nothing And Not m_TrackedPageBreaks Is Nothing Then
+        Dim idx As Long
+        For idx = m_TrackedSheets.Count To 1 Step -1
+            Dim trackedWs As Worksheet
+            Set trackedWs = m_TrackedSheets(idx)
+            If Not trackedWs Is Nothing Then
+                Dim origPb As Boolean
+                origPb = CBool(m_TrackedPageBreaks(idx))
+                If trackedWs.DisplayPageBreaks <> origPb Then
+                    trackedWs.DisplayPageBreaks = origPb
+                End If
+            End If
+        Next idx
     End If
-    
+
+    ' Restore PrintCommunication if managed by this guard
+    If m_HasPrintComm Then
+        If Application.PrintCommunication <> m_PrevPrintComm Then
+            Application.PrintCommunication = m_PrevPrintComm
+        End If
+    End If
+
     ' Restore ActiveWindow View
     If m_HasActiveWindow Then
         If Not ActiveWindow Is Nothing Then
@@ -83,18 +112,25 @@ Private Sub Class_Terminate()
             End If
         End If
     End If
-    
+
     ' Clear active guard registration
     Infra_AppState.GuardNestingLevel = Infra_AppState.GuardNestingLevel - 1
     If Infra_AppState.GuardNestingLevel < 0 Then Infra_AppState.GuardNestingLevel = 0
 
-    ' Restore original application state in a failsafe manner ONLY when returning to outer-most level (0)
+    ' Restore application state: outer-most guard restores original state; inner guard restores its captured previous state
     If Infra_AppState.GuardNestingLevel = 0 Then
         With Application
             If .ScreenUpdating <> Infra_AppState.OriginalScreenUpdating Then .ScreenUpdating = Infra_AppState.OriginalScreenUpdating
             If .EnableEvents <> Infra_AppState.OriginalEnableEvents Then .EnableEvents = Infra_AppState.OriginalEnableEvents
             If .DisplayAlerts <> Infra_AppState.OriginalDisplayAlerts Then .DisplayAlerts = Infra_AppState.OriginalDisplayAlerts
             If .Calculation <> Infra_AppState.OriginalCalculation Then .Calculation = Infra_AppState.OriginalCalculation
+        End With
+    ElseIf m_HasApplied Then
+        With Application
+            If .ScreenUpdating <> m_PrevScreenUpdating Then .ScreenUpdating = m_PrevScreenUpdating
+            If .EnableEvents <> m_PrevEnableEvents Then .EnableEvents = m_PrevEnableEvents
+            If .DisplayAlerts <> m_PrevDisplayAlerts Then .DisplayAlerts = m_PrevDisplayAlerts
+            If .Calculation <> m_PrevCalculation Then .Calculation = m_PrevCalculation
         End With
     End If
     On Error GoTo 0
@@ -141,16 +177,77 @@ Public Property Let Silent(ByVal val As Boolean)
     UpdateState
 End Property
 
+Public Sub ApplySilent(Optional ByVal managePrintComm As Boolean = False)
+    m_ScreenUpdating = False
+    m_EnableEvents = False
+    m_DisplayAlerts = False
+    m_Calculation = xlCalculationManual
+    m_ManagePrintComm = managePrintComm
+    UpdateState
+End Sub
+
+Public Sub TrackWorksheet(ByVal ws As Worksheet)
+    On Error Resume Next
+    If ws Is Nothing Then Exit Sub
+
+    If m_TrackedSheets Is Nothing Then
+        Set m_TrackedSheets = New Collection
+        Set m_TrackedPageBreaks = New Collection
+    End If
+
+    Dim item As Variant
+    For Each item In m_TrackedSheets
+        If item Is ws Then Exit Sub
+    Next item
+
+    Dim origPb As Boolean
+    origPb = ws.DisplayPageBreaks
+    m_TrackedSheets.Add ws
+    m_TrackedPageBreaks.Add origPb
+
+    If origPb Then
+        ws.DisplayPageBreaks = False
+    End If
+    On Error GoTo 0
+End Sub
+
 Public Sub UpdateState()
     Dim tracker As Object: Set tracker = Infra_Error.Track("Infra_AppStateGuard.UpdateState")
     On Error GoTo ErrHandler
-    
+
     With Application
+        If Not m_HasApplied Then
+            m_PrevScreenUpdating = .ScreenUpdating
+            m_PrevEnableEvents = .EnableEvents
+            m_PrevDisplayAlerts = .DisplayAlerts
+            m_PrevCalculation = .Calculation
+            m_HasApplied = True
+        End If
+
         If .ScreenUpdating <> m_ScreenUpdating Then .ScreenUpdating = m_ScreenUpdating
         If .EnableEvents <> m_EnableEvents Then .EnableEvents = m_EnableEvents
         If .DisplayAlerts <> m_DisplayAlerts Then .DisplayAlerts = m_DisplayAlerts
         If .Calculation <> m_Calculation Then .Calculation = m_Calculation
     End With
+
+    If Not m_ScreenUpdating Then
+        On Error Resume Next
+        If TypeName(ActiveSheet) = "Worksheet" Then
+            TrackWorksheet ActiveSheet
+        End If
+        On Error GoTo ErrHandler
+    End If
+
+    If m_ManagePrintComm And Not m_HasPrintComm Then
+        On Error Resume Next
+        m_PrevPrintComm = Application.PrintCommunication
+        If Err.Number = 0 Then
+            m_HasPrintComm = True
+            If m_PrevPrintComm Then Application.PrintCommunication = False
+        End If
+        Err.Clear
+        On Error GoTo ErrHandler
+    End If
 
 CleanExit:
     Exit Sub

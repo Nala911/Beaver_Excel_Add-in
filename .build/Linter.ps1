@@ -168,10 +168,16 @@ function Invoke-VbaLint {
         
         $rawBytes = [System.IO.File]::ReadAllBytes($file.FullName)
         $hasUtf8Bom = ($rawBytes.Length -ge 3 -and $rawBytes[0] -eq 0xEF -and $rawBytes[1] -eq 0xBB -and $rawBytes[2] -eq 0xBF)
-        if ($hasUtf8Bom -and $autoFix) {
-            $cleanText = [System.Text.Encoding]::UTF8.GetString($rawBytes, 3, $rawBytes.Length - 3)
-            [System.IO.File]::WriteAllText($file.FullName, $cleanText, (New-Object System.Text.UTF8Encoding($false)))
+        $decodedText = if ($hasUtf8Bom) { [System.Text.Encoding]::UTF8.GetString($rawBytes, 3, $rawBytes.Length - 3) } else { [System.Text.Encoding]::UTF8.GetString($rawBytes) }
+        $hasCrLf = $decodedText.Contains("`r`n")
+        $hasBareLf = [regex]::IsMatch($decodedText, "(?<!`r)`n")
+        $hasMixedLineEndings = ($hasCrLf -and $hasBareLf)
+
+        if ($autoFix -and ($hasUtf8Bom -or $hasMixedLineEndings)) {
+            $fixedText = if ($hasMixedLineEndings) { [regex]::Replace($decodedText, "\r?\n", "`r`n") } else { $decodedText }
+            [System.IO.File]::WriteAllText($file.FullName, $fixedText, (New-Object System.Text.UTF8Encoding($false)))
             $hasUtf8Bom = $false
+            $hasMixedLineEndings = $false
         }
 
         $rawLines = [System.IO.File]::ReadAllLines($file.FullName)
@@ -236,6 +242,16 @@ function Invoke-VbaLint {
                 file = $fileName
                 type = "encoding"
                 message = "UTF-8 BOM detected. VBA VBComponents.Import rejects BOM-prefixed files; save without BOM."
+                line = 1
+            })
+            $allPassed = $false
+        }
+
+        if ($hasMixedLineEndings) {
+            [void]$errors.Add([ordered]@{
+                file = $fileName
+                type = "encoding"
+                message = "Mixed CRLF and bare LF line endings detected. Normalize line endings (or run Update.ps1 -AutoFix) to prevent tool/patch failures."
                 line = 1
             })
             $allPassed = $false
@@ -518,6 +534,107 @@ function Invoke-VbaLint {
                             })
                             $allPassed = $false
                         }
+                    }
+                }
+            }
+
+            # --- Rule H: Infra_AppStateGuard Must Apply State ---
+            if ($file.Directory.Name -in @("Commands", "Infrastructure", "UI") -and
+                $fileName -ne "Infra_AppStateGuard.cls" -and
+                $line -notmatch '^\s*''' -and
+                $line -notmatch '\[Allow Unconfigured Guard\]') {
+                $guardVar = $null
+                if ($line -match '^\s*Dim\s+([a-zA-Z0-9_]+)\s+As\s+New\s+Infra_AppStateGuard\b') {
+                    $guardVar = $Matches[1]
+                } elseif ($line -match '^\s*Set\s+([a-zA-Z0-9_]+)\s*=\s*New\s+Infra_AppStateGuard\b') {
+                    $guardVar = $Matches[1]
+                }
+                if ($null -ne $guardVar) {
+                    $escGuard = [regex]::Escape($guardVar)
+                    $guardApplied = $false
+                    $k = $i + 1
+                    while ($k -lt $content.Count -and $content[$k] -notmatch '^\s*End (?:Sub|Function|Property)\b') {
+                        if ($content[$k] -match "\b$escGuard\.(?:UpdateState|ApplySilent|Silent)\b") {
+                            $guardApplied = $true
+                            break
+                        }
+                        $k++
+                    }
+                    if (-not $guardApplied) {
+                        [void]$errors.Add([ordered]@{
+                            file = $fileName
+                            type = "enhanced"
+                            message = "Infra_AppStateGuard '$guardVar' is instantiated without calling .ApplySilent, .UpdateState, or .Silent."
+                            line = $lineNum
+                        })
+                        $allPassed = $false
+                    }
+                }
+            }
+
+            # --- Rule I: Null-Safe .MergeCells Check ---
+            if ($fileName -notmatch "^Test_" -and $line -notmatch '^\s*''' -and $line -notmatch '\[Null-Safe MergeCells\]') {
+                if (($line -match 'CBool\([^)]*\.MergeCells\b' -or
+                     $line -match '\b(?:If|ElseIf)\b[^''\r\n]*\.MergeCells\b') -and
+                    $line -notmatch '\bIsNull\b' -and
+                    $line -notmatch '\bVarType\b' -and
+                    $line -notmatch '\bcell\.MergeCells\b' -and
+                    $line -notmatch '"\s*[^"]*\.MergeCells') {
+                    [void]$errors.Add([ordered]@{
+                        file = $fileName
+                        type = "enhanced"
+                        message = "Unchecked '.MergeCells' boolean cast/branch detected. Assign to a Variant and check VarType(v) = vbBoolean / Not IsNull(v) first."
+                        line = $lineNum
+                    })
+                    $allPassed = $false
+                }
+            }
+
+            # --- Rule J: Range .Find / .Replace Must Specify LookAt:= ---
+            if ($file.Directory.Name -in @("Commands", "Infrastructure") -and
+                $line -notmatch '^\s*''' -and
+                $line -match '\.(?:Find|Replace)\b' -and
+                $line -notmatch '\[Allow Implicit FindReplace\]') {
+                $stmtText = $line
+                $k = $i
+                while ($k -lt ($content.Count - 1) -and $content[$k] -match '_\s*$') {
+                    $k++
+                    $stmtText += " " + $content[$k].Trim()
+                }
+                if ($stmtText -match '\.(?:Find|Replace)[\s(]+[^''\r\n]*\bWhat:=') {
+                    if ($stmtText -notmatch '\bLookAt:=') {
+                        [void]$errors.Add([ordered]@{
+                            file = $fileName
+                            type = "enhanced"
+                            message = "Excel Range .Find/.Replace call with What:= must explicitly specify LookAt:= (e.g. LookAt:=xlPart or xlWhole)."
+                            line = $lineNum
+                        })
+                        $allPassed = $false
+                    }
+                    if ($stmtText -match '\.Replace[\s(]+' -and ($stmtText -notmatch '\bSearchFormat:=' -or $stmtText -notmatch '\bReplaceFormat:=')) {
+                        [void]$errors.Add([ordered]@{
+                            file = $fileName
+                            type = "enhanced"
+                            message = "Excel Range .Replace call must explicitly pass SearchFormat:=False, ReplaceFormat:=False to avoid inheriting prior FindFormat state."
+                            line = $lineNum
+                        })
+                        $allPassed = $false
+                    }
+                }
+            }
+
+            # --- Rule K: No Raw DoEvents in FeatCmd_* ---
+            if ($fileName -match '^FeatCmd_' -and $line -notmatch '^\s*''') {
+                if ($line -match '^\s*(?:Call\s+)?DoEvents\b' -or $line -match ':\s*(?:Call\s+)?DoEvents\b') {
+                    $prevLine = if ($i -gt 0) { $content[$i - 1] } else { "" }
+                    if ($line -notmatch '\[Allow Raw DoEvents\]' -and $prevLine -notmatch '\[Allow Raw DoEvents\]') {
+                        [void]$errors.Add([ordered]@{
+                            file = $fileName
+                            type = "enhanced"
+                            message = "Raw DoEvents in FeatCmd_* blocks or slows tight loops; use Infra_Progress.YieldIfDue instead (or document with [Allow Raw DoEvents])."
+                            line = $lineNum
+                        })
+                        $allPassed = $false
                     }
                 }
             }

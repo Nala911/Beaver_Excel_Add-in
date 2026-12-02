@@ -16,7 +16,7 @@ Implements IBatchProcessor
 ' @Category: Feature
 ' @Description: Advanced data highlighting tools (Inconsistent Formulas, Duplicates).
 ' @ManagedBy: BeaverAddin Agent
-' @Dependencies: AppContainer, ICommand, ActionContext, HighlightDataRequest, Infra_Error, Infra_Undo, Infra_Progress, Infra_Interaction
+' @Dependencies: AppContainer, ICommand, ActionContext, HighlightDataRequest, Infra_Error, Infra_Undo, Infra_Progress, Infra_Interaction, Infra_AppStateGuard, Infra_CommandSupport
 
 Private m_CurrentRequest As HighlightDataRequest
 
@@ -169,8 +169,7 @@ Private Sub ProcessRangeForHighlight(ByRef targetRange As Range, ByVal request A
             HighlightNamedRangesInArea area
         End If
         
-        DoEvents
-        If Infra_Progress.UserCancelled Then Exit For
+        If Not Infra_Progress.YieldIfDue() Then Exit For
     Next i
 End Sub
 
@@ -205,6 +204,8 @@ Private Sub HighlightInconsistentFormulasInArea(ByVal area As Range)
     
     Dim addrList As String
     Dim cellAddr As String
+    Dim flushed As Boolean
+    Dim flushCount As Long
     
     On Error Resume Next
     For Each cell In formulaCells.Cells
@@ -218,12 +219,14 @@ Private Sub HighlightInconsistentFormulasInArea(ByVal area As Range)
         
         If isInc Then
             cellAddr = Infra_CommandSupport.GetA1Address(cell.Row, cell.Column)
-            Set unionRange = Infra_CommandSupport.AccumulateUnion(unionRange, area.Parent, addrList, cellAddr)
+            Set unionRange = Infra_CommandSupport.AccumulateUnion(unionRange, area.Parent, addrList, cellAddr, False, flushed)
             
-            If Not unionRange Is Nothing Then
-                If unionRange.Areas.Count >= 500 Then
+            If flushed Then
+                flushCount = flushCount + 1
+                If flushCount >= 15 And Not unionRange Is Nothing Then
                     unionRange.Interior.Color = Infra_Config.HIGHLIGHT_COLOR
                     Set unionRange = Nothing
+                    flushCount = 0
                 End If
             End If
         End If
@@ -273,6 +276,8 @@ Private Sub HighlightDuplicatesInArea(ByVal area As Range)
     Dim unionRange As Range
     Dim addrList As String
     Dim cellAddr As String
+    Dim flushed As Boolean
+    Dim flushCount As Long
     
     Dim startRow As Long, startCol As Long
     startRow = area.Row
@@ -286,12 +291,14 @@ Private Sub HighlightDuplicatesInArea(ByVal area As Range)
                 If key <> "" Then
                     If valCount(key) > 1 Then
                         cellAddr = Infra_CommandSupport.GetA1Address(startRow + r - 1, startCol + c - 1)
-                        Set unionRange = Infra_CommandSupport.AccumulateUnion(unionRange, area.Parent, addrList, cellAddr)
+                        Set unionRange = Infra_CommandSupport.AccumulateUnion(unionRange, area.Parent, addrList, cellAddr, False, flushed)
                         
-                        If Not unionRange Is Nothing Then
-                            If unionRange.Areas.Count >= 500 Then
+                        If flushed Then
+                            flushCount = flushCount + 1
+                            If flushCount >= 15 And Not unionRange Is Nothing Then
                                 unionRange.Interior.Color = Infra_Config.HIGHLIGHT_COLOR
                                 Set unionRange = Nothing
+                                flushCount = 0
                             End If
                         End If
                     End If
@@ -364,15 +371,11 @@ Private Sub HighlightHardcodedValuesInArea(ByVal area As Range)
     End If
     
     Dim unionRange As Range
-    Dim re As Object
-    
-    Set re = CreateObject("VBScript.RegExp")
-    re.Global = True
-    re.IgnoreCase = True
-    
     Dim subArea As Range
     Dim addrList As String
     Dim cellAddr As String
+    Dim flushed As Boolean
+    Dim flushCount As Long
     
     For Each subArea In formulaCells.Areas
         Dim formulaArr As Variant
@@ -397,17 +400,19 @@ Private Sub HighlightHardcodedValuesInArea(ByVal area As Range)
                     Dim hasHardcoded As Boolean
                     hasHardcoded = False
                     On Error Resume Next
-                    hasHardcoded = HasHardcodedValue(CStr(formulaArr(r, c)), re)
+                    hasHardcoded = HasHardcodedValue(CStr(formulaArr(r, c)))
                     On Error GoTo 0
                     
                     If hasHardcoded Then
                         cellAddr = Infra_CommandSupport.GetA1Address(startRow + r - 1, startCol + c - 1)
-                        Set unionRange = Infra_CommandSupport.AccumulateUnion(unionRange, area.Parent, addrList, cellAddr)
+                        Set unionRange = Infra_CommandSupport.AccumulateUnion(unionRange, area.Parent, addrList, cellAddr, False, flushed)
                         
-                        If Not unionRange Is Nothing Then
-                            If unionRange.Areas.Count >= 500 Then
+                        If flushed Then
+                            flushCount = flushCount + 1
+                            If flushCount >= 15 And Not unionRange Is Nothing Then
                                 unionRange.Interior.Color = Infra_Config.HIGHLIGHT_COLOR
                                 Set unionRange = Nothing
+                                flushCount = 0
                             End If
                         End If
                     End If
@@ -417,17 +422,19 @@ Private Sub HighlightHardcodedValuesInArea(ByVal area As Range)
             Dim singleHasHardcoded As Boolean
             singleHasHardcoded = False
             On Error Resume Next
-            singleHasHardcoded = HasHardcodedValue(CStr(formulaArr), re)
+            singleHasHardcoded = HasHardcodedValue(CStr(formulaArr))
             On Error GoTo 0
             
             If singleHasHardcoded Then
                 cellAddr = Infra_CommandSupport.GetA1Address(subArea.Row, subArea.Column)
-                Set unionRange = Infra_CommandSupport.AccumulateUnion(unionRange, area.Parent, addrList, cellAddr)
+                Set unionRange = Infra_CommandSupport.AccumulateUnion(unionRange, area.Parent, addrList, cellAddr, False, flushed)
                 
-                If Not unionRange Is Nothing Then
-                    If unionRange.Areas.Count >= 500 Then
+                If flushed Then
+                    flushCount = flushCount + 1
+                    If flushCount >= 15 And Not unionRange Is Nothing Then
                         unionRange.Interior.Color = Infra_Config.HIGHLIGHT_COLOR
                         Set unionRange = Nothing
+                        flushCount = 0
                     End If
                 End If
             End If
@@ -601,70 +608,14 @@ Private Sub HighlightNamedRangesInArea(ByVal area As Range)
 
     Dim ws As Worksheet: Set ws = area.Worksheet
     Dim wb As Workbook: Set wb = ws.Parent
-    Dim nameObj As Name
     Dim unionRange As Range
-    Dim refersRange As Range
-    Dim intersectRange As Range
-    Dim refersToFormula As String
-    Dim sheetName As String
-    Dim rangeAddress As String
-    
-    ' Workbook scope names
-    For Each nameObj In wb.Names
-        refersToFormula = vbNullString
-        On Error Resume Next
-        refersToFormula = nameObj.RefersTo
-        On Error GoTo ErrHandler
-        
-        If Infra_CommandSupport.ParseSimpleRefersTo(refersToFormula, sheetName, rangeAddress) Then
-            If StrComp(sheetName, ws.Name, vbTextCompare) = 0 Then
-                Set refersRange = Nothing
-                On Error Resume Next
-                Set refersRange = ws.Range(rangeAddress)
-                On Error GoTo ErrHandler
-                
-                If Not refersRange Is Nothing Then
-                    Set intersectRange = Application.Intersect(refersRange, area)
-                    If Not intersectRange Is Nothing Then
-                        If unionRange Is Nothing Then
-                            Set unionRange = intersectRange
-                        Else
-                            Set unionRange = Application.Union(unionRange, intersectRange)
-                        End If
-                    End If
-                End If
-            End If
-        End If
-    Next nameObj
-    
-    ' Worksheet scope names
-    For Each nameObj In ws.Names
-        refersToFormula = vbNullString
-        On Error Resume Next
-        refersToFormula = nameObj.RefersTo
-        On Error GoTo ErrHandler
-        
-        If Infra_CommandSupport.ParseSimpleRefersTo(refersToFormula, sheetName, rangeAddress) Then
-            If StrComp(sheetName, ws.Name, vbTextCompare) = 0 Then
-                Set refersRange = Nothing
-                On Error Resume Next
-                Set refersRange = ws.Range(rangeAddress)
-                On Error GoTo ErrHandler
-                
-                If Not refersRange Is Nothing Then
-                    Set intersectRange = Application.Intersect(refersRange, area)
-                    If Not intersectRange Is Nothing Then
-                        If unionRange Is Nothing Then
-                            Set unionRange = intersectRange
-                        Else
-                            Set unionRange = Application.Union(unionRange, intersectRange)
-                        End If
-                    End If
-                End If
-            End If
-        End If
-    Next nameObj
-    
+    Dim addrList As String
+    Dim flushCount As Long
+
+    CollectMatchingNamedRanges wb.Names, ws, area, unionRange, addrList, flushCount
+    CollectMatchingNamedRanges ws.Names, ws, area, unionRange, addrList, flushCount
+
+    Set unionRange = Infra_CommandSupport.AccumulateUnion(unionRange, ws, addrList, vbNullString, True)
     If Not unionRange Is Nothing Then
         unionRange.Interior.Color = Infra_Config.HIGHLIGHT_NAMED_RANGES_COLOR
     End If
@@ -674,6 +625,54 @@ CleanExit:
 ErrHandler:
     Infra_Error.HandleError "HighlightNamedRangesInArea", Err
     Resume CleanExit
+End Sub
+
+Private Sub CollectMatchingNamedRanges( _
+    ByVal namesCollection As Names, _
+    ByVal ws As Worksheet, _
+    ByVal area As Range, _
+    ByRef unionRange As Range, _
+    ByRef addrList As String, _
+    ByRef flushCount As Long)
+
+    Dim nameObj As Name
+    Dim refersToFormula As String
+    Dim sheetName As String
+    Dim rangeAddress As String
+    Dim refersRange As Range
+    Dim intersectRange As Range
+    Dim flushed As Boolean
+
+    For Each nameObj In namesCollection
+        refersToFormula = vbNullString
+        On Error Resume Next
+        refersToFormula = nameObj.RefersTo
+        On Error GoTo 0
+
+        If Infra_CommandSupport.ParseSimpleRefersTo(refersToFormula, sheetName, rangeAddress) Then
+            If StrComp(sheetName, ws.Name, vbTextCompare) = 0 Then
+                Set refersRange = Nothing
+                On Error Resume Next
+                Set refersRange = ws.Range(rangeAddress)
+                On Error GoTo 0
+
+                If Not refersRange Is Nothing Then
+                    Set intersectRange = Application.Intersect(refersRange, area)
+                    If Not intersectRange Is Nothing Then
+                        Set unionRange = Infra_CommandSupport.AccumulateUnion(unionRange, ws, addrList, intersectRange.Address(False, False), False, flushed)
+                        If flushed Then
+                            flushCount = flushCount + 1
+                            If flushCount >= 15 And Not unionRange Is Nothing Then
+                                unionRange.Interior.Color = Infra_Config.HIGHLIGHT_NAMED_RANGES_COLOR
+                                Set unionRange = Nothing
+                                flushCount = 0
+                            End If
+                        End If
+                    End If
+                End If
+            End If
+        End If
+    Next nameObj
 End Sub
 
 ' --- Testing Entry Points ---
@@ -716,14 +715,40 @@ Public Sub ClearWorkbookHighlights(ByVal wb As Workbook)
     targetBlueColor = Infra_Config.HIGHLIGHT_NAMED_RANGES_COLOR
     
     ' Configure app state to optimize replacement performance
-    guard.ScreenUpdating = False
-    guard.EnableEvents = False
-    guard.Calculation = xlCalculationManual
-    guard.UpdateState
+    guard.ApplySilent
 
     Dim ws As Worksheet
     For Each ws In wb.Worksheets
         If Left$(ws.Name, 1) <> "_" Then
+            guard.TrackWorksheet ws
+
+            Dim ur As Range
+            Set ur = ws.UsedRange
+
+            ' Fast short-circuit: if UsedRange has a uniform interior color, handle directly without SearchFormat Replace
+            Dim bgColorIdx As Variant
+            bgColorIdx = Null
+            On Error Resume Next
+            bgColorIdx = ur.Interior.ColorIndex
+            On Error GoTo ErrHandler
+            If Not IsNull(bgColorIdx) Then
+                If bgColorIdx = xlColorIndexNone Then
+                    GoTo NextSheet
+                Else
+                    Dim uniformColor As Variant
+                    uniformColor = Null
+                    On Error Resume Next
+                    uniformColor = ur.Interior.Color
+                    On Error GoTo ErrHandler
+                    If Not IsNull(uniformColor) Then
+                        If CLng(uniformColor) = targetColor Or CLng(uniformColor) = targetBlueColor Then
+                            ur.Interior.ColorIndex = xlColorIndexNone
+                        End If
+                        GoTo NextSheet
+                    End If
+                End If
+            End If
+
             ' Clear targetColor
             Application.FindFormat.Clear
             Application.FindFormat.Interior.Color = targetColor
@@ -731,7 +756,7 @@ Public Sub ClearWorkbookHighlights(ByVal wb As Workbook)
             Application.ReplaceFormat.Interior.ColorIndex = xlNone
             
             On Error Resume Next
-            ws.UsedRange.Replace What:="", Replacement:="", SearchFormat:=True, ReplaceFormat:=True
+            ur.Replace What:="", Replacement:="", LookAt:=xlPart, SearchOrder:=xlByRows, MatchCase:=False, SearchFormat:=True, ReplaceFormat:=True
             On Error GoTo ErrHandler
             
             ' Clear targetBlueColor
@@ -741,9 +766,10 @@ Public Sub ClearWorkbookHighlights(ByVal wb As Workbook)
             Application.ReplaceFormat.Interior.ColorIndex = xlNone
             
             On Error Resume Next
-            ws.UsedRange.Replace What:="", Replacement:="", SearchFormat:=True, ReplaceFormat:=True
+            ur.Replace What:="", Replacement:="", LookAt:=xlPart, SearchOrder:=xlByRows, MatchCase:=False, SearchFormat:=True, ReplaceFormat:=True
             On Error GoTo ErrHandler
         End If
+NextSheet:
     Next ws
 
 CleanExit:

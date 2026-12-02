@@ -111,7 +111,9 @@ function Get-BuildState {
 function Save-BuildState {
     param(
         [Parameter(Mandatory = $true)]
-        [hashtable]$FileHashes
+        [hashtable]$FileHashes,
+        [string[]]$PendingFiles = @(),
+        [string[]]$FailedFiles = @()
     )
     
     $projectRootVar = Get-Variable -Name "projectRoot" -ErrorAction SilentlyContinue
@@ -270,10 +272,20 @@ function Save-BuildState {
         Metadata = $metadata
         ManifestStructuralHash = (Get-ManifestStructuralHash -Path $resolvedFeatureManifestPath)
         ExcelPid = $excelPid
+        PendingFiles = @($PendingFiles)
+        FailedFiles = @($FailedFiles)
     }
     $stateJson = $state | ConvertTo-Json -Depth 10
     Write-FileSafe -Path $resolvedBuildStatePath -Content $stateJson -Encoding ([System.Text.Encoding]::UTF8)
     $global:BeaverBuildStateCache = $state
+}
+
+function Commit-PendingBuildState {
+    $pendingHashes = Get-Variable -Name "BeaverPendingBuildHashes" -Scope Global -ErrorAction SilentlyContinue
+    if ($null -ne $pendingHashes -and $null -ne $pendingHashes.Value) {
+        Save-BuildState -FileHashes $pendingHashes.Value -PendingFiles @() -FailedFiles @()
+        $global:BeaverPendingBuildHashes = $null
+    }
 }
 
 function Set-BuildStateTestsPassed {
@@ -634,11 +646,13 @@ function Get-ProjectChanges {
             }
         }
         
-        # Merge previously failed files to force their rebuild/re-import
-        if ($buildState.PSObject.Properties.Name -contains "FailedFiles" -and $null -ne $buildState.FailedFiles) {
-            foreach ($file in $buildState.FailedFiles) {
-                if ($changedFiles -notcontains $file) {
-                    $changedFiles += $file
+        # Merge previously failed or pending-save files to force their rebuild/re-import
+        foreach ($propName in @("FailedFiles", "PendingFiles")) {
+            if ($buildState.PSObject.Properties.Name -contains $propName -and $null -ne $buildState.$propName) {
+                foreach ($file in $buildState.$propName) {
+                    if ($null -ne $file -and $changedFiles -notcontains $file) {
+                        $changedFiles += $file
+                    }
                 }
             }
         }

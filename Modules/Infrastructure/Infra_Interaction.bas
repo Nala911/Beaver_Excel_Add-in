@@ -19,8 +19,11 @@ Public Function ShowMessage(ByVal message As String, Optional ByVal style As VbM
     isTestRunning = Test_Runner.IsRunning
     On Error GoTo 0
 
+    Dim didEnableScreen As Boolean
     If Application.Visible And Not isTestRunning Then
+        didEnableScreen = BeginModalInteraction()
         ShowMessage = MsgBox(message, style, ResolveTitle(title))
+        EndModalInteraction didEnableScreen
     Else
         Debug.Print "BEAVER [INTERACTION]: (" & style & ") " & message
         If (style And vbYesNo) = vbYesNo Then
@@ -115,8 +118,12 @@ Public Function PromptText(ByVal promptMsg As String, ByVal title As String, ByV
         GoTo CleanExit
     End If
 
+    Dim didEnableScreen As Boolean
+    didEnableScreen = BeginModalInteraction()
+
     Dim result As String
     result = InputBox(promptMsg, ResolveTitle(title), defaultText)
+    EndModalInteraction didEnableScreen
     If StrPtr(result) = 0 Then
         PromptText = False
     Else
@@ -147,6 +154,8 @@ Public Function PromptRange(ByVal promptMsg As String, ByVal title As String, By
     End If
 
     Dim selectedRange As Range
+    Dim didEnableScreen As Boolean
+    didEnableScreen = BeginModalInteraction()
 
     On Error Resume Next
     If IsMissing(defaultVal) Then
@@ -155,6 +164,7 @@ Public Function PromptRange(ByVal promptMsg As String, ByVal title As String, By
         Set selectedRange = Application.InputBox(Prompt:=promptMsg, Title:=ResolveTitle(title), Default:=defaultVal, Type:=8)
     End If
     On Error GoTo ErrHandler
+    EndModalInteraction didEnableScreen
 
     If selectedRange Is Nothing Then
         PromptRange = False
@@ -199,8 +209,11 @@ Public Function PromptOption(ByVal promptMsg As String, ByVal title As String, B
         GoTo CleanExit
     End If
 
+    Dim didEnableScreen As Boolean
+    didEnableScreen = BeginModalInteraction()
     frm.ConfigureOptionPicker ResolveTitle(title), promptMsg, defaultChoice, options, prefNamespace
     frm.Show
+    EndModalInteraction didEnableScreen
 
     On Error Resume Next
     wasConfirmed = frm.WasConfirmed
@@ -282,8 +295,11 @@ Public Function PromptMultiOption( _
         GoTo CleanExit
     End If
 
+    Dim didEnableScreen As Boolean
+    didEnableScreen = BeginModalInteraction()
     frm.ConfigureMultiOptionPicker ResolveTitle(title), promptMsg, options, defaultChecked, prefNamespace, exclusivePrefixes
     frm.Show
+    EndModalInteraction didEnableScreen
 
     On Error Resume Next
     wasConfirmed = frm.WasConfirmed
@@ -330,8 +346,11 @@ Public Function PromptSaveAsPath(ByVal dialogTitle As String, ByVal initialPath 
     End If
 
     Dim selectedPath As Variant
+    Dim didEnableScreen As Boolean
+    didEnableScreen = BeginModalInteraction()
 
     selectedPath = Application.GetSaveAsFilename(InitialFileName:=initialPath, FileFilter:=fileFilter, Title:=ResolveTitle(dialogTitle))
+    EndModalInteraction didEnableScreen
     If VarType(selectedPath) = vbBoolean Then
         If selectedPath = False Then GoTo CleanExit
     End If
@@ -363,7 +382,10 @@ Public Function PromptOpenPath(ByVal dialogTitle As String, ByVal initialPath As
     End If
 
     Dim selectedPath As Variant
+    Dim didEnableScreen As Boolean
+    didEnableScreen = BeginModalInteraction()
     selectedPath = Application.GetOpenFilename(FileFilter:=fileFilter, Title:=ResolveTitle(dialogTitle))
+    EndModalInteraction didEnableScreen
     If VarType(selectedPath) = vbBoolean Then
         If selectedPath = False Then GoTo CleanExit
     End If
@@ -451,4 +473,27 @@ CleanExit:
 ErrHandler:
     Infra_Error.HandleError "SaveUserPreference", Err
     Resume CleanExit
+End Sub
+
+Private Function BeginModalInteraction() As Boolean
+    On Error Resume Next
+    Dim isTestRunning As Boolean
+    isTestRunning = False
+    isTestRunning = Test_Runner.IsRunning
+
+    If Application.Visible And Not isTestRunning Then
+        If Not Application.ScreenUpdating Then
+            Application.ScreenUpdating = True
+            BeginModalInteraction = True
+        End If
+    End If
+    On Error GoTo 0
+End Function
+
+Private Sub EndModalInteraction(ByVal didEnableScreen As Boolean)
+    On Error Resume Next
+    If didEnableScreen Then
+        Application.ScreenUpdating = False
+    End If
+    On Error GoTo 0
 End Sub

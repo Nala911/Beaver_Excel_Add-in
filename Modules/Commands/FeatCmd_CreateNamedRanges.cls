@@ -106,6 +106,8 @@ Private Sub ICommand_Execute(ByVal context As ICommandContext)
     ' Set up AppStateGuard for speed during name creation
     Dim appGuard As Infra_AppStateGuard
     Set appGuard = New Infra_AppStateGuard
+    appGuard.ApplySilent
+    appGuard.TrackWorksheet targetWs
     
     ' Set overwriteAllParam (6th argument) to True so existing names are overwritten directly without asking
     success = ExecuteBulkNamedRangesDirect(valueRange, labelRange, scopeChoice, targetWb, targetWs, True, False, createdCount, createdNamesList)

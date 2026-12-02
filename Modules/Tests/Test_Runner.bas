@@ -28,6 +28,7 @@ Public Sub RunAllTests()
     Debug.Print "--- BEAVER ADD-IN: STARTING UNIT TESTS ---"
     ClearPersistedResults
     ClearLeftoverTestSheets
+    ResetExcelGlobalState
     
     Infra_Bootstrap.EnsureStarted
 
@@ -36,6 +37,7 @@ Public Sub RunAllTests()
     ReportResults
 
 CleanExit:
+    ResetExcelGlobalState
     Set pResults = Nothing
     Exit Sub
 
@@ -54,6 +56,7 @@ Public Sub RunTestsFilter(ByVal filterPattern As String)
     Debug.Print "--- BEAVER ADD-IN: RUNNING TESTS MATCHING: " & filterPattern & " ---"
     ClearPersistedResults
     ClearLeftoverTestSheets
+    ResetExcelGlobalState
     
     Infra_Bootstrap.EnsureStarted
 
@@ -62,6 +65,7 @@ Public Sub RunTestsFilter(ByVal filterPattern As String)
     ReportResults
 
 CleanExit:
+    ResetExcelGlobalState
     Set pResults = Nothing
     Exit Sub
 
@@ -325,11 +329,20 @@ Private Sub PersistResults(ByVal results As Collection, ByVal passCount As Long,
 
     totalCount = results.Count
     Set fso = CreateObject("Scripting.FileSystemObject")
-    Set stream = fso.OpenTextFile(GetResultsFilePath(), 2, True)
+    ' Open as Unicode (TristateTrue = -1) so currency/UTF-16 characters in assertion messages never truncate TSV output
+    Set stream = fso.OpenTextFile(GetResultsFilePath(), 2, True, -1)
     stream.WriteLine "SUMMARY" & vbTab & totalCount & vbTab & passCount & vbTab & failCount
 
     For Each res In results
-        stream.WriteLine "RESULT" & vbTab & EscapeTab(res.Name) & vbTab & CStr(res.Passed) & vbTab & res.DurationMs & vbTab & EscapeTab(res.Category) & vbTab & EscapeTab(res.Message)
+        Dim lineText As String
+        lineText = "RESULT" & vbTab & EscapeTab(res.Name) & vbTab & CStr(res.Passed) & vbTab & res.DurationMs & vbTab & EscapeTab(res.Category) & vbTab & EscapeTab(res.Message)
+        On Error Resume Next
+        stream.WriteLine lineText
+        If Err.Number <> 0 Then
+            Err.Clear
+            stream.WriteLine "RESULT" & vbTab & EscapeTab(res.Name) & vbTab & CStr(res.Passed) & vbTab & res.DurationMs & vbTab & EscapeTab(res.Category) & vbTab & "[Unicode/encoding write error]"
+        End If
+        On Error GoTo ErrHandler
     Next res
 
     stream.Close
@@ -339,6 +352,20 @@ CleanExit:
 ErrHandler:
     Infra_Error.HandleErrorDetailed "PersistResults", Err, Nothing, Infra_Error.CATEGORY_TEST, Infra_Error.SEVERITY_WARNING
     Resume CleanExit
+End Sub
+
+Private Sub ResetExcelGlobalState()
+    On Error Resume Next
+    Application.FindFormat.Clear
+    Application.ReplaceFormat.Clear
+    Application.CutCopyMode = False
+    Application.DisplayAlerts = True
+    Application.EnableEvents = True
+    Application.ScreenUpdating = True
+    If Application.Workbooks.Count > 0 Then
+        Application.Calculation = xlCalculationAutomatic
+    End If
+    On Error GoTo 0
 End Sub
 
 Private Function GetResultsFilePath() As String

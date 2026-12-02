@@ -11,14 +11,18 @@ VBA Excel Add-in for advanced formatting, cleanup, and reporting.
 ---
 
 ## ⚡ Workflow Commands (`Update.ps1`)
-- `pwsh -File .\Update.ps1` — Standard build, lint, & test execution (skips `.xlam` export for speed).
-- `pwsh -File .\Update.ps1 -ExportAddin` — Full build, test execution, & export compiled `Beaver.xlam` add-in binary inside the repo.
+- `pwsh -File .\Update.ps1` — Standard incremental build, lint, & smart test execution (skips `.xlam` export for speed).
+- `pwsh -File .\Update.ps1 -FullVerify -ExportAddin -GenerateDocs` — Run the full unit test suite + headless callback tests without smart-test skipping, export `Beaver.xlam`, and sync `ARCHITECTURE.md`.
+- `pwsh -File .\Update.ps1 -ExportAddin` — Build, test execution, & export compiled `Beaver.xlam` add-in binary inside the repo.
 - `pwsh -File .\Update.ps1 -Fast` — Fast dev mode (keeps background Excel session alive).
-- `pwsh -File .\Update.ps1 -LintOnly -File <path>` — Sub-second syntax check without Excel.
+- `pwsh -File .\Update.ps1 -LintOnly -File <path>` — Sub-second syntax check without Excel (`-AutoFix` normalizes BOM/mixed line endings).
 - `pwsh -File .\Update.ps1 -Filter "Test_*"` — Run targeted tests.
 - `pwsh -File .\Update.ps1 -Status` — Show workspace health, git status, add-in build status, and lint check.
 - `pwsh -File .\Push.ps1` — Full verification, version bump, `.xlam` export, commit, and push.
 - **Diagnostics**: Use temporary `Test_` procedures for bug investigation; clean up once verified.
+- **Sandbox & CLI Environment (Windows)**:
+  - Run `-LintOnly` and `-Status` in standard sandbox mode (`BypassSandbox: false`), and run Excel COM commands (`Update.ps1` builds/tests/`-ExportAddin`) with `BypassSandbox: true` (sandboxes block COM `E_ACCESSDENIED`).
+  - `rg` (ripgrep) is not installed in this environment; use PowerShell `Select-String` for fast workspace searches.
 
 ---
 
@@ -33,7 +37,9 @@ VBA Excel Add-in for advanced formatting, cleanup, and reporting.
 ## 🛡️ Non-Negotiable Rules
 1. **Option Explicit**: Line 1 of every `.bas`, `.cls`, `.frm` module.
 2. **Worksheet Qualification**: Always qualify range calls (`ws.Range`, `ws.Cells`).
-3. **Null-Safe Property Access**: Check range properties for `Null` before type casting.
+3. **Null-Safe Property Access**: Check range properties (especially `.MergeCells`, `.NumberFormat`) for `Null`/`VarType` via `Variant` before type casting.
 4. **Backward Collection Loops**: Iterate backward (`Step -1`) when deleting collection items.
 5. **Error Logging**: Wrap entry points and public procedures with `Infra_Error` logging.
-6. **Architecture & Prefixes**: Preserve layered architecture (`UI` → `Feature` → `Infra` → `Lib` → `Core`, plus `Test`), accurate `@Dependencies:` headers, and naming prefixes (`FeatCmd_`, `Infra_`, `UI_`, `Lib_`/`Udf_`, `Test_`).
+6. **App State, Find/Replace & Yielding**: Every `Infra_AppStateGuard` in feature/infra/UI code must call `.ApplySilent`, `.UpdateState`, or `.Silent`; Excel `.Find`/`.Replace` calls with `What:=` must explicitly specify `LookAt:=` (and `SearchFormat:=False, ReplaceFormat:=False` on `.Replace`); use `Infra_Progress.YieldIfDue` instead of raw `DoEvents` in `FeatCmd_*`.
+7. **Encoding & Line Endings**: Save VBA modules as UTF-8 without BOM and without mixed CRLF/LF line endings (`-AutoFix` normalizes if needed).
+8. **Architecture & Prefixes**: Preserve layered architecture (`UI` → `Feature` → `Infra` → `Lib` → `Core`, plus `Test`), accurate `@Dependencies:` headers, and naming prefixes (`FeatCmd_`, `Infra_`, `UI_`, `Lib_`/`Udf_`, `Test_`).

@@ -44,7 +44,8 @@ param(
     [string]$CommandName,
     [string]$Description,
     [switch]$ValidateManifest,
-    [switch]$Repair
+    [switch]$Repair,
+    [switch]$FullVerify
 )
 
 Set-StrictMode -Version Latest
@@ -67,6 +68,7 @@ $global:BeaverWorkbookWasAlreadyOpen = $false
 $global:BeaverBuildStateCache = $null
 $global:BeaverFeatureManifestCache = $null
 $global:BeaverFileContentCache = $null
+$global:BeaverPendingBuildHashes = $null
 
 try {
     if ($AddFeature) {
@@ -349,11 +351,11 @@ try {
             $hasVbaChanges = $true
         }
 
-        $skipUnitTests = (-not $hasVbaChanges -and -not $manifestStructureChanged -and -not $Force -and -not $Filter -and $testsPassed)
+        $skipUnitTests = (-not $hasVbaChanges -and -not $manifestStructureChanged -and -not $Force -and -not $Filter -and -not $FullVerify -and $testsPassed)
 
         $xlamPath = Join-Path $projectRoot "Beaver.xlam"
         $xlamOutdated = (-not (Test-Path $xlamPath)) -or ((Test-Path $excelPath) -and ((Get-Item $excelPath).LastWriteTimeUtc -gt (Get-Item $xlamPath).LastWriteTimeUtc))
-        if (-not $hasAnyChanges -and -not $Force -and -not $Filter -and (Test-Path $excelPath) -and $testsPassed -and (-not $ExportAddin -or -not $xlamOutdated)) {
+        if (-not $hasAnyChanges -and -not $Force -and -not $Filter -and -not $FullVerify -and (Test-Path $excelPath) -and $testsPassed -and (-not $ExportAddin -or -not $xlamOutdated)) {
             Write-Host "========================================" -ForegroundColor Green
             Write-Host "  BEAVER ADD-IN: PIPELINE UP TO DATE" -ForegroundColor Green
             Write-Host "========================================" -ForegroundColor Green
@@ -381,7 +383,7 @@ try {
         }
         
         # Smart Test Filtering: calculate affected tests dynamically using dependency tracing
-        if (-not $Filter -and -not $Force -and -not $manifestChanged) {
+        if (-not $Filter -and -not $Force -and -not $FullVerify -and -not $manifestChanged) {
             if (@($changedFiles).Count -gt 0) {
                 $impactedTestNames = Get-ImpactedTests -ChangedFiles $changedFiles -DeletedFiles $deletedFiles
                 if (@($impactedTestNames).Count -gt 0) {
@@ -433,6 +435,19 @@ try {
     if ($SkipRuntimeTests) {
         Write-Host ""
         Write-Host "Skipping test pipeline (-SkipRuntimeTests)." -ForegroundColor Yellow
+        if ($global:BeaverSharedExcel) {
+            try {
+                foreach ($wb in $global:BeaverSharedExcel.Workbooks) {
+                    if ($wb.Name -eq "Beaver.xlsm") {
+                        $wb.Save()
+                        Commit-PendingBuildState
+                        break
+                    }
+                }
+            } catch {
+                Write-Warning "Failed to save workbook on -SkipRuntimeTests: $($_.Exception.Message)"
+            }
+        }
         Save-BuildLog -Status "success" -Force
         exit 0
     }
@@ -522,6 +537,7 @@ try {
                 } catch {}
                 Write-Host "Saving workbook after successful tests (Save-On-Success)..." -ForegroundColor Green
                 $beaverWb.Save()
+                Commit-PendingBuildState
 
                 if ($ExportAddin) {
                     $xlamExportPath = Join-Path $projectRoot "Beaver.xlam"

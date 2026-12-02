@@ -313,27 +313,52 @@ Public Function AreaHasSpill(ByVal targetArea As Range) As Boolean
     On Error GoTo ErrHandler
 
     If Not sheetFormulas Is Nothing Then
-        Dim fCell As Range
-        For Each fCell In sheetFormulas.Cells
-            Dim isSpill As Boolean: isSpill = False
+        Dim sheetSpillState As Variant
+        sheetSpillState = False
+        On Error Resume Next
+        sheetSpillState = sheetFormulas.HasSpill
+        On Error GoTo ErrHandler
+
+        ' Fast short-circuit: 1 COM check skips scanning thousands of non-spill formula cells
+        If Not IsNull(sheetSpillState) Then
+            If sheetSpillState = False Then
+                AreaHasSpill = False
+                Exit Function
+            End If
+        End If
+
+        Dim fArea As Range
+        For Each fArea In sheetFormulas.Areas
+            Dim areaSpillState As Variant
+            areaSpillState = False
             On Error Resume Next
-            isSpill = fCell.HasSpill
+            areaSpillState = fArea.HasSpill
             On Error GoTo ErrHandler
 
-            If isSpill Then
-                Dim spRange As Range
-                On Error Resume Next
-                Set spRange = fCell.SpillingToRange
-                On Error GoTo ErrHandler
+            If IsNull(areaSpillState) Or (areaSpillState = True) Then
+                Dim fCell As Range
+                For Each fCell In fArea.Cells
+                    Dim isSpill As Boolean: isSpill = False
+                    On Error Resume Next
+                    isSpill = fCell.HasSpill
+                    On Error GoTo ErrHandler
 
-                If Not spRange Is Nothing Then
-                    If Not Application.Intersect(targetArea, spRange) Is Nothing Then
-                        AreaHasSpill = True
-                        Exit Function
+                    If isSpill Then
+                        Dim spRange As Range
+                        On Error Resume Next
+                        Set spRange = fCell.SpillingToRange
+                        On Error GoTo ErrHandler
+
+                        If Not spRange Is Nothing Then
+                            If Not Application.Intersect(targetArea, spRange) Is Nothing Then
+                                AreaHasSpill = True
+                                Exit Function
+                            End If
+                        End If
                     End If
-                End If
+                Next fCell
             End If
-        Next fCell
+        Next fArea
     End If
 
 CleanExit:
@@ -346,6 +371,9 @@ End Function
 Public Sub WaitForCalculation()
     Dim tracker As Object: Set tracker = Infra_Error.Track("WaitForCalculation")
     On Error GoTo ErrHandler
+
+    If Application.Calculation = xlCalculationManual Then GoTo CleanExit
+    If Application.CalculationState = xlDone Then GoTo CleanExit
 
     Dim i As Long
     For i = 1 To 100

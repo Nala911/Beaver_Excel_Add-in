@@ -144,9 +144,8 @@ Private Function FormatFinancialModelling(ByVal area As Range) As Long
         If Not constantCells Is Nothing Then
             totalFormatted = totalFormatted + FormatConstantsInArea(constantCells)
         End If
-        
-        DoEvents
-        If Infra_Progress.UserCancelled Then Exit For
+
+        If Not Infra_Progress.YieldIfDue() Then Exit For
     Next subArea
 
     FormatFinancialModelling = totalFormatted
@@ -167,6 +166,8 @@ Private Function FormatFormulasInArea(ByVal formulaCells As Range) As Long
     
     Dim redUnion As Range, greenUnion As Range, blackUnion As Range
     Dim redAddrList As String, greenAddrList As String, blackAddrList As String
+    Dim redFlushes As Long, greenFlushes As Long, blackFlushes As Long
+    Dim flushed As Boolean
     Dim cellAddr As String
     
     Dim countProcessed As Long
@@ -185,29 +186,35 @@ Private Function FormatFormulasInArea(ByVal formulaCells As Range) As Long
                     cellAddr = Infra_CommandSupport.GetA1Address(area.Row, area.Column)
                     If InStr(1, formulaText, "[", vbTextCompare) > 0 Then
                         ' External Reference
-                        Set redUnion = Infra_CommandSupport.AccumulateUnion(redUnion, parentSheet, redAddrList, cellAddr)
-                        If Not redUnion Is Nothing Then
-                            If redUnion.Areas.Count >= 500 Then
+                        Set redUnion = Infra_CommandSupport.AccumulateUnion(redUnion, parentSheet, redAddrList, cellAddr, False, flushed)
+                        If flushed Then
+                            redFlushes = redFlushes + 1
+                            If redFlushes >= 15 And Not redUnion Is Nothing Then
                                 redUnion.Font.Color = RGB(180, 0, 0)
                                 Set redUnion = Nothing
+                                redFlushes = 0
                             End If
                         End If
                     ElseIf InStr(1, formulaText, "!", vbTextCompare) > 0 Then
                         ' Internal Worksheet Reference
-                        Set greenUnion = Infra_CommandSupport.AccumulateUnion(greenUnion, parentSheet, greenAddrList, cellAddr)
-                        If Not greenUnion Is Nothing Then
-                            If greenUnion.Areas.Count >= 500 Then
+                        Set greenUnion = Infra_CommandSupport.AccumulateUnion(greenUnion, parentSheet, greenAddrList, cellAddr, False, flushed)
+                        If flushed Then
+                            greenFlushes = greenFlushes + 1
+                            If greenFlushes >= 15 And Not greenUnion Is Nothing Then
                                 greenUnion.Font.Color = RGB(0, 128, 0)
                                 Set greenUnion = Nothing
+                                greenFlushes = 0
                             End If
                         End If
                     Else
                         ' Local Formula
-                        Set blackUnion = Infra_CommandSupport.AccumulateUnion(blackUnion, parentSheet, blackAddrList, cellAddr)
-                        If Not blackUnion Is Nothing Then
-                            If blackUnion.Areas.Count >= 500 Then
+                        Set blackUnion = Infra_CommandSupport.AccumulateUnion(blackUnion, parentSheet, blackAddrList, cellAddr, False, flushed)
+                        If flushed Then
+                            blackFlushes = blackFlushes + 1
+                            If blackFlushes >= 15 And Not blackUnion Is Nothing Then
                                 blackUnion.Font.Color = RGB(0, 0, 0)
                                 Set blackUnion = Nothing
+                                blackFlushes = 0
                             End If
                         End If
                     End If
@@ -240,27 +247,33 @@ Private Function FormatFormulasInArea(ByVal formulaCells As Range) As Long
                             cellAddr = Infra_CommandSupport.GetA1Address(area.Row + r - 1, area.Column + c - 1)
                             
                             If InStr(1, fText, "[", vbTextCompare) > 0 Then
-                                Set redUnion = Infra_CommandSupport.AccumulateUnion(redUnion, parentSheet, redAddrList, cellAddr)
-                                If Not redUnion Is Nothing Then
-                                    If redUnion.Areas.Count >= 500 Then
+                                Set redUnion = Infra_CommandSupport.AccumulateUnion(redUnion, parentSheet, redAddrList, cellAddr, False, flushed)
+                                If flushed Then
+                                    redFlushes = redFlushes + 1
+                                    If redFlushes >= 15 And Not redUnion Is Nothing Then
                                         redUnion.Font.Color = RGB(180, 0, 0)
                                         Set redUnion = Nothing
+                                        redFlushes = 0
                                     End If
                                 End If
                             ElseIf InStr(1, fText, "!", vbTextCompare) > 0 Then
-                                Set greenUnion = Infra_CommandSupport.AccumulateUnion(greenUnion, parentSheet, greenAddrList, cellAddr)
-                                If Not greenUnion Is Nothing Then
-                                    If greenUnion.Areas.Count >= 500 Then
+                                Set greenUnion = Infra_CommandSupport.AccumulateUnion(greenUnion, parentSheet, greenAddrList, cellAddr, False, flushed)
+                                If flushed Then
+                                    greenFlushes = greenFlushes + 1
+                                    If greenFlushes >= 15 And Not greenUnion Is Nothing Then
                                         greenUnion.Font.Color = RGB(0, 128, 0)
                                         Set greenUnion = Nothing
+                                        greenFlushes = 0
                                     End If
                                 End If
                             Else
-                                Set blackUnion = Infra_CommandSupport.AccumulateUnion(blackUnion, parentSheet, blackAddrList, cellAddr)
-                                If Not blackUnion Is Nothing Then
-                                    If blackUnion.Areas.Count >= 500 Then
+                                Set blackUnion = Infra_CommandSupport.AccumulateUnion(blackUnion, parentSheet, blackAddrList, cellAddr, False, flushed)
+                                If flushed Then
+                                    blackFlushes = blackFlushes + 1
+                                    If blackFlushes >= 15 And Not blackUnion Is Nothing Then
                                         blackUnion.Font.Color = RGB(0, 0, 0)
                                         Set blackUnion = Nothing
+                                        blackFlushes = 0
                                     End If
                                 End If
                             End If
@@ -306,6 +319,8 @@ Private Function FormatConstantsInArea(ByVal constantCells As Range) As Long
     
     Dim blueUnion As Range, blackUnion As Range
     Dim blueAddrList As String, blackAddrList As String
+    Dim blueFlushes As Long, blackFlushes As Long
+    Dim flushed As Boolean
     Dim cellAddr As String
     
     Dim countProcessed As Long
@@ -320,20 +335,24 @@ Private Function FormatConstantsInArea(ByVal constantCells As Range) As Long
                 cellAddr = Infra_CommandSupport.GetA1Address(area.Row, area.Column)
                 If VarType(val) <> vbBoolean And IsNumeric(val) Then
                     ' Hardcoded Numeric Value (Blue)
-                    Set blueUnion = Infra_CommandSupport.AccumulateUnion(blueUnion, parentSheet, blueAddrList, cellAddr)
-                    If Not blueUnion Is Nothing Then
-                        If blueUnion.Areas.Count >= 500 Then
+                    Set blueUnion = Infra_CommandSupport.AccumulateUnion(blueUnion, parentSheet, blueAddrList, cellAddr, False, flushed)
+                    If flushed Then
+                        blueFlushes = blueFlushes + 1
+                        If blueFlushes >= 15 And Not blueUnion Is Nothing Then
                             blueUnion.Font.Color = RGB(0, 0, 255)
                             Set blueUnion = Nothing
+                            blueFlushes = 0
                         End If
                     End If
                 Else
                     ' Hardcoded Text/Labels (Black)
-                    Set blackUnion = Infra_CommandSupport.AccumulateUnion(blackUnion, parentSheet, blackAddrList, cellAddr)
-                    If Not blackUnion Is Nothing Then
-                        If blackUnion.Areas.Count >= 500 Then
+                    Set blackUnion = Infra_CommandSupport.AccumulateUnion(blackUnion, parentSheet, blackAddrList, cellAddr, False, flushed)
+                    If flushed Then
+                        blackFlushes = blackFlushes + 1
+                        If blackFlushes >= 15 And Not blackUnion Is Nothing Then
                             blackUnion.Font.Color = RGB(0, 0, 0)
                             Set blackUnion = Nothing
+                            blackFlushes = 0
                         End If
                     End If
                 End If
@@ -362,20 +381,24 @@ Private Function FormatConstantsInArea(ByVal constantCells As Range) As Long
                         
                         If VarType(itemVal) <> vbBoolean And IsNumeric(itemVal) Then
                             ' Hardcoded Numeric Value (Blue)
-                            Set blueUnion = Infra_CommandSupport.AccumulateUnion(blueUnion, parentSheet, blueAddrList, cellAddr)
-                            If Not blueUnion Is Nothing Then
-                                If blueUnion.Areas.Count >= 500 Then
+                            Set blueUnion = Infra_CommandSupport.AccumulateUnion(blueUnion, parentSheet, blueAddrList, cellAddr, False, flushed)
+                            If flushed Then
+                                blueFlushes = blueFlushes + 1
+                                If blueFlushes >= 15 And Not blueUnion Is Nothing Then
                                     blueUnion.Font.Color = RGB(0, 0, 255)
                                     Set blueUnion = Nothing
+                                    blueFlushes = 0
                                 End If
                             End If
                         Else
                             ' Hardcoded Text/Labels (Black)
-                            Set blackUnion = Infra_CommandSupport.AccumulateUnion(blackUnion, parentSheet, blackAddrList, cellAddr)
-                            If Not blackUnion Is Nothing Then
-                                If blackUnion.Areas.Count >= 500 Then
+                            Set blackUnion = Infra_CommandSupport.AccumulateUnion(blackUnion, parentSheet, blackAddrList, cellAddr, False, flushed)
+                            If flushed Then
+                                blackFlushes = blackFlushes + 1
+                                If blackFlushes >= 15 And Not blackUnion Is Nothing Then
                                     blackUnion.Font.Color = RGB(0, 0, 0)
                                     Set blackUnion = Nothing
+                                    blackFlushes = 0
                                 End If
                             End If
                         End If

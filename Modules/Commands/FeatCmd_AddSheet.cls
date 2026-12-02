@@ -68,6 +68,7 @@ Private Sub ICommand_Execute(ByVal context As ICommandContext)
 
     ' --- Step 3: Open Source Workbook ---
     Dim guard As New Infra_AppStateGuard
+    guard.ApplySilent
     Dim sourceWB As Workbook
 
     On Error Resume Next

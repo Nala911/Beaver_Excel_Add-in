@@ -13,7 +13,7 @@ Private m_PendingCloseQuitIfLast As Boolean
 ' @Category: Infrastructure
 ' @Description: Shared helpers for command validation, execution policy, and typed command context access.
 ' @ManagedBy: BeaverAddin Agent
-' @Dependencies: Infra_AppState, Infra_Error, ICommandContext, ActionContext, CommandExecutionPolicy, CommandValidationResult, Infra_Interaction
+' @Dependencies: Infra_AppState, Infra_Error, ICommandContext, ActionContext, CommandExecutionPolicy, CommandValidationResult, Infra_Interaction, Infra_Progress
 
 Public Function ActionContextFromCommandContext(ByVal context As ICommandContext) As ActionContext
     Dim tracker As Object: Set tracker = Infra_Error.Track("ActionContextFromCommandContext")
@@ -664,6 +664,7 @@ Public Sub CloseAndDeleteWorkbookDeferred(ByVal wbName As String, ByVal filePath
     Dim tracker As Object: Set tracker = Infra_Error.Track("CloseAndDeleteWorkbookDeferred")
     Dim guard As New Infra_AppStateGuard
     On Error GoTo ErrHandler
+    guard.ApplySilent
 
     Dim wb As Workbook
     On Error Resume Next
@@ -857,18 +858,20 @@ End Function
 
 
 ' Accumulates a cell or range address into a buffered Union range to optimize performance.
-' Flushes the address buffer to Union when the string length exceeds 240 characters.
+' Flushes the address buffer to Union when the string length exceeds 255 characters.
 Public Function AccumulateUnion( _
     ByVal currentUnion As Range, _
     ByVal ws As Worksheet, _
     ByRef addrList As String, _
     ByVal cellAddr As String, _
-    Optional ByVal forceFlush As Boolean = False) As Range
-    
-    ' [Bypass Lint] PushContext "AccumulateUnion" / PopContext / Infra_Error.Track (exempt for CPU performance)
+    Optional ByVal forceFlush As Boolean = False, _
+    Optional ByRef outFlushed As Boolean = False) As Range
+
+    Dim tracker As Object: Set tracker = Infra_Error.Track("AccumulateUnion")
     On Error GoTo ErrHandler
 
     Set AccumulateUnion = currentUnion
+    outFlushed = False
 
     If cellAddr <> vbNullString Then
         If Len(addrList) + Len(cellAddr) + 1 > 255 Then
@@ -879,6 +882,7 @@ Public Function AccumulateUnion( _
                 Else
                     Set AccumulateUnion = Application.Union(AccumulateUnion, ws.Range(addrList))
                 End If
+                outFlushed = True
             End If
             addrList = cellAddr
         Else
@@ -897,6 +901,7 @@ Public Function AccumulateUnion( _
             Set AccumulateUnion = Application.Union(AccumulateUnion, ws.Range(addrList))
         End If
         addrList = vbNullString
+        outFlushed = True
     End If
 
 CleanExit:
@@ -906,6 +911,121 @@ ErrHandler:
     Infra_Error.HandleError "AccumulateUnion", Err
     Resume CleanExit
 End Function
+
+' Collects all unique MergeArea Range objects intersecting targetRange using adaptive row subdivision
+' instead of slow Range.Find(..., SearchFormat:=True) loops.
+Public Function CollectMergedAreas(ByVal targetRange As Range) As Collection
+    Dim tracker As Object: Set tracker = Infra_Error.Track("CollectMergedAreas")
+    Dim result As New Collection
+    On Error GoTo ErrHandler
+
+    If targetRange Is Nothing Then GoTo CleanExit
+
+    Dim overallMergeState As Variant
+    overallMergeState = targetRange.MergeCells
+    If Not IsNull(overallMergeState) Then
+        If overallMergeState = False Then GoTo CleanExit
+    End If
+
+    Dim seenAreas As Object
+    Set seenAreas = CreateObject("Scripting.Dictionary")
+    seenAreas.CompareMode = 1
+
+    Dim area As Range
+    For Each area In targetRange.Areas
+        CollectMergedAreasRecursive area, result, seenAreas
+    Next area
+
+CleanExit:
+    Set CollectMergedAreas = result
+    Exit Function
+
+ErrHandler:
+    Infra_Error.HandleError "CollectMergedAreas", Err
+    Resume CleanExit
+End Function
+
+Private Sub CollectMergedAreasRecursive(ByVal area As Range, ByVal result As Collection, ByVal seenAreas As Object)
+    If area Is Nothing Then Exit Sub
+
+    Dim mergeState As Variant
+    mergeState = area.MergeCells
+
+    If Not IsNull(mergeState) Then
+        If mergeState = False Then Exit Sub
+
+        If area.Cells.CountLarge = 1 Then
+            AddUniqueMergeArea area.MergeArea, result, seenAreas
+            Exit Sub
+        End If
+
+        Dim firstMerge As Range
+        Set firstMerge = area.Cells(1, 1).MergeArea
+        If firstMerge.Address = area.Address Then
+            AddUniqueMergeArea firstMerge, result, seenAreas
+            Exit Sub
+        End If
+    End If
+
+    Dim rowCount As Long
+    rowCount = area.Rows.Count
+    If rowCount > 16 Then
+        Dim midRow As Long
+        midRow = rowCount \ 2
+        CollectMergedAreasRecursive area.Resize(midRow), result, seenAreas
+        CollectMergedAreasRecursive area.Offset(midRow).Resize(rowCount - midRow), result, seenAreas
+        Exit Sub
+    End If
+
+    Dim colCount As Long
+    colCount = area.Columns.Count
+
+    Dim r As Long
+    For r = 1 To rowCount
+        Dim rowMergeState As Variant
+        If rowCount > 1 Then
+            rowMergeState = area.Rows(r).MergeCells
+            If Not IsNull(rowMergeState) Then
+                If rowMergeState = False Then GoTo NextRow
+            End If
+        End If
+
+        Dim c As Long
+        c = 1
+        Do While c <= colCount
+            Dim cell As Range
+            Set cell = area.Cells(r, c)
+            If cell.MergeCells = True Then
+                Dim mArea As Range
+                Set mArea = cell.MergeArea
+                AddUniqueMergeArea mArea, result, seenAreas
+
+                Dim mRightCol As Long
+                mRightCol = mArea.Column + mArea.Columns.Count - 1
+                Dim curAbsCol As Long
+                curAbsCol = area.Column + c - 1
+                If mRightCol > curAbsCol Then
+                    c = c + (mRightCol - curAbsCol) + 1
+                Else
+                    c = c + 1
+                End If
+            Else
+                c = c + 1
+            End If
+        Loop
+NextRow:
+    Next r
+End Sub
+
+Private Sub AddUniqueMergeArea(ByVal mArea As Range, ByVal result As Collection, ByVal seenAreas As Object)
+    If mArea Is Nothing Then Exit Sub
+    Dim addrKey As String
+    addrKey = mArea.Address
+    If Not seenAreas.Exists(addrKey) Then
+        seenAreas.Add addrKey, True
+        result.Add mArea
+    End If
+End Sub
 
 Public Function ProcessRangeUnified( _
     ByVal targetRange As Range, _
@@ -944,22 +1064,26 @@ Public Function ProcessRangeUnified( _
 
     If targetCells Is Nothing Then GoTo CleanExit
 
-    ' Pre-fetch and cache column formats for all columns in safeRange to avoid redundant queries in chunks
+    ' Pre-fetch and cache column formats only when the range has mixed formats
     Dim colFormatCache As Object
     Set colFormatCache = CreateObject("Scripting.Dictionary")
-    
-    Dim colIdx As Long
-    For colIdx = safeRange.Column To safeRange.Column + safeRange.Columns.Count - 1
-        Dim colFmt As Variant
-        On Error Resume Next
-        colFmt = safeRange.Worksheet.Columns(colIdx).NumberFormat
-        On Error GoTo 0
-        If IsNull(colFmt) Then
-            colFormatCache(colIdx) = "__MIXED__"
-        Else
-            colFormatCache(colIdx) = CStr(colFmt)
-        End If
-    Next colIdx
+
+    Dim safeFmt As Variant
+    safeFmt = safeRange.NumberFormat
+    If IsNull(safeFmt) Then
+        Dim colIdx As Long
+        For colIdx = safeRange.Column To safeRange.Column + safeRange.Columns.Count - 1
+            Dim colFmt As Variant
+            On Error Resume Next
+            colFmt = safeRange.Worksheet.Columns(colIdx).NumberFormat
+            On Error GoTo 0
+            If IsNull(colFmt) Then
+                colFormatCache(colIdx) = "__MIXED__"
+            Else
+                colFormatCache(colIdx) = CStr(colFmt)
+            End If
+        Next colIdx
+    End If
 
     Dim changeCount As Long
     
@@ -986,8 +1110,7 @@ Public Function ProcessRangeUnified( _
             changeCount = changeCount + ProcessChunkArea(chunkRange, transformer, colFormatCache)
         End If
         
-        DoEvents
-        If Infra_Progress.UserCancelled Then Exit For
+        If Not Infra_Progress.YieldIfDue() Then Exit For
     Next chunkRange
 
     ProcessRangeUnified = changeCount

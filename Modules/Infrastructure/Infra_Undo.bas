@@ -5,7 +5,7 @@ Option Explicit
 ' @Category: Infrastructure
 ' @Description: Custom Undo management for macro-driven changes.
 ' @ManagedBy: BeaverAddin Agent
-' @Dependencies: Infra_Error
+' @Dependencies: Infra_Error, Infra_CommandSupport, Infra_AppStateGuard
 
 Private Const UNDO_SHEET_NAME As String = "_BeaverUndo"
 Private Const UNDO_META_WORKBOOK_NAME As String = "BeaverUndoWorkbook"
@@ -18,6 +18,9 @@ Private m_UseMemoryUndo As Boolean
 Private m_MemoryValues As Collection
 Private m_MemoryFormulas As Collection
 Private m_MemoryFormats As Collection
+Private m_MemoryHasFormulas As Collection
+Private m_MemoryMergeAddresses As Collection
+Private m_LastUndoAddress As String
 
 ' Captures the state of a range and registers an Undo action.
 ' Call this BEFORE modifying the range.
@@ -72,37 +75,70 @@ Public Function SaveState(ByVal Target As Range, ByVal ActionName As String, Opt
     Set targetWb = Target.Worksheet.Parent
     
     m_UseMemoryUndo = False
-    If (actualCaptureMode = UndoCaptureFormulaOnly Or actualCaptureMode = UndoCaptureFormatOnly Or actualCaptureMode = UndoCaptureValueOnly) And captureRange.Cells.CountLarge <= 20000 Then
+    If (actualCaptureMode = UndoCaptureFormulaOnly Or actualCaptureMode = UndoCaptureFormatOnly Or actualCaptureMode = UndoCaptureValueOnly Or actualCaptureMode = UndoCaptureMergeAndValues) And captureRange.Cells.CountLarge <= 20000 Then
         m_UseMemoryUndo = True
         Set m_MemoryValues = New Collection
         Set m_MemoryFormulas = New Collection
         Set m_MemoryFormats = New Collection
-        
+        Set m_MemoryHasFormulas = New Collection
+        Set m_MemoryMergeAddresses = New Collection
+
+        If actualCaptureMode = UndoCaptureMergeAndValues Then
+            Dim mergedAreas As Collection
+            Set mergedAreas = Infra_CommandSupport.CollectMergedAreas(captureRange)
+            Dim mArea As Range
+            For Each mArea In mergedAreas
+                m_MemoryMergeAddresses.Add mArea.Address
+            Next mArea
+        End If
+
         For Each area In captureRange.Areas
             If actualCaptureMode = UndoCaptureValueOnly Then
                 m_MemoryValues.Add area.Value2
+                m_MemoryFormulas.Add Empty
+                m_MemoryFormats.Add Empty
+                m_MemoryHasFormulas.Add False
+            ElseIf actualCaptureMode = UndoCaptureFormatOnly Then
+                m_MemoryValues.Add Empty
+                m_MemoryFormulas.Add Empty
+                m_MemoryFormats.Add area.NumberFormat
+                m_MemoryHasFormulas.Add False
+            ElseIf actualCaptureMode = UndoCaptureMergeAndValues Then
+                m_MemoryValues.Add area.Value
+                Dim areaHasF As Variant
+                areaHasF = area.HasFormula
+                If IsNull(areaHasF) Or (areaHasF = True) Then
+                    m_MemoryHasFormulas.Add True
+                    m_MemoryFormulas.Add area.Formula2
+                Else
+                    m_MemoryHasFormulas.Add False
+                    m_MemoryFormulas.Add Empty
+                End If
+                m_MemoryFormats.Add Empty
             Else
                 m_MemoryValues.Add area.Value
+                m_MemoryFormulas.Add area.Formula2
+                m_MemoryFormats.Add area.NumberFormat
+                m_MemoryHasFormulas.Add True
             End If
-            m_MemoryFormulas.Add area.Formula2
-            m_MemoryFormats.Add area.NumberFormat
         Next area
-        
+
         StoreUndoMetadata Target.Worksheet.Parent.Name, Target.Worksheet.Name, captureRange.Address, ActionName, actualCaptureMode
         m_PendingUndoAction = ActionName
         SaveState = True
         GoTo CleanExit
     End If
-    
+
     Dim undoSh As Worksheet
     Set undoSh = GetUndoSheet()
     If undoSh Is Nothing Then
         Debug.Print "BEAVER [UNDO]: Could not access or create undo sheet in add-in. Skipping undo registration."
         GoTo CleanExit
     End If
-    
-    ' Clear previous undo data
-    undoSh.Cells.Clear
+
+    ' Clear previous undo data (targeted clear avoids clearing 17B cells)
+    ClearUndoSheet undoSh
+    m_LastUndoAddress = captureRange.Address
     
     ' Copy captureRange to Undo Sheet
     If actualCaptureMode = UndoCaptureFormulaOnly Then
@@ -149,9 +185,18 @@ Public Function SaveState(ByVal Target As Range, ByVal ActionName As String, Opt
         Next area
 
         ' Prefix external formulas in the undo sheet to prevent external links from being active in the session.
+        ' Fast check: only inspect LinkSources if captureRange actually contains formulas
+        Dim rangeHasFormulas As Variant
+        rangeHasFormulas = False
         On Error Resume Next
-        links = ThisWorkbook.LinkSources(Type:=xlLinkTypeExcelLinks)
+        rangeHasFormulas = captureRange.HasFormula
         On Error GoTo 0
+
+        If IsNull(rangeHasFormulas) Or (rangeHasFormulas = True) Then
+            On Error Resume Next
+            links = ThisWorkbook.LinkSources(Type:=xlLinkTypeExcelLinks)
+            On Error GoTo 0
+        End If
         
         If Not IsEmpty(links) Then
             Set undoRange = undoSh.Range(captureRange.Address)
@@ -265,7 +310,7 @@ Public Sub SaveCreatedNamesState(ByVal targetWb As Workbook, ByVal namesList As 
     ' Clear normal undo metadata and sheet contents
     Dim undoSh As Worksheet
     Set undoSh = GetUndoSheet()
-    If Not undoSh Is Nothing Then undoSh.Cells.Clear
+    If Not undoSh Is Nothing Then ClearUndoSheet undoSh
     ClearUndoMetadata
     
     ' Save metadata
@@ -309,6 +354,8 @@ Public Sub ClearPendingUndo()
     Set m_MemoryValues = Nothing
     Set m_MemoryFormulas = Nothing
     Set m_MemoryFormats = Nothing
+    Set m_MemoryHasFormulas = Nothing
+    Set m_MemoryMergeAddresses = Nothing
 
 CleanExit:
     Exit Sub
@@ -389,8 +436,16 @@ Public Sub PerformUndo()
     
     Dim targetRange As Range
     Set targetRange = targetWs.Range(addr)
-    
+
+    Dim undoGuard As New Infra_AppStateGuard
+    undoGuard.ApplySilent
+    undoGuard.TrackWorksheet targetWs
+
     If m_UseMemoryUndo And Not m_MemoryValues Is Nothing Then
+        If capMode = UndoCaptureMergeAndValues Then
+            targetRange.UnMerge
+        End If
+
         Dim areaObj As Range
         Dim areaIdx As Long
         areaIdx = 1
@@ -401,26 +456,41 @@ Public Sub PerformUndo()
                 areaObj.NumberFormat = m_MemoryFormats(areaIdx)
             ElseIf capMode = UndoCaptureValueOnly Then
                 areaObj.Value2 = m_MemoryValues(areaIdx)
+            ElseIf capMode = UndoCaptureMergeAndValues Then
+                If m_MemoryHasFormulas(areaIdx) = True Then
+                    areaObj.Formula2 = m_MemoryFormulas(areaIdx)
+                Else
+                    areaObj.Value = m_MemoryValues(areaIdx)
+                End If
             Else
                 areaObj.Value = m_MemoryValues(areaIdx)
                 areaObj.NumberFormat = m_MemoryFormats(areaIdx)
             End If
             areaIdx = areaIdx + 1
         Next areaObj
-        
+
+        If capMode = UndoCaptureMergeAndValues And Not m_MemoryMergeAddresses Is Nothing Then
+            Dim mAddr As Variant
+            For Each mAddr In m_MemoryMergeAddresses
+                targetWs.Range(CStr(mAddr)).Merge
+            Next mAddr
+        End If
+
         Set m_MemoryValues = Nothing
         Set m_MemoryFormulas = Nothing
         Set m_MemoryFormats = Nothing
+        Set m_MemoryHasFormulas = Nothing
+        Set m_MemoryMergeAddresses = Nothing
         m_UseMemoryUndo = False
         ClearUndoMetadata
         Application.CutCopyMode = False
-        
+
         On Error Resume Next
         targetRange.Select
         On Error GoTo ErrHandler
         GoTo CleanExit
     End If
-    
+
     ' Restore data
     Dim area As Range
     For Each area In targetRange.Areas
@@ -434,16 +504,16 @@ Public Sub PerformUndo()
             undoSh.Range(area.Address).Copy Destination:=area
         End If
     Next area
-    
+
     ' Restore formulas by replacing the prefix back to empty string
     If capMode <> UndoCaptureFormatOnly Then
         On Error Resume Next
-        targetRange.Replace What:="__BEAVER_UNDO_FORMULA_PREFIX__", Replacement:="", LookAt:=xlPart
-        On Error GoTo 0
+        targetRange.Replace What:="__BEAVER_UNDO_FORMULA_PREFIX__", Replacement:="", LookAt:=xlPart, SearchOrder:=xlByRows, MatchCase:=False, SearchFormat:=False, ReplaceFormat:=False
+        On Error GoTo ErrHandler
     End If
-    
+
     ' Clear undo sheet to prevent accidental double-restore
-    undoSh.Cells.Clear
+    ClearUndoSheet undoSh
     ClearUndoMetadata
     Application.CutCopyMode = False
     
@@ -457,6 +527,19 @@ CleanExit:
 ErrHandler:
     Infra_Error.HandleError "PerformUndo", Err
     Resume CleanExit
+End Sub
+
+' Clears only the previously used area on the hidden undo sheet instead of 17B cells.
+Private Sub ClearUndoSheet(ByVal undoSh As Worksheet)
+    On Error Resume Next
+    If undoSh Is Nothing Then Exit Sub
+    If Len(m_LastUndoAddress) > 0 Then
+        undoSh.Range(m_LastUndoAddress).Clear
+        m_LastUndoAddress = vbNullString
+    ElseIf undoSh.UsedRange.Cells.CountLarge > 1 Or Not IsEmpty(undoSh.Cells(1, 1).Value2) Then
+        undoSh.UsedRange.Clear
+    End If
+    On Error GoTo 0
 End Sub
 
 ' Returns (and creates if necessary) the hidden undo sheet in the specified workbook.

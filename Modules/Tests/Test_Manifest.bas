@@ -11,12 +11,14 @@ Public Sub RunGeneratedTests(Optional ByVal filterPattern As String = "")
     Dim tracker As Object: Set tracker = Infra_Error.Track("RunGeneratedTests")
     On Error GoTo ErrHandler
 
+    If MatchesFilter("Test_CommandInfrastructure.Test_AppStateGuard_NestedAndPageBreaks", filterPattern) Then Test_CommandInfrastructure.Test_AppStateGuard_NestedAndPageBreaks
     If MatchesFilter("Test_CommandInfrastructure.Test_CommandContextIncludesMetadataAndActionContext", filterPattern) Then Test_CommandInfrastructure.Test_CommandContextIncludesMetadataAndActionContext
     If MatchesFilter("Test_CommandInfrastructure.Test_CommandRegistryCreatesKnownCommands", filterPattern) Then Test_CommandInfrastructure.Test_CommandRegistryCreatesKnownCommands
     If MatchesFilter("Test_CommandInfrastructure.Test_CommandRegistryResolvesHotkeyEntries", filterPattern) Then Test_CommandInfrastructure.Test_CommandRegistryResolvesHotkeyEntries
     If MatchesFilter("Test_CommandInfrastructure.Test_CommandRegistryResolvesRibbonEntries", filterPattern) Then Test_CommandInfrastructure.Test_CommandRegistryResolvesRibbonEntries
     If MatchesFilter("Test_CommandInfrastructure.Test_DiagnosticsEscapeJson", filterPattern) Then Test_CommandInfrastructure.Test_DiagnosticsEscapeJson
     If MatchesFilter("Test_CommandInfrastructure.Test_DiagnosticsLogsJSON", filterPattern) Then Test_CommandInfrastructure.Test_DiagnosticsLogsJSON
+    If MatchesFilter("Test_CommandInfrastructure.Test_ValueConversion_AreaHasSpill_NonSpillFastPath", filterPattern) Then Test_CommandInfrastructure.Test_ValueConversion_AreaHasSpill_NonSpillFastPath
     If MatchesFilter("Test_Feat_BankStatementCleaner.Test_BankStatementCleaner_AlreadyClean", filterPattern) Then Test_Feat_BankStatementCleaner.Test_BankStatementCleaner_AlreadyClean
     If MatchesFilter("Test_Feat_BankStatementCleaner.Test_BankStatementCleaner_EmptyColumnE", filterPattern) Then Test_Feat_BankStatementCleaner.Test_BankStatementCleaner_EmptyColumnE
     If MatchesFilter("Test_Feat_BankStatementCleaner.Test_BankStatementCleaner_NormalCleanup", filterPattern) Then Test_Feat_BankStatementCleaner.Test_BankStatementCleaner_NormalCleanup
@@ -32,7 +34,9 @@ Public Sub RunGeneratedTests(Optional ByVal filterPattern As String = "")
     If MatchesFilter("Test_Feat_CleanData.Test_ForceNumber_Execution_And_Undo", filterPattern) Then Test_Feat_CleanData.Test_ForceNumber_Execution_And_Undo
     If MatchesFilter("Test_Feat_CleanData.Test_TryConvertToNumber_Unification", filterPattern) Then Test_Feat_CleanData.Test_TryConvertToNumber_Unification
     If MatchesFilter("Test_Feat_CleanData.Test_UnifiedHelpers_And_CleanDataDisjoint", filterPattern) Then Test_Feat_CleanData.Test_UnifiedHelpers_And_CleanDataDisjoint
+    If MatchesFilter("Test_Feat_CleanData.Test_UnmergeFill_40RowsMixedAndUndo", filterPattern) Then Test_Feat_CleanData.Test_UnmergeFill_40RowsMixedAndUndo
     If MatchesFilter("Test_Feat_CleanData.Test_UnmergeFill_Execution_And_Undo", filterPattern) Then Test_Feat_CleanData.Test_UnmergeFill_Execution_And_Undo
+    If MatchesFilter("Test_Feat_CleanData.Test_UnmergeFill_SingleMultiCellMerge_And_NoMerges", filterPattern) Then Test_Feat_CleanData.Test_UnmergeFill_SingleMultiCellMerge_And_NoMerges
     If MatchesFilter("Test_Feat_CreateNamedRanges.Test_CreateNamedRanges_ApplyNames", filterPattern) Then Test_Feat_CreateNamedRanges.Test_CreateNamedRanges_ApplyNames
     If MatchesFilter("Test_Feat_CreateNamedRanges.Test_CreateNamedRanges_EmptyValueSkipping", filterPattern) Then Test_Feat_CreateNamedRanges.Test_CreateNamedRanges_EmptyValueSkipping
     If MatchesFilter("Test_Feat_CreateNamedRanges.Test_CreateNamedRanges_Execution", filterPattern) Then Test_Feat_CreateNamedRanges.Test_CreateNamedRanges_Execution
@@ -54,6 +58,7 @@ Public Sub RunGeneratedTests(Optional ByVal filterPattern As String = "")
     If MatchesFilter("Test_Feat_Formatting.Test_ApplyDefaultFormat_WholeSheetSafety", filterPattern) Then Test_Feat_Formatting.Test_ApplyDefaultFormat_WholeSheetSafety
     If MatchesFilter("Test_Feat_Formatting.Test_FormatRange_ErrorSafety", filterPattern) Then Test_Feat_Formatting.Test_FormatRange_ErrorSafety
     If MatchesFilter("Test_Feat_Formatting.Test_FormatRange_Execution", filterPattern) Then Test_Feat_Formatting.Test_FormatRange_Execution
+    If MatchesFilter("Test_Feat_Formatting.Test_FormatRange_MixedMergedSelection_NullSafety", filterPattern) Then Test_Feat_Formatting.Test_FormatRange_MixedMergedSelection_NullSafety
     If MatchesFilter("Test_Feat_Formatting.Test_FormatRange_WholeSheetSafety", filterPattern) Then Test_Feat_Formatting.Test_FormatRange_WholeSheetSafety
     If MatchesFilter("Test_Feat_Formatting.Test_PasteFormat_Execution", filterPattern) Then Test_Feat_Formatting.Test_PasteFormat_Execution
     If MatchesFilter("Test_Feat_General.Test_AppStateGuard_RAII_Restoration", filterPattern) Then Test_Feat_General.Test_AppStateGuard_RAII_Restoration

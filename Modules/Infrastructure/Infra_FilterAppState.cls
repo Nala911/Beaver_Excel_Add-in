@@ -40,7 +40,15 @@ Private Sub ICommandFilter_BeforeExecute(ByVal cmd As ICommand, ByVal context As
         guard.DisplayAlerts = policy.DisplayAlerts
         guard.Calculation = policy.Calculation
         guard.UpdateState
-        
+
+        If Not policy.ScreenUpdating Then
+            If Not context.ActionContext Is Nothing Then
+                If Not context.ActionContext.WorksheetRef Is Nothing Then
+                    guard.TrackWorksheet context.ActionContext.WorksheetRef
+                End If
+            End If
+        End If
+
         Set m_Guards(context) = guard
     End If
 
