@@ -179,6 +179,10 @@ Public Function TryConvertToNumber(ByVal rawVal As Variant, ByRef outVal As Vari
     End If
     
     ' Try conversion again after stripping formatting
+    If Not IsNumeric(txt) Then
+        txt = StripIndianGroupingCommas(txt)
+    End If
+
     If IsNumeric(txt) Then
         On Error Resume Next
         Dim dVal As Double
@@ -199,6 +203,64 @@ CleanExit:
     Exit Function
 ErrHandler:
     TryConvertToNumber = False
+End Function
+
+' Normalizes Indian lakh/crore comma grouping (e.g. "12,84,014.61", "1,83,750.00")
+' into plain numeric text so VBA IsNumeric/CDbl can parse it regardless of Windows regional settings.
+Private Function StripIndianGroupingCommas(ByVal txt As String) As String
+    StripIndianGroupingCommas = txt
+    If InStr(1, txt, ",") = 0 Then Exit Function
+
+    Dim signPrefix As String
+    Dim body As String
+    body = txt
+    If Left$(body, 1) = "-" Or Left$(body, 1) = "+" Then
+        signPrefix = Left$(body, 1)
+        body = Mid$(body, 2)
+    End If
+
+    Dim dotPos As Long
+    dotPos = InStr(1, body, ".")
+    Dim intPart As String
+    Dim decPart As String
+    If dotPos > 0 Then
+        If InStr(dotPos + 1, body, ".") > 0 Then Exit Function
+        intPart = Left$(body, dotPos - 1)
+        decPart = Mid$(body, dotPos + 1)
+        If decPart = vbNullString Or Not IsAsciiDigitsOnly(decPart) Then Exit Function
+    Else
+        intPart = body
+    End If
+
+    Dim groups() As String
+    groups = Split(intPart, ",")
+    If UBound(groups) < 2 Then Exit Function
+
+    If Len(groups(0)) < 1 Or Len(groups(0)) > 3 Or Not IsAsciiDigitsOnly(groups(0)) Then Exit Function
+    Dim i As Long
+    For i = 1 To UBound(groups) - 1
+        If Len(groups(i)) <> 2 Or Not IsAsciiDigitsOnly(groups(i)) Then Exit Function
+    Next i
+    If Len(groups(UBound(groups))) <> 3 Or Not IsAsciiDigitsOnly(groups(UBound(groups))) Then Exit Function
+
+    Dim cleanInt As String
+    cleanInt = Join(groups, vbNullString)
+    If dotPos > 0 Then
+        StripIndianGroupingCommas = signPrefix & cleanInt & "." & decPart
+    Else
+        StripIndianGroupingCommas = signPrefix & cleanInt
+    End If
+End Function
+
+Private Function IsAsciiDigitsOnly(ByVal text As String) As Boolean
+    If text = vbNullString Then Exit Function
+    Dim i As Long
+    Dim chCode As Integer
+    For i = 1 To Len(text)
+        chCode = AscW(Mid$(text, i, 1))
+        If chCode < 48 Or chCode > 57 Then Exit Function
+    Next i
+    IsAsciiDigitsOnly = True
 End Function
 
 ' Centralized helper to map Excel CVErr values to their string representations.

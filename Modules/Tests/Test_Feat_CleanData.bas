@@ -660,6 +660,23 @@ Public Sub Test_TryConvertToNumber_Unification()
     Test_Runner.AssertTrue success, "Should successfully convert /- suffix string"
     Test_Runner.AssertEqual outVal, 69927#, "Should return 69927"
 
+    ' 5b. Indian lakh/crore comma grouping (>= 1,00,000)
+    success = Infra_ValueConversion.TryConvertToNumber("1,83,750.00", outVal)
+    Test_Runner.AssertTrue success, "Should convert Indian lakh grouping 1,83,750.00"
+    Test_Runner.AssertEqual outVal, 183750#, "Should return 183750"
+
+    success = Infra_ValueConversion.TryConvertToNumber("12,84,014.61", outVal)
+    Test_Runner.AssertTrue success, "Should convert Indian lakh grouping 12,84,014.61"
+    Test_Runner.AssertEqual outVal, 1284014.61, "Should return 1284014.61"
+
+    success = Infra_ValueConversion.TryConvertToNumber("-1,23,45,678.90", outVal)
+    Test_Runner.AssertTrue success, "Should convert negative Indian crore grouping"
+    Test_Runner.AssertEqual outVal, -12345678.9, "Should return -12345678.9"
+
+    success = Infra_ValueConversion.TryConvertToNumber(ChrW$(8377) & " 12,84,014.61", outVal)
+    Test_Runner.AssertTrue success, "Should convert Rupee + Indian lakh grouping"
+    Test_Runner.AssertEqual outVal, 1284014.61, "Should return 1284014.61"
+
     ' 6. Hex/Octal exclusion
     success = Infra_ValueConversion.TryConvertToNumber("&HFF", outVal)
     Test_Runner.AssertTrue Not success, "Should reject hexadecimal strings"

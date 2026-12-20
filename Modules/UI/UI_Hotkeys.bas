@@ -7,6 +7,19 @@ Option Explicit
 ' @ManagedBy: BeaverAddin Agent
 ' @Dependencies: AppContainer, Infra_Error
 
+Public Sub Hotkey_ModelExplorer()
+    Dim tracker As Object: Set tracker = Infra_Error.Track("Hotkey_ModelExplorer")
+    On Error GoTo ErrHandler
+
+    AppContainer.ExecuteEntryPoint "UI_Hotkeys.Hotkey_ModelExplorer", "Hotkey_ModelExplorer", "Hotkey"
+
+CleanExit:
+    Exit Sub
+ErrHandler:
+    Infra_Error.HandleError "Hotkey_ModelExplorer", Err
+    Resume CleanExit
+End Sub
+
 Public Sub Hotkey_ApplyDefaultFormat()
     Dim tracker As Object: Set tracker = Infra_Error.Track("Hotkey_ApplyDefaultFormat")
     On Error GoTo ErrHandler

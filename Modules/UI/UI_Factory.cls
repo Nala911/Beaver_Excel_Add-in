@@ -13,7 +13,7 @@ Option Explicit
 ' @Category: UI
 ' @Description: Centralized facade for creating and displaying standardized user prompts. Delegates to specialized dialog modules.
 ' @ManagedBy: BeaverAddin Agent
-' @Dependencies: ActionContext, CleanDataRequest, ModifyDataRequest, HighlightDataRequest, ExportRequest, ScopedRequest, Enums, UI_DialogShared, UI_DialogCleanData, UI_DialogModifyData, UI_DialogHighlightData, UI_DialogExport, UI_DialogSheet, UI_DialogWrap
+' @Dependencies: ActionContext, CleanDataRequest, ModifyDataRequest, HighlightDataRequest, ExportRequest, ScopedRequest, Enums, UI_DialogShared, UI_DialogCleanData, UI_DialogModifyData, UI_DialogHighlightData, UI_DialogExport, UI_DialogSheet, UI_DialogWrap, UI_DialogModelExplorer
 
 ' Shows the Clean Data options via UserForm picker and returns a populated Request object.
 Public Function ShowCleanDataDialog(ByVal ctx As ActionContext) As CleanDataRequest
@@ -162,3 +162,16 @@ ErrHandler:
     Infra_Error.HandleError "PromptForWrapFormulaPattern", Err
     Resume CleanExit
 End Function
+
+Public Sub ShowModelExplorerDialog(ByVal ctx As ActionContext)
+    Dim tracker As Object: Set tracker = Infra_Error.Track("ShowModelExplorerDialog")
+    On Error GoTo ErrHandler
+
+    UI_DialogModelExplorer.ShowModelExplorerDialog ctx
+
+CleanExit:
+    Exit Sub
+ErrHandler:
+    Infra_Error.HandleError "ShowModelExplorerDialog", Err
+    Resume CleanExit
+End Sub

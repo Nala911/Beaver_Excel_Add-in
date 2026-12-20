@@ -4,8 +4,10 @@ VBA Excel Add-in for advanced formatting, cleanup, and reporting.
 
 ---
 
-## 🚀 Architecture & Mandate
-- **System Architecture**: Consult [`ARCHITECTURE.md`](file:///c:/Users/fazil_uxry2im/Documents/Beaver/Excel%20Add-in/ARCHITECTURE.md) for subsystem maps, sequence diagrams, layer dependency rules (`UI` → `Feature` → `Infra` → `Lib` → `Core`), and entry point mappings before refactoring or adding features.
+## 🚀 Architecture, Speed & Error Memory
+- **System Blueprint**: Consult [`ARCHITECTURE.md`](file:///c:/Users/fazil_uxry2im/Documents/Beaver/Excel%20Add-in/ARCHITECTURE.md) (read lines 1–140 or search Section 7 via `Select-String` to save context) for layer rules (`UI` → `Feature` → `Infra` → `Lib` → `Core`) and entry points.
+- **Feature Cheat-Sheet**: Read [`FEATURE_GUIDE.md`](file:///c:/Users/fazil_uxry2im/Documents/Beaver/Excel%20Add-in/.agents/FEATURE_GUIDE.md) before adding or optimizing features so shared services (`Infra_BatchProcessor`, `ProcessRangeUnified`, `Infra_AppStateGuard`, `Infra_ValueConversion`) are reused instead of reinvented.
+- **Error Memory & Self-Healing**: Check [`PITFALLS.md`](file:///c:/Users/fazil_uxry2im/Documents/Beaver/Excel%20Add-in/.agents/PITFALLS.md) before debugging build/lint/VBA/COM issues. When you encounter and fix a non-obvious error, add a concise 1–3 line note to `PITFALLS.md` so future agents don't repeat it.
 - **Fearless Overhauls**: Empowered to perform high-level architectural changes, module refactoring, and codebase modernization without being blocked by micro-rules.
 
 ---

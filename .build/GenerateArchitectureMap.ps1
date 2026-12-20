@@ -268,7 +268,7 @@ Add-Line '- [2. Architectural Layering Rules & Health Matrix](#2-architectural-l
 Add-Line '- [3. Command Execution Lifecycle & Sequence Flow](#3-command-execution-lifecycle--sequence-flow)'
 Add-Line '- [4. Core Subsystem Blueprints & Connections](#4-core-subsystem-blueprints--connections)'
 Add-Line '- [5. User Action & Entry Point Mappings](#5-user-action--entry-point-mappings)'
-Add-Line '- [6. Visual Module Dependency Graph](#6-visual-module-dependency-graph)'
+Add-Line '- [6. Layer Dependency Flow](#6-layer-dependency-flow)'
 Add-Line '- [7. Complete Module Directory by Layer](#7-complete-module-directory-by-layer)'
 Add-Line ''
 
@@ -360,14 +360,14 @@ Add-Line '### 4.1 The Command Pattern (`ICommand` & `CommandInvoker`)'
 Add-Line 'All features are encapsulated as classes implementing `ICommand`. Features never directly manipulate global UI state or manage error logging manually. Execution passes through **`CommandInvoker.Execute`**, which handles validation, telemetry logging, Undo registration, and exception trapping.'
 Add-Line ''
 Add-Line '### 4.2 Application State & Safety Guard (`Infra_AppState` & `Infra_AppStateGuard`)'
-Add-Line 'Excel macro operations can freeze or stutter if ScreenUpdating, Calculation, or Events are enabled during heavy processing. The add-in utilizes RAII-style guards:'
+Add-Line 'Excel macro operations can freeze or stutter if ScreenUpdating, Calculation, or Events are enabled during heavy processing. Use `Infra_AppStateGuard` with an explicit activation method (`.ApplySilent`, `.UpdateState`, or `.Silent`):'
 Add-Line '```vba'
-Add-Line 'Dim appState As Infra_AppState'
-Add-Line 'Set appState = Infra_AppState.DisableSpeedSettings()'
+Add-Line 'Dim guard As New Infra_AppStateGuard'
+Add-Line 'guard.ApplySilent'
 Add-Line 'On Error GoTo ErrHandler'
-Add-Line "' ... Perform Range Operations ..."
+Add-Line "' ... Perform Range Operations (guard auto-restores on Terminate) ..."
 Add-Line 'ErrHandler:'
-Add-Line "    appState.Restore ' Always restores original user Excel settings even on failure"
+Add-Line "    ' guard.Restore is also called automatically in Class_Terminate"
 Add-Line '```'
 Add-Line ''
 Add-Line '### 4.3 Transaction-Based Undo Subsystem (`Infra_Undo`)'
@@ -399,63 +399,13 @@ if ($uiTriggers.Count -gt 0) {
     Add-Line ''
 }
 
-# ----------------- 6. VISUAL MODULE DEPENDENCY GRAPH -----------------
-Add-Line '## 6. Visual Module Dependency Graph'
+# ----------------- 6. LAYER DEPENDENCY FLOW -----------------
+Add-Line '## 6. Layer Dependency Flow'
 Add-Line ''
 Add-Line '```mermaid'
-Add-Line 'flowchart TD'
-Add-Line '    %% Layer Color Definitions'
-Add-Line '    classDef core fill:#d4ebf2,stroke:#0d5c75,stroke-width:1px,color:#083b4c;'
-Add-Line '    classDef ui fill:#f5d6eb,stroke:#85145c,stroke-width:1px,color:#4a0531;'
-Add-Line '    classDef feature fill:#d6f5d6,stroke:#148514,stroke-width:1px,color:#054a05;'
-Add-Line '    classDef infra fill:#f5f5d6,stroke:#858514,stroke-width:1px,color:#4a4a05;'
-Add-Line '    classDef lib fill:#f5ded6,stroke:#853714,stroke-width:1px,color:#4a1905;'
-Add-Line '    classDef test fill:#e8e8e8,stroke:#555555,stroke-width:1px,color:#222222;'
-Add-Line ''
-
-# Output subgraphs by category
-foreach ($cat in $categories) {
-    $catName = [string]$cat.Name
-    Add-Line ("    subgraph " + $catName + " [" + $catName + " Layer]")
-    foreach ($mod in $cat.Group) {
-        $mName = [string]$mod.Name
-        Add-Line ('        ' + $mName + '("' + $mName + '")')
-    }
-    Add-Line '    end'
-    Add-Line ''
-}
-
-# Output dependency links
-Add-Line '    %% Dependency Connections'
-foreach ($mod in $modules) {
-    $mName = [string]$mod.Name
-    foreach ($dep in $mod.Dependencies) {
-        $target = $moduleMap[$dep]
-        if ($null -ne $target) {
-            Add-Line ("    " + $mName + " --> " + $dep)
-        }
-    }
-}
-
-Add-Line ''
-# Apply styles to classes
-foreach ($cat in $categories) {
-    $catName = [string]$cat.Name
-    $styleClass = switch ($catName) {
-        "Core" { "core" }
-        "UI" { "ui" }
-        "Feature" { "feature" }
-        "Infrastructure" { "infra" }
-        "Library" { "lib" }
-        "Test" { "test" }
-        default { "core" }
-    }
-    foreach ($mod in $cat.Group) {
-        $mName = [string]$mod.Name
-        Add-Line ('    class ' + $mName + ' ' + $styleClass + ';')
-    }
-}
-
+Add-Line 'flowchart LR'
+Add-Line '    UI["UI (UI_)"] --> Feature["Feature (FeatCmd_)"] --> Infra["Infrastructure (Infra_)"] --> Lib["Library (Lib_, Udf_)"] --> Core["Core"]'
+Add-Line '    Test["Test (Test_)"] -.-> UI & Feature & Infra & Lib & Core'
 Add-Line '```'
 Add-Line ''
 
@@ -470,27 +420,17 @@ foreach ($cat in $categories) {
     Add-Line '| Module | LOC | Used By (Fan-In) | Dependencies (Fan-Out) | Description |'
     Add-Line '| :--- | :---: | :--- | :--- | :--- |'
     foreach ($mod in ($cat.Group | Sort-Object Name)) {
-        # Format outbound links
+        # Format outbound dependencies (compact names to save agent context)
         $depLinks = [System.Collections.Generic.List[string]]::new()
         foreach ($d in $mod.Dependencies) {
-            $t = $moduleMap[$d]
-            if ($null -ne $t) {
-                $depLinks.Add("[" + $d + "](" + $t.RelPath + ")")
-            } else {
-                $depLinks.Add('`' + $d + '`')
-            }
+            $depLinks.Add('`' + $d + '`')
         }
         $depText = if ($depLinks.Count -gt 0) { $depLinks -join ", " } else { "None" }
         
-        # Format inbound links
+        # Format inbound dependents (compact names to save agent context)
         $usedByLinks = [System.Collections.Generic.List[string]]::new()
         foreach ($u in $mod.UsedBy) {
-            $t = $moduleMap[$u]
-            if ($null -ne $t) {
-                $usedByLinks.Add("[" + $u + "](" + $t.RelPath + ")")
-            } else {
-                $usedByLinks.Add('`' + $u + '`')
-            }
+            $usedByLinks.Add('`' + $u + '`')
         }
         $usedByText = if ($usedByLinks.Count -gt 0) { $usedByLinks -join ", " } else { "None" }
 

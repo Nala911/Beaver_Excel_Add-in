@@ -13,6 +13,9 @@
           <button id="BtnWrap" label="Wrap" imageMso="FunctionWizard" size="large" onAction="Ribbon_OnAction" keytip="W" screentip="Wrap Selection" supertip="Choose whether to wrap the selection by reusing a wrapper formula from another cell or by typing a formula pattern with [value]." />
           <button id="BtnStaticSheetWorkbook" label="Static Sheet/WB" imageMso="CalculateNow" size="large" onAction="Ribbon_OnAction" keytip="V" screentip="Convert Formulas to Static Values" supertip="Permanently replaces all formulas with their current values across the active sheet or the entire workbook. Handles spill ranges correctly." />
         </group>
+        <group id="GrpAudit" label="Model Audit">
+          <button id="BtnModelExplorer" label="Model Explorer" imageMso="TracePrecedents" size="large" onAction="Ribbon_OnAction" keytip="T" screentip="Model Explorer (Precedents &amp; Dependents)" supertip="Opens a floating dependency tree to trace where figures come from (precedents) and where they are referenced (dependents) across sheets." />
+        </group>
         <group id="GrpCleanup" label="Data Tools">
           <button id="BtnCleanData" label="Clean Data" imageMso="Clear" size="large" onAction="Ribbon_OnAction" keytip="C" screentip="Clean Data" supertip="Trims spaces and removes non-printable characters for the selected scope (Range, Sheet, or Workbook)." />
           <menu id="BtnModifyData" label="Modify Data" imageMso="ChangeCase" size="large" keytip="M" screentip="Modify Data" supertip="Modifies text and dates in the selection (casing or date standardization).">

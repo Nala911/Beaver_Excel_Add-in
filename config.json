@@ -28,9 +28,15 @@
   },
   "FeatureFlags": {
     "ManifestFile": "features.json",
-    "GeneratedFeatureCount": 32
+    "GeneratedFeatureCount": 33
   },
   "Hotkeys": [
+    {
+      "Key": "^+t",
+      "Macro": "UI_Hotkeys.Hotkey_ModelExplorer",
+      "CommandName": "ModelExplorer",
+      "Description": "Open Model Explorer (Formula Tree)"
+    },
     {
       "Key": "^+4",
       "Macro": "UI_Hotkeys.Hotkey_ApplyDefaultFormat",
@@ -130,6 +136,7 @@
     "BtnForceNumber": "CalculateNow",
     "BtnCreateNamedRanges": "NameDefine",
     "BtnOfficeTools": "Organizer",
-    "BtnBankStatementCleaner": "Clear"
+    "BtnBankStatementCleaner": "Clear",
+    "BtnModelExplorer": "TracePrecedents"
   }
 }

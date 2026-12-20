@@ -42,6 +42,13 @@ Public Function GetEmbeddedHotkeys() As Collection
     Dim hk As Infra_HotkeyDefinition
 
     Set hk = New Infra_HotkeyDefinition
+    hk.KeyPattern = "^+t"
+    hk.MacroName = "UI_Hotkeys.Hotkey_ModelExplorer"
+    hk.Description = "Open Model Explorer (Formula Tree)"
+    hk.ReleaseTier = "stable"
+    col.Add hk
+
+    Set hk = New Infra_HotkeyDefinition
     hk.KeyPattern = "^+4"
     hk.MacroName = "UI_Hotkeys.Hotkey_ApplyDefaultFormat"
     hk.Description = "Apply default number format"

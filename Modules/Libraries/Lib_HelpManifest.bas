@@ -207,6 +207,12 @@ Public Function GetFeatureHelp() As Collection
     dict.Add "Supertip", "Cleans downloaded bank statement for Zoho Books import by trimming rows outside the Column E data range and saving the file."
     col.Add dict
 
+    Set dict = CreateObject("Scripting.Dictionary")
+    dict.Add "Label", "Model Explorer"
+    dict.Add "Screentip", "Model Explorer (Precedents & Dependents)"
+    dict.Add "Supertip", "Opens a floating dependency tree to trace where figures come from (precedents) and where they are referenced (dependents) across sheets."
+    col.Add dict
+
     Set GetFeatureHelp = col
 
 CleanExit:
