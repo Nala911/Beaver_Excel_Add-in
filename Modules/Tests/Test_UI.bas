@@ -291,3 +291,30 @@ ErrHandler:
     Infra_Error.HandleError "Test_UI_ModelExplorer_HeadlessAndReRoot", Err
     Resume CleanExit
 End Sub
+
+Public Sub Test_UI_ErrorDialog_LoadsAndConfigures()
+    Dim tracker As Object: Set tracker = Infra_Error.Track("Test_UI_ErrorDialog_LoadsAndConfigures")
+    On Error GoTo ErrHandler
+
+    Dim frm As Object
+    On Error Resume Next
+    Set frm = VBA.UserForms.Add("UI_ErrorDialog")
+    On Error GoTo ErrHandler
+
+    Test_Runner.AssertTrue Not frm Is Nothing, "UI_ErrorDialog form should be loadable"
+    frm.ConfigureErrorReport "[SYSTEM CRASH]" & vbCrLf & "Error Number: 1004" & vbCrLf & "Description: Test error", "Beaver Error #1004"
+
+    Dim txt As Object
+    Set txt = frm.Controls("txtReport")
+    Test_Runner.AssertTrue Not txt Is Nothing, "txtReport control should exist on UI_ErrorDialog"
+    Test_Runner.AssertTrue InStr(1, txt.Text, "Error Number: 1004", vbBinaryCompare) > 0, "txtReport should contain formatted error details"
+
+CleanExit:
+    On Error Resume Next
+    If Not frm Is Nothing Then Unload frm
+    On Error GoTo 0
+    Exit Sub
+ErrHandler:
+    Infra_Error.HandleError "Test_UI_ErrorDialog_LoadsAndConfigures", Err
+    Resume CleanExit
+End Sub

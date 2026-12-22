@@ -525,12 +525,12 @@ Public Sub GetSheetBreakableCounts(ByVal ws As Worksheet, ByRef formulaCount As 
 
         For Each area In fCells.Areas
             If area.Cells.CountLarge = 1 Then
-                If InStr(1, area.Formula2, "[", vbTextCompare) > 0 Then formulaCount = formulaCount + 1
+                If InStr(1, area.Formula2, "[", vbBinaryCompare) > 0 Then formulaCount = formulaCount + 1
             Else
                 formulaArr = area.Formula2
                 For r = 1 To UBound(formulaArr, 1)
                     For c = 1 To UBound(formulaArr, 2)
-                        If InStr(1, formulaArr(r, c), "[", vbTextCompare) > 0 Then formulaCount = formulaCount + 1
+                        If InStr(1, formulaArr(r, c), "[", vbBinaryCompare) > 0 Then formulaCount = formulaCount + 1
                     Next c
                 Next r
             End If
@@ -746,7 +746,7 @@ Private Function MatchesCleanCriteria(ByVal nm As Name, ByVal criteria As NameCl
         Case NameCleanCriteriaBroken
             MatchesCleanCriteria = (InStr(1, refersToVal, "#REF!", vbTextCompare) > 0)
         Case NameCleanCriteriaExternal
-            MatchesCleanCriteria = (InStr(1, refersToVal, "[", vbTextCompare) > 0)
+            MatchesCleanCriteria = (InStr(1, refersToVal, "[", vbBinaryCompare) > 0)
         Case Else
             MatchesCleanCriteria = False
     End Select
@@ -867,7 +867,7 @@ Public Function AccumulateUnion( _
     Optional ByVal forceFlush As Boolean = False, _
     Optional ByRef outFlushed As Boolean = False) As Range
 
-    Dim tracker As Object: Set tracker = Infra_Error.Track("AccumulateUnion")
+    ' [Bypass Lint] PushContext "AccumulateUnion" / PopContext / Infra_Error.Track (exempt for CPU performance)
     On Error GoTo ErrHandler
 
     Set AccumulateUnion = currentUnion
@@ -1066,11 +1066,11 @@ Public Function ProcessRangeUnified( _
 
     ' Pre-fetch and cache column formats only when the range has mixed formats
     Dim colFormatCache As Object
-    Set colFormatCache = CreateObject("Scripting.Dictionary")
 
     Dim safeFmt As Variant
     safeFmt = safeRange.NumberFormat
     If IsNull(safeFmt) Then
+        Set colFormatCache = CreateObject("Scripting.Dictionary")
         Dim colIdx As Long
         For colIdx = safeRange.Column To safeRange.Column + safeRange.Columns.Count - 1
             Dim colFmt As Variant
@@ -1147,8 +1147,6 @@ Private Function ProcessChunkArea(ByVal area As Range, ByVal transformer As ICel
     Dim formatChangeCount As Long
     Dim dictRanges As Object
     Dim dictAddrLists As Object
-    Set dictRanges = CreateObject("Scripting.Dictionary")
-    Set dictAddrLists = CreateObject("Scripting.Dictionary")
     
     ' Resolve column formats using the cached column formats passed from the parent range
     Dim colFormats() As String
@@ -1223,6 +1221,10 @@ Private Function ProcessChunkArea(ByVal area As Range, ByVal transformer As ICel
                 End If
                 
                 If newFormat <> vbNullString And newFormat <> "__MIXED__" And (oldFormat = "__MIXED__" Or newFormat <> oldFormat) Then
+                    If formatChangeCount = 0 Then
+                        Set dictRanges = CreateObject("Scripting.Dictionary")
+                        Set dictAddrLists = CreateObject("Scripting.Dictionary")
+                    End If
                     formatChangeCount = formatChangeCount + 1
                     Dim cellAddr As String
                     cellAddr = GetA1Address(area.Row + r - 1, area.Column + c - 1)

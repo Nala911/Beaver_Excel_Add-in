@@ -18,6 +18,7 @@ Public Sub RunGeneratedTests(Optional ByVal filterPattern As String = "")
     If MatchesFilter("Test_CommandInfrastructure.Test_CommandRegistryResolvesRibbonEntries", filterPattern) Then Test_CommandInfrastructure.Test_CommandRegistryResolvesRibbonEntries
     If MatchesFilter("Test_CommandInfrastructure.Test_DiagnosticsEscapeJson", filterPattern) Then Test_CommandInfrastructure.Test_DiagnosticsEscapeJson
     If MatchesFilter("Test_CommandInfrastructure.Test_DiagnosticsLogsJSON", filterPattern) Then Test_CommandInfrastructure.Test_DiagnosticsLogsJSON
+    If MatchesFilter("Test_CommandInfrastructure.Test_ErrorCapture_LastErrorReport", filterPattern) Then Test_CommandInfrastructure.Test_ErrorCapture_LastErrorReport
     If MatchesFilter("Test_CommandInfrastructure.Test_ValueConversion_AreaHasSpill_NonSpillFastPath", filterPattern) Then Test_CommandInfrastructure.Test_ValueConversion_AreaHasSpill_NonSpillFastPath
     If MatchesFilter("Test_Feat_BankStatementCleaner.Test_BankStatementCleaner_AlreadyClean", filterPattern) Then Test_Feat_BankStatementCleaner.Test_BankStatementCleaner_AlreadyClean
     If MatchesFilter("Test_Feat_BankStatementCleaner.Test_BankStatementCleaner_EmptyColumnE", filterPattern) Then Test_Feat_BankStatementCleaner.Test_BankStatementCleaner_EmptyColumnE
@@ -79,7 +80,10 @@ Public Sub RunGeneratedTests(Optional ByVal filterPattern As String = "")
     If MatchesFilter("Test_Feat_HighlightData.Test_HighlightData_InconsistentFormulasAndDuplicates", filterPattern) Then Test_Feat_HighlightData.Test_HighlightData_InconsistentFormulasAndDuplicates
     If MatchesFilter("Test_Feat_HighlightData.Test_HighlightData_NamedRanges", filterPattern) Then Test_Feat_HighlightData.Test_HighlightData_NamedRanges
     If MatchesFilter("Test_Feat_ModelExplorer.Test_DependencyIndex_CrossSheetAndRangeContainment", filterPattern) Then Test_Feat_ModelExplorer.Test_DependencyIndex_CrossSheetAndRangeContainment
+    If MatchesFilter("Test_Feat_ModelExplorer.Test_DependencyIndex_HeavyWorkbookAndFanOutCap", filterPattern) Then Test_Feat_ModelExplorer.Test_DependencyIndex_HeavyWorkbookAndFanOutCap
+    If MatchesFilter("Test_Feat_ModelExplorer.Test_DependencyIndex_LazyLookupAnd3DAndNamedRange", filterPattern) Then Test_Feat_ModelExplorer.Test_DependencyIndex_LazyLookupAnd3DAndNamedRange
     If MatchesFilter("Test_Feat_ModelExplorer.Test_FormulaParser_AllReferenceTypes", filterPattern) Then Test_Feat_ModelExplorer.Test_FormulaParser_AllReferenceTypes
+    If MatchesFilter("Test_Feat_ModelExplorer.Test_FormulaParser_BatchAndColCache", filterPattern) Then Test_Feat_ModelExplorer.Test_FormulaParser_BatchAndColCache
     If MatchesFilter("Test_Feat_ModelExplorer.Test_FormulaTracer_MultiLevelTreeAndCircularAndHighlight", filterPattern) Then Test_Feat_ModelExplorer.Test_FormulaTracer_MultiLevelTreeAndCircularAndHighlight
     If MatchesFilter("Test_Feat_ModifyData.Test_ModifyData_BulkFormattingOverride", filterPattern) Then Test_Feat_ModifyData.Test_ModifyData_BulkFormattingOverride
     If MatchesFilter("Test_Feat_ModifyData.Test_ModifyData_Casing", filterPattern) Then Test_Feat_ModifyData.Test_ModifyData_Casing
@@ -101,6 +105,7 @@ Public Sub RunGeneratedTests(Optional ByVal filterPattern As String = "")
     If MatchesFilter("Test_Runner.Test_TranslateHotkeyHandlesModifiers", filterPattern) Then Test_Runner.Test_TranslateHotkeyHandlesModifiers
     If MatchesFilter("Test_UI.Test_CommandResolution_NewMenus", filterPattern) Then Test_UI.Test_CommandResolution_NewMenus
     If MatchesFilter("Test_UI.Test_UdfRegistry_And_HelpCenter", filterPattern) Then Test_UI.Test_UdfRegistry_And_HelpCenter
+    If MatchesFilter("Test_UI.Test_UI_ErrorDialog_LoadsAndConfigures", filterPattern) Then Test_UI.Test_UI_ErrorDialog_LoadsAndConfigures
     If MatchesFilter("Test_UI.Test_UI_ModelExplorer_HeadlessAndReRoot", filterPattern) Then Test_UI.Test_UI_ModelExplorer_HeadlessAndReRoot
     If MatchesFilter("Test_UI.Test_UI_OptionPicker_DynamicLayout", filterPattern) Then Test_UI.Test_UI_OptionPicker_DynamicLayout
     If MatchesFilter("Test_UI.Test_UI_OptionPicker_KeyboardNavigation", filterPattern) Then Test_UI.Test_UI_OptionPicker_KeyboardNavigation

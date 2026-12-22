@@ -207,8 +207,13 @@ Private Sub HighlightInconsistentFormulasInArea(ByVal area As Range)
     Dim flushed As Boolean
     Dim flushCount As Long
     
+    Dim checkedCount As Long
     On Error Resume Next
     For Each cell In formulaCells.Cells
+        checkedCount = checkedCount + 1
+        If checkedCount Mod 250 = 0 Then
+            If Not Infra_Progress.YieldIfDue() Then Exit For
+        End If
         Dim isInc As Boolean
         isInc = False
         isInc = cell.Errors(xlInconsistentFormula).Value
@@ -514,25 +519,31 @@ Public Function HasHardcodedValue(ByVal formula As String, Optional ByVal rePass
         initialized = True
     End If
 
-    ' 1. Check for non-empty text literals: "[^"]+" (excluding empty string "")
-    If reTextLiteral.Test(formula) Then
-        HasHardcodedValue = True
-        GoTo CleanExit
+    ' 1. Check for non-empty text literals only if formula contains quotes
+    If InStr(1, formula, """", vbBinaryCompare) > 0 Then
+        If reTextLiteral.Test(formula) Then
+            HasHardcodedValue = True
+            GoTo CleanExit
+        End If
+        formula = reStringLiteral.Replace(formula, "")
     End If
     
-    ' Replace all string literals with empty string to avoid parsing numbers/references in strings
-    formula = reStringLiteral.Replace(formula, "")
+    ' 2. Strip table column/field references only if formula contains "["
+    If InStr(1, formula, "[", vbBinaryCompare) > 0 Then
+        formula = reTableCol.Replace(formula, "")
+    End If
     
-    ' 2. Strip table column/field references [ColumnName] or [[Header],[ColumnName]]
-    formula = reTableCol.Replace(formula, "")
+    ' 3. Strip sheet references only if formula contains "!"
+    If InStr(1, formula, "!", vbBinaryCompare) > 0 Then
+        formula = reSheetRef.Replace(formula, "")
+    End If
     
-    ' 3. Strip sheet references: 'Sheet Name'! or SheetName!
-    formula = reSheetRef.Replace(formula, "")
-    
-    ' 4. Strip standard cell references: e.g. A1, $B$10, AA100, A1:B10, A:B, 1:2
+    ' 4. Strip standard cell/range references
     formula = reCellRef.Replace(formula, "")
-    formula = reColRef.Replace(formula, "")
-    formula = reRowRef.Replace(formula, "")
+    If InStr(1, formula, ":", vbBinaryCompare) > 0 Then
+        formula = reColRef.Replace(formula, "")
+        formula = reRowRef.Replace(formula, "")
+    End If
     
     ' 5. Look for standalone numbers.
     ' Word boundary \b ensures it's a standalone token.

@@ -32,6 +32,13 @@ Public Sub ShowModelExplorerDialog(ByVal ctx As ActionContext)
     If frm Is Nothing Then
         Set frm = New UI_ModelExplorer
         frm.ConfigureExplorer ctx.WorkbookRef, targetRng, "BOTH"
+        If frm.Tracer Is Nothing Then
+            Unload frm
+            GoTo CleanExit
+        ElseIf frm.Tracer.CurrentRoot Is Nothing Then
+            Unload frm
+            GoTo CleanExit
+        End If
         frm.Show vbModeless
     Else
         frm.ConfigureExplorer ctx.WorkbookRef, targetRng, frm.CurrentDirection

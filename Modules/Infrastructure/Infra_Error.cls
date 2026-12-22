@@ -17,6 +17,28 @@ Option Explicit
 ' @Dependencies: Infra_Config, Infra_Diagnostics, Infra_OperationContext
 
 Private pStack As Collection
+Private pLastErrorReport As String
+Private pLastErrorNumber As Long
+Private pLastErrorDescription As String
+Private pIsShowingErrorUI As Boolean
+
+Public Property Get LastErrorReport() As String
+    LastErrorReport = pLastErrorReport
+End Property
+
+Public Property Get LastErrorNumber() As Long
+    LastErrorNumber = pLastErrorNumber
+End Property
+
+Public Property Get LastErrorDescription() As String
+    LastErrorDescription = pLastErrorDescription
+End Property
+
+Public Sub ClearLastError()
+    pLastErrorReport = vbNullString
+    pLastErrorNumber = 0
+    pLastErrorDescription = vbNullString
+End Sub
 
 Public Property Get CATEGORY_RUNTIME() As String
     CATEGORY_RUNTIME = "runtime"
@@ -77,10 +99,23 @@ Public Sub HandleErrorDetailed(ByVal procedureName As String, ByRef errSource As
 
     On Error Resume Next
     
+    ' Err.Number = 18 is User Interrupt (Esc key) when EnableCancelKey = xlErrorHandler; never treat as fatal crash UI
+    If errNum = 18 Then
+        Set pStack = Nothing
+        ResetApplicationState
+        If Not Test_Runner.IsRunning Then
+            Application.StatusBar = "Beaver: Operation cancelled by user."
+        End If
+        Exit Sub
+    End If
+
     Dim ctx As Infra_ErrorContext
     Dim errorMsg As String
     Set ctx = BuildErrorContext(procedureName, errNum, errDesc, errSrc, stateInfo, category, severity)
     errorMsg = BuildPromptString(ctx)
+    pLastErrorReport = errorMsg
+    pLastErrorNumber = errNum
+    pLastErrorDescription = errDesc
     
     ' 1. Log to Immediate Window (Developer Console)
     Debug.Print String(50, "-")
@@ -111,10 +146,26 @@ Public Sub HandleErrorDetailed(ByVal procedureName As String, ByRef errSource As
     ' 4. Failsafe Reset
     ResetApplicationState
     
-    ' 5. Non-blocking user notification for interactive use
+    ' 5. Interactive error dialog with copyable details + status bar notice
     On Error Resume Next
     If Not Test_Runner.IsRunning Then
-        Application.StatusBar = "Beaver Error: (" & errNum & ") " & errDesc & " (Check Ctrl+G or temp logs)"
+        Application.StatusBar = "Beaver Error (" & errNum & "): " & errDesc
+        If Application.Visible And severity = SEVERITY_FATAL And errNum <> 0 And Not pIsShowingErrorUI Then
+            pIsShowingErrorUI = True
+            Dim dlgTitle As String
+            dlgTitle = "Beaver Error #" & CStr(errNum) & " - " & procedureName
+            Err.Clear
+            Application.Run "UI_DialogShared.ShowErrorReportDialog", errorMsg, dlgTitle
+            If Err.Number <> 0 Then
+                Err.Clear
+                Application.Run "'" & ThisWorkbook.Name & "'!UI_DialogShared.ShowErrorReportDialog", errorMsg, dlgTitle
+            End If
+            If Err.Number <> 0 Then
+                Err.Clear
+                MsgBox errorMsg, vbCritical, dlgTitle
+            End If
+            pIsShowingErrorUI = False
+        End If
     End If
     On Error GoTo 0
 End Sub
@@ -395,6 +446,7 @@ Private Sub ResetApplicationState()
         .ScreenUpdating = True
         .EnableEvents = True
         .DisplayAlerts = True
+        .EnableCancelKey = xlInterrupt
         
         ' Restore original calculation mode if captured by an active AppStateGuard
         If Infra_AppState.GuardNestingLevel > 0 Then

@@ -73,7 +73,15 @@ End Property
 
 Public Sub ConfigureExplorer(ByVal wb As Workbook, ByVal targetRange As Range, Optional ByVal initialDirection As String = "BOTH")
     Dim tracker As Object: Set tracker = Infra_Error.Track("ConfigureExplorer")
+    Dim prevCursor As Variant
     On Error GoTo ErrHandler
+
+    If Application.Visible Then
+        On Error Resume Next
+        prevCursor = Application.Cursor
+        Application.Cursor = xlWait
+        On Error GoTo ErrHandler
+    End If
 
     If m_Tracer Is Nothing Then Set m_Tracer = New Infra_FormulaTracer
     Set m_Workbook = wb
@@ -94,6 +102,9 @@ Public Sub ConfigureExplorer(ByVal wb As Workbook, ByVal targetRange As Range, O
     RenderTreeAndState 0, (Application.Visible And Not Test_Runner.IsRunning)
 
 CleanExit:
+    On Error Resume Next
+    If Application.Visible Then Application.Cursor = xlDefault
+    On Error GoTo 0
     Exit Sub
 ErrHandler:
     Infra_Error.HandleError "ConfigureExplorer", Err
@@ -390,7 +401,7 @@ Private Sub UserForm_Initialize()
     lblTitle.Caption = "MODEL EXPLORER"
     lblTitle.Left = 8
     lblTitle.Top = 4
-    lblTitle.Width = 112
+    lblTitle.Width = 98
     lblTitle.Height = 12
     lblTitle.ForeColor = RGB(255, 255, 255)
     lblTitle.Font.Name = "Segoe UI"
@@ -399,9 +410,9 @@ Private Sub UserForm_Initialize()
 
     Set m_LblIndexInfo = pnlBanner.Controls.Add("Forms.Label.1", "lblIndexInfo")
     m_LblIndexInfo.Caption = "Ready"
-    m_LblIndexInfo.Left = innerW - 148
+    m_LblIndexInfo.Left = innerW - 164
     m_LblIndexInfo.Top = 5
-    m_LblIndexInfo.Width = 56
+    m_LblIndexInfo.Width = 72
     m_LblIndexInfo.Height = 11
     m_LblIndexInfo.Font.Name = "Segoe UI"
     m_LblIndexInfo.Font.Size = 7.5
@@ -521,7 +532,7 @@ Private Sub UserForm_Initialize()
 CleanExit:
     Exit Sub
 ErrHandler:
-    MsgBox "Error initializing Model Explorer: " & Err.Description, vbCritical, "Beaver Model Explorer"
+    Infra_Error.HandleError "UI_ModelExplorer.UserForm_Initialize", Err
     Resume CleanExit
 End Sub
 
@@ -540,32 +551,56 @@ End Sub
 ' --- Control Event Handlers ---
 
 Private Sub btnCancel_Click()
+    On Error GoTo ErrHandler
     Unload Me
+CleanExit:
+    Exit Sub
+ErrHandler:
+    Infra_Error.HandleError "UI_ModelExplorer.btnCancel_Click", Err
+    Resume CleanExit
 End Sub
 
 Private Sub m_CmbFilter_Change()
+    On Error GoTo ErrHandler
     If m_SuppressEvents Then Exit Sub
     Select Case m_CmbFilter.ListIndex
         Case 1: SetFilterMode "INPUTS"
         Case 2: SetFilterMode "ERRORS"
         Case Else: SetFilterMode "ALL"
     End Select
+CleanExit:
+    Exit Sub
+ErrHandler:
+    Infra_Error.HandleError "UI_ModelExplorer.m_CmbFilter_Change", Err
+    Resume CleanExit
 End Sub
 
 Private Sub lstHotkeys_Click()
+    On Error GoTo ErrHandler
     If m_SuppressEvents Or m_IgnoreKeyClick Then Exit Sub
     If Me.lstHotkeys.ListIndex >= 0 Then
         SelectRowAndNavigate Me.lstHotkeys.ListIndex, True
     End If
+CleanExit:
+    Exit Sub
+ErrHandler:
+    Infra_Error.HandleError "UI_ModelExplorer.lstHotkeys_Click", Err
+    Resume CleanExit
 End Sub
 
 Private Sub lstHotkeys_DblClick(ByVal Cancel As MSForms.ReturnBoolean)
+    On Error GoTo ErrHandler
     Cancel = True
     ToggleSelectedNodeExpansion
+CleanExit:
+    Exit Sub
+ErrHandler:
+    Infra_Error.HandleError "UI_ModelExplorer.lstHotkeys_DblClick", Err
+    Resume CleanExit
 End Sub
 
 Private Sub lstHotkeys_KeyDown(ByVal KeyCode As MSForms.ReturnInteger, ByVal Shift As Integer)
-    On Error GoTo CleanExit
+    On Error GoTo ErrHandler
     Select Case KeyCode
         Case vbKeyUp, vbKeyDown
             m_IgnoreKeyClick = True
@@ -602,6 +637,9 @@ Private Sub lstHotkeys_KeyDown(ByVal KeyCode As MSForms.ReturnInteger, ByVal Shi
     End Select
 CleanExit:
     Exit Sub
+ErrHandler:
+    Infra_Error.HandleError "UI_ModelExplorer.lstHotkeys_KeyDown", Err
+    Resume CleanExit
 End Sub
 
 Private Sub lstHotkeys_KeyUp(ByVal KeyCode As MSForms.ReturnInteger, ByVal Shift As Integer)
@@ -692,8 +730,10 @@ Private Sub UpdateHeaderAndButtons()
 
     Dim idxObj As Infra_DependencyIndex
     Set idxObj = m_Tracer.DependencyIndex
-    If idxObj.IsBuilt Then
-        m_LblIndexInfo.Caption = idxObj.IndexedFormulaCount & "f/" & idxObj.IndexedSheetCount & "s"
+    If idxObj.WasCancelled Then
+        m_LblIndexInfo.Caption = "Partial (Esc)"
+    ElseIf idxObj.IsBuilt Then
+        m_LblIndexInfo.Caption = idxObj.IndexedFormulaCount & "f/" & idxObj.IndexedSheetCount & "s" & IIf(idxObj.IsPartial, "+", vbNullString)
     Else
         m_LblIndexInfo.Caption = "-"
     End If

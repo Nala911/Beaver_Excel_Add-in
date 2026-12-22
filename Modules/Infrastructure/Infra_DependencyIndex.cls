@@ -11,24 +11,34 @@ Option Explicit
 
 ' @Module: Infra_DependencyIndex
 ' @Category: Infrastructure
-' @Description: In-memory workbook formula & dependency index for instant cross-sheet precedent and dependent lookups.
+' @Description: High-speed lazy-parsed workbook formula snapshot & pre-filtered cross-sheet dependency index.
 ' @ManagedBy: BeaverAddin Agent
-' @Dependencies: TraceReference, Infra_FormulaParser, Infra_Progress, Infra_Error
+' @Dependencies: TraceReference, Infra_FormulaParser, Infra_Progress, Infra_AppStateGuard, Infra_Diagnostics, Infra_Error
+
+Private Const MAX_INDEXED_FORMULAS As Long = 300000
+Private Const CHUNK_CELL_TARGET As Long = 50000
 
 Private m_IsBuilt As Boolean
+Private m_IsPartial As Boolean
+Private m_WasCancelled As Boolean
+Private m_Workbook As Workbook
 Private m_WorkbookName As String
 Private m_WorkbookFullName As String
 Private m_SheetCount As Long
 Private m_FormulaCount As Long
 Private m_BuiltAtText As String
 
-' Key: UCase(SheetName) & "!" & r & "," & c -> Array(sheetName, row, col, addrA1, formulaText, parsedRefsCollection)
+' Raw formula array chunks per sheet: Key = UCase(SheetName) -> Collection of Array(wsName, r1, c1, r2, c2, fArr)
+Private m_SheetChunks As Object
+' Ordered sheet keys so GetDirectDependentEntries iterates deterministically
+Private m_SheetKeys As Collection
+' Lazy cache of parsed formula entries: Key = UCase(SheetName) & "!" & r & "," & c -> Array(wsName, r, c, addrA1, formulaStr, parsedRefs)
 Private m_FormulaEntries As Object
-' Key: UCase(TargetSheet) & "!" & r & "," & c -> Collection of SourceKey strings
-Private m_ExactCellDeps As Object
-' Key: UCase(TargetSheet) -> Collection of Array(SourceKey, r1, c1, r2, c2)
-Private m_RangeDepsBySheet As Object
-' Cached symbol map (Names & ListObjects)
+' Memoized dependent query results: Key = UCase(TargetSheet) & "!" & r1 & "," & c1 & ":" & r2 & "," & c2 -> Collection of entry arrays
+Private m_DepQueryCache As Object
+' Memoized boolean has-dependent checks: Key = UCase(TargetSheet) & "!" & r1 & "," & c1 & ":" & r2 & "," & c2 -> Boolean
+Private m_HasDepCache As Object
+' Cached symbol map (Names, Tables, SheetIndices, SheetNames)
 Private m_SymbolMap As Object
 
 Private Sub Class_Initialize()
@@ -37,6 +47,14 @@ End Sub
 
 Public Property Get IsBuilt() As Boolean
     IsBuilt = m_IsBuilt
+End Property
+
+Public Property Get IsPartial() As Boolean
+    IsPartial = m_IsPartial
+End Property
+
+Public Property Get WasCancelled() As Boolean
+    WasCancelled = m_WasCancelled
 End Property
 
 Public Property Get IndexedWorkbookName() As String
@@ -92,11 +110,33 @@ End Sub
 
 Public Sub BuildIndex(ByVal wb As Workbook, Optional ByVal silentProgress As Boolean = True)
     Dim tracker As Object: Set tracker = Infra_Error.Track("BuildIndex")
+    Dim guard As New Infra_AppStateGuard
+    Dim origCancelKey As XlEnableCancelKey
+    Dim changedCancelKey As Boolean
+    Dim progressStarted As Boolean
+    Dim isTestRunning As Boolean
+
     On Error GoTo ErrHandler
 
     ResetStorage
     If wb Is Nothing Then GoTo CleanExit
 
+    guard.ApplySilent
+
+    On Error Resume Next
+    isTestRunning = Test_Runner.IsRunning
+    On Error GoTo ErrHandler
+
+    If Application.Visible And Not isTestRunning Then
+        On Error Resume Next
+        origCancelKey = Application.EnableCancelKey
+        Application.EnableCancelKey = xlErrorHandler
+        If Err.Number = 0 Then changedCancelKey = True
+        Err.Clear
+        On Error GoTo ErrHandler
+    End If
+
+    Set m_Workbook = wb
     m_WorkbookName = wb.Name
     m_WorkbookFullName = SafeWorkbookFullName(wb)
     Set m_SymbolMap = Infra_FormulaParser.BuildWorkbookSymbolMap(wb)
@@ -105,7 +145,6 @@ Public Sub BuildIndex(ByVal wb As Workbook, Optional ByVal silentProgress As Boo
     wsCount = wb.Worksheets.Count
     m_SheetCount = wsCount
 
-    Dim progressStarted As Boolean
     If Not silentProgress And wsCount > 0 Then
         Infra_Progress.StartProgress "Indexing Model...", wsCount
         progressStarted = True
@@ -118,20 +157,36 @@ Public Sub BuildIndex(ByVal wb As Workbook, Optional ByVal silentProgress As Boo
 
         If progressStarted Then
             If Not Infra_Progress.YieldIfDue(sheetIdx) Then
+                m_WasCancelled = True
+                m_IsPartial = True
                 Exit For
             End If
         End If
 
-        IndexWorksheet wb, ws
+        SnapshotWorksheetFormulas ws
+        If m_WasCancelled Or m_IsPartial Then Exit For
     Next sheetIdx
 
     m_BuiltAtText = Format$(Now, "hh:nn:ss")
     m_IsBuilt = True
 
 CleanExit:
+    On Error Resume Next
+    If changedCancelKey Then Application.EnableCancelKey = origCancelKey
     If progressStarted Then Infra_Progress.EndProgress
+    On Error GoTo 0
     Exit Sub
+
 ErrHandler:
+    If Err.Number = 18 Then
+        Err.Clear
+        m_WasCancelled = True
+        m_IsPartial = True
+        m_BuiltAtText = Format$(Now, "hh:nn:ss")
+        m_IsBuilt = True
+        Resume CleanExit
+    End If
+    m_IsBuilt = False
     Infra_Error.HandleError "BuildIndex", Err
     Resume CleanExit
 End Sub
@@ -145,7 +200,47 @@ Public Function GetFormulaEntry(ByVal sheetName As String, ByVal r As Long, ByVa
     key = MakeCellKey(sheetName, r, c)
     If m_FormulaEntries.Exists(key) Then
         GetFormulaEntry = m_FormulaEntries(key)
+        GoTo CleanExit
     End If
+
+    ' Lazy lookup inside raw sheet chunks and parse on demand
+    Dim upperSheet As String
+    upperSheet = UCase$(sheetName)
+    If Not m_SheetChunks.Exists(upperSheet) Then GoTo CleanExit
+
+    Dim chunks As Collection
+    Set chunks = m_SheetChunks(upperSheet)
+    Dim ch As Variant
+    For Each ch In chunks
+        Dim r1 As Long, c1 As Long, r2 As Long, c2 As Long
+        r1 = CLng(ch(1)): c1 = CLng(ch(2))
+        r2 = CLng(ch(3)): c2 = CLng(ch(4))
+        If r >= r1 And r <= r2 And c >= c1 And c <= c2 Then
+            Dim fArr As Variant
+            fArr = ch(5)
+            Dim rawVal As Variant
+            If IsArray(fArr) Then
+                rawVal = fArr(r - r1 + 1, c - c1 + 1)
+            Else
+                rawVal = fArr
+            End If
+            If VarType(rawVal) = vbString Then
+                Dim fStr As String
+                fStr = CStr(rawVal)
+                If Left$(fStr, 1) = "=" Then
+                    Dim addrA1 As String
+                    addrA1 = Infra_FormulaParser.FormatCellA1(r, c)
+                    Dim parsedRefs As Collection
+                    Set parsedRefs = Infra_FormulaParser.ParseFormulaReferences(fStr, CStr(ch(0)), m_Workbook, m_SymbolMap)
+                    Dim entry As Variant
+                    entry = Array(CStr(ch(0)), r, c, addrA1, fStr, parsedRefs)
+                    SetOrReplace m_FormulaEntries, key, entry
+                    GetFormulaEntry = entry
+                End If
+            End If
+            Exit For
+        End If
+    Next ch
 
 CleanExit:
     Exit Function
@@ -178,8 +273,81 @@ ErrHandler:
     Resume CleanExit
 End Function
 
-Public Function GetDirectDependentEntries(ByVal targetSheetName As String, ByVal r1 As Long, ByVal c1 As Long, ByVal r2 As Long, ByVal c2 As Long) As Collection
+Public Function HasDirectDependent( _
+    ByVal targetSheetName As String, _
+    ByVal r1 As Long, _
+    ByVal c1 As Long, _
+    ByVal r2 As Long, _
+    ByVal c2 As Long, _
+    Optional ByVal timeBudgetSeconds As Double = 0.5) As Boolean
+
+    Dim tracker As Object: Set tracker = Infra_Error.Track("HasDirectDependent")
+    On Error GoTo ErrHandler
+
+    If Not m_IsBuilt Or targetSheetName = vbNullString Then GoTo CleanExit
+
+    Dim baseKey As String
+    baseKey = UCase$(targetSheetName) & "!" & CStr(r1) & "," & CStr(c1) & ":" & CStr(r2) & "," & CStr(c2)
+
+    If Not m_HasDepCache Is Nothing Then
+        If m_HasDepCache.Exists(baseKey) Then
+            HasDirectDependent = CBool(m_HasDepCache(baseKey))
+            GoTo CleanExit
+        End If
+    End If
+
+    If Not m_DepQueryCache Is Nothing Then
+        If m_DepQueryCache.Exists(baseKey) Then
+            HasDirectDependent = (m_DepQueryCache(baseKey).Count > 0)
+            SetOrReplace m_HasDepCache, baseKey, HasDirectDependent
+            GoTo CleanExit
+        End If
+    End If
+
+    ' 1ms native Excel C++ check for same-sheet dependents before cross-sheet scanning
+    Dim wsTarget As Worksheet
+    Set wsTarget = TryGetWorksheet(m_Workbook, targetSheetName)
+    If Not wsTarget Is Nothing Then
+        If HasSameSheetNativeDependent(wsTarget, r1, c1, r2, c2) Then
+            HasDirectDependent = True
+            SetOrReplace m_HasDepCache, baseKey, True
+            GoTo CleanExit
+        End If
+    End If
+
+    Dim deps As Collection
+    Set deps = GetDirectDependentEntries(targetSheetName, r1, c1, r2, c2, 1, timeBudgetSeconds)
+    HasDirectDependent = (deps.Count > 0)
+    If HasDirectDependent Or Not m_IsPartial Then
+        SetOrReplace m_HasDepCache, baseKey, HasDirectDependent
+    End If
+
+CleanExit:
+    Exit Function
+ErrHandler:
+    If Err.Number = 18 Then
+        Err.Clear
+        m_WasCancelled = True
+        m_IsPartial = True
+        Resume CleanExit
+    End If
+    Infra_Error.HandleError "HasDirectDependent", Err
+    Resume CleanExit
+End Function
+
+Public Function GetDirectDependentEntries( _
+    ByVal targetSheetName As String, _
+    ByVal r1 As Long, _
+    ByVal c1 As Long, _
+    ByVal r2 As Long, _
+    ByVal c2 As Long, _
+    Optional ByVal maxResults As Long = 0, _
+    Optional ByVal timeBudgetSeconds As Double = 0#) As Collection
+
     Dim tracker As Object: Set tracker = Infra_Error.Track("GetDirectDependentEntries")
+    Dim origCancelKey As XlEnableCancelKey
+    Dim changedCancelKey As Boolean
+    Dim isTestRunning As Boolean
     On Error GoTo ErrHandler
 
     Dim result As New Collection
@@ -187,73 +355,138 @@ Public Function GetDirectDependentEntries(ByVal targetSheetName As String, ByVal
 
     If Not m_IsBuilt Or targetSheetName = vbNullString Then GoTo CleanExit
 
+    Dim baseKey As String
+    baseKey = UCase$(targetSheetName) & "!" & CStr(r1) & "," & CStr(c1) & ":" & CStr(r2) & "," & CStr(c2)
+    Dim queryKey As String
+    If maxResults > 0 Then
+        queryKey = baseKey & "#" & CStr(maxResults)
+    Else
+        queryKey = baseKey
+    End If
+
+    If m_DepQueryCache.Exists(baseKey) Then
+        Set GetDirectDependentEntries = m_DepQueryCache(baseKey)
+        GoTo CleanExit
+    ElseIf maxResults > 0 And m_DepQueryCache.Exists(queryKey) Then
+        Set GetDirectDependentEntries = m_DepQueryCache(queryKey)
+        GoTo CleanExit
+    End If
+
+    On Error Resume Next
+    isTestRunning = Test_Runner.IsRunning
+    On Error GoTo ErrHandler
+
+    If Application.Visible And Not isTestRunning Then
+        On Error Resume Next
+        origCancelKey = Application.EnableCancelKey
+        Application.EnableCancelKey = xlErrorHandler
+        If Err.Number = 0 Then changedCancelKey = True
+        Err.Clear
+        On Error GoTo ErrHandler
+    End If
+
+    Dim startTick As Double
+    startTick = Timer
+
+    Dim matchingSymbols As Collection
+    Set matchingSymbols = Infra_FormulaParser.FindMatchingSymbolsForTarget(m_Workbook, m_SymbolMap, targetSheetName, r1, c1, r2, c2)
+
     Dim seenSources As Object
     Set seenSources = CreateObject("Scripting.Dictionary")
     seenSources.CompareMode = vbTextCompare
 
-    Dim upperSheet As String
-    upperSheet = UCase$(targetSheetName)
-
-    ' 1. Fast exact cell lookups (exact map when querying a single cell, or all cells in a small target range)
-    Dim totalTargetCells As Double
-    totalTargetCells = CDbl(r2 - r1 + 1) * CDbl(c2 - c1 + 1)
-    If totalTargetCells <= 2500# Then
-        Dim rr As Long, cc As Long
-        For rr = r1 To r2
-            For cc = c1 To c2
-                Dim cellKey As String
-                cellKey = MakeCellKey(targetSheetName, rr, cc)
-                If m_ExactCellDeps.Exists(cellKey) Then
-                    Dim depKeys As Collection
-                    Set depKeys = m_ExactCellDeps(cellKey)
-                    Dim sk As Variant
-                    For Each sk In depKeys
-                        AddDependentEntryIfNew CStr(sk), seenSources, result
-                    Next sk
-                End If
-            Next cc
-        Next rr
-    Else
-        ' Target is a very large range (e.g. full column): scan all indexed formulas referencing this sheet
-        Dim srcKey As Variant
-        For Each srcKey In m_ExactCellDeps.Keys
-            If Left$(CStr(srcKey), Len(upperSheet) + 1) = upperSheet & "!" Then
-                Dim rcPart As String
-                rcPart = Mid$(CStr(srcKey), Len(upperSheet) + 2)
-                Dim commaPos As Long
-                commaPos = InStr(1, rcPart, ",", vbBinaryCompare)
-                If commaPos > 0 Then
-                    Dim er As Long, ec As Long
-                    er = CLng(Val(Left$(rcPart, commaPos - 1)))
-                    ec = CLng(Val(Mid$(rcPart, commaPos + 1)))
-                    If er >= r1 And er <= r2 And ec >= c1 And ec <= c2 Then
-                        Dim bigDeps As Collection
-                        Set bigDeps = m_ExactCellDeps(CStr(srcKey))
-                        Dim bsk As Variant
-                        For Each bsk In bigDeps
-                            AddDependentEntryIfNew CStr(bsk), seenSources, result
-                        Next bsk
-                    End If
-                End If
-            End If
-        Next srcKey
+    ' Fast native C++ lookup for same-sheet dependents avoids parsing thousands of local formulas
+    Dim wsTarget As Worksheet
+    Set wsTarget = TryGetWorksheet(m_Workbook, targetSheetName)
+    Dim skipSameSheetScan As Boolean
+    If Not wsTarget Is Nothing Then
+        skipSameSheetScan = TryCollectSameSheetNativeDependents(wsTarget, targetSheetName, r1, c1, r2, c2, matchingSymbols, seenSources, result, maxResults)
     End If
 
-    ' 2. Multi-cell range references targeting targetSheetName (e.g. =SUM(Revenue!C5:C50))
-    If m_RangeDepsBySheet.Exists(upperSheet) Then
-        Dim rangeList As Collection
-        Set rangeList = m_RangeDepsBySheet(upperSheet)
-        Dim item As Variant
-        For Each item In rangeList
-            If Infra_FormulaParser.RangesIntersect(r1, c1, r2, c2, CLng(item(1)), CLng(item(2)), CLng(item(3)), CLng(item(4))) Then
-                AddDependentEntryIfNew CStr(item(0)), seenSources, result
+    Dim timedOut As Boolean
+    Dim sheetStep As Long
+    sheetStep = 0
+
+    If maxResults = 0 Or result.Count < maxResults Then
+        Dim shKey As Variant
+        For Each shKey In m_SheetKeys
+            If skipSameSheetScan And StrComp(CStr(shKey), targetSheetName, vbTextCompare) = 0 Then
+                GoTo NextSheet
             End If
-        Next item
+
+            If m_SheetChunks.Exists(CStr(shKey)) Then
+                Dim chunks As Collection
+                Set chunks = m_SheetChunks(CStr(shKey))
+                Dim ch As Variant
+                For Each ch In chunks
+                    sheetStep = sheetStep + 1
+                    If Application.Visible And Not isTestRunning Then
+                        If Not Infra_Progress.YieldIfDue(sheetStep) Then
+                            m_WasCancelled = True
+                            m_IsPartial = True
+                            GoTo FinishQuery
+                        End If
+                    End If
+
+                    If timeBudgetSeconds > 0# Then
+                        If Infra_Diagnostics.TimerElapsedSeconds(startTick) >= timeBudgetSeconds Then
+                            timedOut = True
+                            m_IsPartial = True
+                            Infra_Diagnostics.LogWarning "GetDirectDependentEntries", "Dependent scan reached time budget (" & CStr(timeBudgetSeconds) & "s) on " & baseKey
+                            GoTo FinishQuery
+                        End If
+                    End If
+
+                    Dim chunkArr As Variant
+                    chunkArr = ch(5)
+                    Infra_FormulaParser.FilterDependentFormulasChunk _
+                        chunkArr, CStr(ch(0)), CLng(ch(1)), CLng(ch(2)), _
+                        targetSheetName, r1, c1, r2, c2, _
+                        matchingSymbols, m_SymbolMap, m_Workbook, seenSources, result, maxResults
+
+                    If maxResults > 0 And result.Count >= maxResults Then GoTo FinishQuery
+                Next ch
+            End If
+NextSheet:
+        Next shKey
+    End If
+
+FinishQuery:
+    ' Memoize discovered entries
+    Dim item As Variant
+    For Each item In result
+        Dim eKey As String
+        eKey = MakeCellKey(CStr(item(0)), CLng(item(1)), CLng(item(2)))
+        If Not m_FormulaEntries.Exists(eKey) Then
+            m_FormulaEntries.Add eKey, item
+        End If
+    Next item
+
+    If Not m_WasCancelled And Not timedOut Then
+        Dim isComplete As Boolean
+        isComplete = (maxResults = 0 Or result.Count < maxResults)
+        If isComplete Then
+            If Not m_DepQueryCache.Exists(baseKey) Then m_DepQueryCache.Add baseKey, result
+            SetOrReplace m_HasDepCache, baseKey, (result.Count > 0)
+        Else
+            If Not m_DepQueryCache.Exists(queryKey) Then m_DepQueryCache.Add queryKey, result
+            If result.Count > 0 Then SetOrReplace m_HasDepCache, baseKey, True
+        End If
     End If
 
 CleanExit:
+    On Error Resume Next
+    If changedCancelKey Then Application.EnableCancelKey = origCancelKey
+    On Error GoTo 0
     Exit Function
+
 ErrHandler:
+    If Err.Number = 18 Then
+        Err.Clear
+        m_WasCancelled = True
+        m_IsPartial = True
+        Resume CleanExit
+    End If
     Infra_Error.HandleError "GetDirectDependentEntries", Err
     Resume CleanExit
 End Function
@@ -262,143 +495,256 @@ End Function
 
 Private Sub ResetStorage()
     m_IsBuilt = False
+    m_IsPartial = False
+    m_WasCancelled = False
+    Set m_Workbook = Nothing
     m_WorkbookName = vbNullString
     m_WorkbookFullName = vbNullString
     m_SheetCount = 0
     m_FormulaCount = 0
     m_BuiltAtText = vbNullString
 
+    Set m_SheetChunks = CreateObject("Scripting.Dictionary")
+    m_SheetChunks.CompareMode = vbTextCompare
+
+    Set m_SheetKeys = New Collection
+
     Set m_FormulaEntries = CreateObject("Scripting.Dictionary")
     m_FormulaEntries.CompareMode = vbTextCompare
 
-    Set m_ExactCellDeps = CreateObject("Scripting.Dictionary")
-    m_ExactCellDeps.CompareMode = vbTextCompare
+    Set m_DepQueryCache = CreateObject("Scripting.Dictionary")
+    m_DepQueryCache.CompareMode = vbTextCompare
 
-    Set m_RangeDepsBySheet = CreateObject("Scripting.Dictionary")
-    m_RangeDepsBySheet.CompareMode = vbTextCompare
+    Set m_HasDepCache = CreateObject("Scripting.Dictionary")
+    m_HasDepCache.CompareMode = vbTextCompare
 
     Set m_SymbolMap = Nothing
 End Sub
 
-Private Sub IndexWorksheet(ByVal wb As Workbook, ByVal ws As Worksheet)
+Private Function TryGetWorksheet(ByVal wb As Workbook, ByVal sheetName As String) As Worksheet
+    If wb Is Nothing Or sheetName = vbNullString Then Exit Function
+    On Error Resume Next
+    Set TryGetWorksheet = wb.Worksheets(sheetName)
+    Err.Clear
+    On Error GoTo 0
+End Function
+
+Private Function HasSameSheetNativeDependent(ByVal wsTarget As Worksheet, ByVal r1 As Long, ByVal c1 As Long, ByVal r2 As Long, ByVal c2 As Long) As Boolean
+    On Error Resume Next
+    If Not wsTarget.EnableCalculation Then
+        Err.Clear
+        On Error GoTo 0
+        Exit Function
+    End If
+    Dim depRng As Range
+    Set depRng = wsTarget.Range(wsTarget.Cells(r1, c1), wsTarget.Cells(r2, c2)).DirectDependents
+    HasSameSheetNativeDependent = (Err.Number = 0 And Not depRng Is Nothing)
+    Err.Clear
+    On Error GoTo 0
+End Function
+
+Private Function TryCollectSameSheetNativeDependents( _
+    ByVal wsTarget As Worksheet, _
+    ByVal targetSheetName As String, _
+    ByVal r1 As Long, _
+    ByVal c1 As Long, _
+    ByVal r2 As Long, _
+    ByVal c2 As Long, _
+    ByVal matchingSymbols As Collection, _
+    ByVal seenSources As Object, _
+    ByVal outEntries As Collection, _
+    ByVal maxResults As Long) As Boolean
+
+    Dim calcEnabled As Boolean
+    Dim depRng As Range
+    Dim nativeErr As Long
+
+    On Error Resume Next
+    calcEnabled = wsTarget.EnableCalculation
+    If Not calcEnabled Then
+        Err.Clear
+        On Error GoTo 0
+        Exit Function
+    End If
+    Set depRng = wsTarget.Range(wsTarget.Cells(r1, c1), wsTarget.Cells(r2, c2)).DirectDependents
+    nativeErr = Err.Number
+    Err.Clear
+    On Error GoTo 0
+
+    If nativeErr = 1004 Then
+        ' No same-sheet dependents exist in Excel's dependency tree
+        Dim symCount As Long
+        If Not matchingSymbols Is Nothing Then symCount = matchingSymbols.Count
+        TryCollectSameSheetNativeDependents = (symCount = 0)
+        Exit Function
+    ElseIf nativeErr <> 0 Or depRng Is Nothing Then
+        Exit Function
+    End If
+
+    Dim upperTargetSheet As String
+    upperTargetSheet = UCase$(targetSheetName)
+
+    Dim area As Range
+    For Each area In depRng.Areas
+        Dim baseR As Long, baseC As Long
+        baseR = area.Row
+        baseC = area.Column
+
+        Dim areaVal As Variant
+        areaVal = area.Formula2
+
+        If Not IsArray(areaVal) Then
+            AppendNativeDependentCell areaVal, targetSheetName, upperTargetSheet, baseR, baseC, seenSources, outEntries
+            If maxResults > 0 And outEntries.Count >= maxResults Then
+                TryCollectSameSheetNativeDependents = True
+                Exit Function
+            End If
+        Else
+            Dim rIdx As Long, cIdx As Long
+            For rIdx = LBound(areaVal, 1) To UBound(areaVal, 1)
+                For cIdx = LBound(areaVal, 2) To UBound(areaVal, 2)
+                    AppendNativeDependentCell areaVal(rIdx, cIdx), targetSheetName, upperTargetSheet, baseR + rIdx - 1, baseC + cIdx - 1, seenSources, outEntries
+                    If maxResults > 0 And outEntries.Count >= maxResults Then
+                        TryCollectSameSheetNativeDependents = True
+                        Exit Function
+                    End If
+                Next cIdx
+            Next rIdx
+        End If
+    Next area
+
+    TryCollectSameSheetNativeDependents = True
+End Function
+
+Private Sub AppendNativeDependentCell( _
+    ByVal cellVal As Variant, _
+    ByVal targetSheetName As String, _
+    ByVal upperTargetSheet As String, _
+    ByVal absR As Long, _
+    ByVal absC As Long, _
+    ByVal seenSources As Object, _
+    ByVal outEntries As Collection)
+
+    If VarType(cellVal) <> vbString Then Exit Sub
+    Dim fStr As String
+    fStr = CStr(cellVal)
+    If Left$(fStr, 1) <> "=" Then Exit Sub
+
+    Dim srcKey As String
+    srcKey = upperTargetSheet & "!" & CStr(absR) & "," & CStr(absC)
+    If seenSources.Exists(srcKey) Then Exit Sub
+
+    Dim parsedRefs As Collection
+    Set parsedRefs = Infra_FormulaParser.ParseFormulaReferences(fStr, targetSheetName, m_Workbook, m_SymbolMap)
+    seenSources.Add srcKey, True
+    outEntries.Add Array(targetSheetName, absR, absC, Infra_FormulaParser.FormatCellA1(absR, absC), fStr, parsedRefs)
+End Sub
+
+Private Sub SnapshotWorksheetFormulas(ByVal ws As Worksheet)
     Dim formulaRange As Range
+    Dim usedFallback As Boolean
+
     On Error Resume Next
     If ws.UsedRange.Cells.CountLarge = 1 Then
         If ws.UsedRange.HasFormula Then Set formulaRange = ws.UsedRange
     Else
         Set formulaRange = ws.Cells.SpecialCells(xlCellTypeFormulas)
+        If Err.Number <> 0 Then
+            Err.Clear
+            ' If SpecialCells fails (e.g. >8192 discontiguous areas), fall back to bounded UsedRange
+            If ws.UsedRange.Cells.CountLarge <= 200000 Then
+                Set formulaRange = ws.UsedRange
+                usedFallback = True
+            End If
+        End If
     End If
     On Error GoTo 0
 
     If formulaRange Is Nothing Then Exit Sub
 
+    Dim wsName As String
+    wsName = ws.Name
+    Dim upperWsName As String
+    upperWsName = UCase$(wsName)
+
+    Dim chunks As New Collection
+    m_SheetChunks.Add upperWsName, chunks
+    m_SheetKeys.Add upperWsName
+
     Dim area As Range
     For Each area In formulaRange.Areas
+        Dim areaRows As Long
+        Dim areaCols As Long
         Dim baseRow As Long
         Dim baseCol As Long
+        areaRows = area.Rows.Count
+        areaCols = area.Columns.Count
         baseRow = area.Row
         baseCol = area.Column
 
-        If area.Cells.CountLarge = 1 Then
-            Dim singleVal As Variant
-            singleVal = area.Formula2
-            If VarType(singleVal) = vbString Then
-                RecordFormulaCell wb, ws.Name, baseRow, baseCol, CStr(singleVal)
+        Dim rowOffset As Long
+        rowOffset = 0
+        Do While rowOffset < areaRows
+            If m_FormulaCount >= MAX_INDEXED_FORMULAS Then
+                m_IsPartial = True
+                Exit Sub
             End If
-        Else
+
+            Dim sliceRows As Long
+            sliceRows = CHUNK_CELL_TARGET \ areaCols
+            If sliceRows < 1 Then sliceRows = 1
+            If rowOffset + sliceRows > areaRows Then
+                sliceRows = areaRows - rowOffset
+            End If
+
+            Dim sliceRange As Range
+            If rowOffset = 0 And sliceRows = areaRows Then
+                Set sliceRange = area
+            Else
+                Set sliceRange = ws.Range(ws.Cells(baseRow + rowOffset, baseCol), ws.Cells(baseRow + rowOffset + sliceRows - 1, baseCol + areaCols - 1))
+            End If
+
             Dim fArr As Variant
-            fArr = area.Formula2
-            If IsArray(fArr) Then
-                Dim rIdx As Long, cIdx As Long
-                Dim rMin As Long, rMax As Long, cMin As Long, cMax As Long
-                rMin = LBound(fArr, 1)
-                rMax = UBound(fArr, 1)
-                cMin = LBound(fArr, 2)
-                cMax = UBound(fArr, 2)
-                For rIdx = rMin To rMax
-                    For cIdx = cMin To cMax
-                        Dim cellVal As Variant
-                        cellVal = fArr(rIdx, cIdx)
-                        If VarType(cellVal) = vbString Then
-                            Dim fStr As String
-                            fStr = CStr(cellVal)
-                            If Left$(fStr, 1) = "=" Then
-                                RecordFormulaCell wb, ws.Name, baseRow + rIdx - 1, baseCol + cIdx - 1, fStr
-                            End If
-                        End If
-                    Next cIdx
-                Next rIdx
+            fArr = sliceRange.Formula2
+
+            Dim r1 As Long, c1 As Long, r2 As Long, c2 As Long
+            r1 = baseRow + rowOffset
+            c1 = baseCol
+            r2 = r1 + sliceRows - 1
+            c2 = c1 + areaCols - 1
+
+            chunks.Add Array(wsName, r1, c1, r2, c2, fArr)
+
+            If usedFallback Then
+                m_FormulaCount = m_FormulaCount + CountFormulaStrings(fArr)
+            Else
+                m_FormulaCount = m_FormulaCount + (sliceRows * areaCols)
             End If
-        End If
+
+            rowOffset = rowOffset + sliceRows
+        Loop
     Next area
 End Sub
 
-Private Sub RecordFormulaCell(ByVal wb As Workbook, ByVal wsName As String, ByVal r As Long, ByVal c As Long, ByVal formulaStr As String)
-    If Left$(Trim$(formulaStr), 1) <> "=" Then Exit Sub
-
-    Dim srcKey As String
-    srcKey = MakeCellKey(wsName, r, c)
-    Dim addrA1 As String
-    addrA1 = Infra_FormulaParser.FormatCellA1(r, c)
-
-    Dim parsedRefs As Collection
-    Set parsedRefs = Infra_FormulaParser.ParseFormulaReferences(formulaStr, wsName, wb, m_SymbolMap)
-
-    Dim entry As Variant
-    entry = Array(wsName, r, c, addrA1, formulaStr, parsedRefs)
-    SetOrReplace m_FormulaEntries, srcKey, entry
-    m_FormulaCount = m_FormulaCount + 1
-
-    ' Register reverse edges
-    Dim refObj As TraceReference
-    For Each refObj In parsedRefs
-        If Not refObj.IsExternal And refObj.HasBounds Then
-            Dim targetSheets As Collection
-            If refObj.EndSheetName <> vbNullString Then
-                Set targetSheets = Infra_FormulaParser.Expand3DSheetNames(wb, refObj.SheetName, refObj.EndSheetName)
-            Else
-                Set targetSheets = New Collection
-                If refObj.SheetName <> vbNullString Then
-                    targetSheets.Add refObj.SheetName
-                Else
-                    targetSheets.Add wsName
-                End If
-            End If
-
-            Dim shName As Variant
-            For Each shName In targetSheets
-                RegisterReverseEdge CStr(shName), refObj.R1, refObj.C1, refObj.R2, refObj.C2, srcKey
-            Next shName
+Private Function CountFormulaStrings(ByVal fArr As Variant) As Long
+    If Not IsArray(fArr) Then
+        If VarType(fArr) = vbString Then
+            If Left$(CStr(fArr), 1) = "=" Then CountFormulaStrings = 1
         End If
-    Next refObj
-End Sub
-
-Private Sub RegisterReverseEdge(ByVal targetSheet As String, ByVal r1 As Long, ByVal c1 As Long, ByVal r2 As Long, ByVal c2 As Long, ByVal srcKey As String)
-    If r1 = r2 And c1 = c2 Then
-        Dim exactKey As String
-        exactKey = MakeCellKey(targetSheet, r1, c1)
-        If Not m_ExactCellDeps.Exists(exactKey) Then
-            Dim colNew As New Collection
-            m_ExactCellDeps.Add exactKey, colNew
-        End If
-        m_ExactCellDeps(exactKey).Add srcKey
-    Else
-        Dim upperSheet As String
-        upperSheet = UCase$(targetSheet)
-        If Not m_RangeDepsBySheet.Exists(upperSheet) Then
-            Dim rangeCol As New Collection
-            m_RangeDepsBySheet.Add upperSheet, rangeCol
-        End If
-        m_RangeDepsBySheet(upperSheet).Add Array(srcKey, r1, c1, r2, c2)
+        Exit Function
     End If
-End Sub
 
-Private Sub AddDependentEntryIfNew(ByVal srcKey As String, ByVal seenSources As Object, ByVal outCol As Collection)
-    If seenSources.Exists(srcKey) Then Exit Sub
-    If Not m_FormulaEntries.Exists(srcKey) Then Exit Sub
-    seenSources.Add srcKey, True
-    outCol.Add m_FormulaEntries(srcKey)
-End Sub
+    Dim r As Long, c As Long
+    Dim v As Variant
+    For r = LBound(fArr, 1) To UBound(fArr, 1)
+        For c = LBound(fArr, 2) To UBound(fArr, 2)
+            v = fArr(r, c)
+            If VarType(v) = vbString Then
+                If Left$(CStr(v), 1) = "=" Then CountFormulaStrings = CountFormulaStrings + 1
+            End If
+        Next c
+    Next r
+End Function
 
 Private Sub SetOrReplace(ByVal dict As Object, ByVal key As String, ByVal val As Variant)
     If dict.Exists(key) Then

@@ -115,7 +115,7 @@ Private Function GetExternalElementsSummary(ByVal wb As Workbook, ByVal activeSh
             On Error Resume Next
             refersToVal = nm.RefersTo
             On Error GoTo ErrHandler
-            If InStr(1, refersToVal, "[", vbTextCompare) > 0 Then
+            If InStr(1, refersToVal, "[", vbBinaryCompare) > 0 Then
                 nameCount = nameCount + 1
             End If
         Next nm
@@ -282,7 +282,7 @@ Private Sub ProcessSheetInternal(ByVal ws As Worksheet, ByRef fCount As Long, By
     If Not fCells Is Nothing Then
         For Each area In fCells.Areas
             If area.Cells.CountLarge = 1 Then
-                If InStr(1, area.Formula2, "[", vbTextCompare) > 0 Then
+                If InStr(1, area.Formula2, "[", vbBinaryCompare) > 0 Then
                     fCount = fCount + Infra_ValueConversion.ConvertCellToStatic(area)
                 End If
             Else
@@ -304,7 +304,7 @@ Private Sub ProcessSheetInternal(ByVal ws As Worksheet, ByRef fCount As Long, By
                         If hasExternalLinks Then Exit For
                     Next r
                 Else
-                    If InStr(1, formulaArr, "[", vbTextCompare) > 0 Then
+                    If InStr(1, formulaArr, "[", vbBinaryCompare) > 0 Then
                         hasExternalLinks = True
                     End If
                 End If
@@ -345,7 +345,7 @@ Private Sub ProcessSheetInternal(ByVal ws As Worksheet, ByRef fCount As Long, By
                             Next r
                         Else
                             ' Fallback for single cell area (though area.Cells.CountLarge = 1 is handled above)
-                            If InStr(1, formulaArr, "[", vbTextCompare) > 0 Then
+                            If InStr(1, formulaArr, "[", vbBinaryCompare) > 0 Then
                                 fCount = fCount + Infra_ValueConversion.ConvertCellToStatic(area)
                             End If
                         End If

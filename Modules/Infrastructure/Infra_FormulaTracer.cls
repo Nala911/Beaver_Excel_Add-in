@@ -13,7 +13,7 @@ Option Explicit
 ' @Category: Infrastructure
 ' @Description: Builds lazy multi-level Precedent/Dependent trees, auto-detects financial model labels, manages navigation history, and handles reversible cell highlights.
 ' @ManagedBy: BeaverAddin Agent
-' @Dependencies: TraceTreeNode, TraceReference, Infra_FormulaParser, Infra_DependencyIndex, Infra_Error
+' @Dependencies: TraceTreeNode, TraceReference, Infra_FormulaParser, Infra_DependencyIndex, Infra_Progress, Infra_Diagnostics, Infra_Error
 
 Private m_Index As Infra_DependencyIndex
 Private m_Workbook As Workbook
@@ -81,7 +81,12 @@ Public Function StartTrace(ByVal wb As Workbook, ByVal targetRange As Range, ByV
     If wb Is Nothing Or targetRange Is Nothing Then GoTo CleanExit
 
     Set m_Workbook = wb
-    m_Index.EnsureIndexed wb, True
+    Dim isSilent As Boolean
+    isSilent = True
+    On Error Resume Next
+    isSilent = (Not Application.Visible Or Test_Runner.IsRunning)
+    On Error GoTo ErrHandler
+    m_Index.EnsureIndexed wb, isSilent
 
     Set m_NodeLookup = CreateObject("Scripting.Dictionary")
     m_NodeLookup.CompareMode = vbTextCompare
@@ -602,10 +607,10 @@ Private Function CreateNodeFromSheetAddress(ByVal wb As Workbook, ByVal sheetNam
                 Set directRefs = m_Index.GetDirectPrecedentRefsForCell(wb, ws.Name, node.StartRow, node.StartCol, node.FormulaText)
                 node.HasChildren = (directRefs.Count > 0)
             End If
+        ElseIf direction = "BOTH" Then
+            node.HasChildren = True
         Else
-            Dim deps As Collection
-            Set deps = m_Index.GetDirectDependentEntries(ws.Name, node.StartRow, node.StartCol, node.EndRow, node.EndCol)
-            node.HasChildren = (deps.Count > 0)
+            node.HasChildren = m_Index.HasDirectDependent(ws.Name, node.StartRow, node.StartCol, node.EndRow, node.EndCol)
         End If
     Else
         ' Multi-cell range
@@ -614,12 +619,10 @@ Private Function CreateNodeFromSheetAddress(ByVal wb As Workbook, ByVal sheetNam
         Dim cellCount As Double
         cellCount = CDbl(node.EndRow - node.StartRow + 1) * CDbl(node.EndCol - node.StartCol + 1)
         node.DisplayValue = "[Range: " & Format$(cellCount, "#,##0") & " cells]"
-        If direction = "PRECEDENT" Then
+        If direction = "PRECEDENT" Or direction = "BOTH" Then
             node.HasChildren = True
         Else
-            Dim rangeDeps As Collection
-            Set rangeDeps = m_Index.GetDirectDependentEntries(ws.Name, node.StartRow, node.StartCol, node.EndRow, node.EndCol)
-            node.HasChildren = (rangeDeps.Count > 0)
+            node.HasChildren = m_Index.HasDirectDependent(ws.Name, node.StartRow, node.StartCol, node.EndRow, node.EndCol)
         End If
     End If
 
@@ -773,18 +776,59 @@ End Sub
 Private Sub LoadDependentChildren(ByVal wb As Workbook, ByVal node As TraceTreeNode, ByVal ancestors As Object)
     If node.StartRow < 1 Or node.StartCol < 1 Then Exit Sub
 
+    Const MAX_DEPENDENT_CHILDREN As Long = 200
+    Const DEPENDENT_QUERY_BUDGET_SEC As Double = 4#
+
     Dim deps As Collection
-    Set deps = m_Index.GetDirectDependentEntries(node.SheetName, node.StartRow, node.StartCol, node.EndRow, node.EndCol)
+    Set deps = m_Index.GetDirectDependentEntries(node.SheetName, node.StartRow, node.StartCol, node.EndRow, node.EndCol, MAX_DEPENDENT_CHILDREN + 1, DEPENDENT_QUERY_BUDGET_SEC)
     If deps Is Nothing Then Exit Sub
 
+    Dim batchStart As Double
+    batchStart = Timer
+
     Dim entry As Variant
+    Dim addedCount As Long
+    Dim checkBudget As Double
     For Each entry In deps
+        addedCount = addedCount + 1
+        If addedCount > MAX_DEPENDENT_CHILDREN Then
+            Dim moreNode As New TraceTreeNode
+            m_NextNodeSeq = m_NextNodeSeq + 1
+            moreNode.NodeId = "N" & CStr(m_NextNodeSeq)
+            moreNode.ParentNodeId = node.NodeId
+            moreNode.Direction = node.Direction
+            moreNode.Depth = node.Depth + 1
+            moreNode.WorkbookName = node.WorkbookName
+            moreNode.SheetName = node.SheetName
+            moreNode.NodeKind = "INFO"
+            moreNode.ContextLabel = "More dependents exist..."
+            moreNode.DisplayValue = "(showing first " & CStr(MAX_DEPENDENT_CHILDREN) & ")"
+            moreNode.HasChildren = False
+            m_NodeLookup.Add moreNode.NodeId, moreNode
+            node.Children.Add moreNode
+            Exit For
+        End If
+
+        If addedCount Mod 25 = 0 Then
+            If Application.Visible Then Infra_Progress.YieldIfDue addedCount
+        End If
+
+        ' Avoid O(N^2) child expansion checks when a cell feeds hundreds of formulas
+        checkBudget = 0.2
+        If Infra_Diagnostics.TimerElapsedSeconds(batchStart) > 1.5 Then checkBudget = 0.02
+
         Dim depSheet As String
         Dim depAddr As String
         depSheet = CStr(entry(0))
         depAddr = CStr(entry(3))
         Dim child As TraceTreeNode
-        Set child = CreateNodeFromSheetAddress(wb, depSheet, depAddr, node.NodeId, node.Direction, node.Depth + 1, vbNullString)
+        If checkBudget <= 0.02 Then
+            Set child = CreateNodeFromSheetAddress(wb, depSheet, depAddr, node.NodeId, "PRECEDENT", node.Depth + 1, vbNullString)
+            child.Direction = node.Direction
+            child.HasChildren = False
+        Else
+            Set child = CreateNodeFromSheetAddress(wb, depSheet, depAddr, node.NodeId, node.Direction, node.Depth + 1, vbNullString)
+        End If
         If ancestors.Exists(child.BranchKey) Then
             child.NodeKind = "CIRCULAR"
             child.NoteText = "Circular Reference"

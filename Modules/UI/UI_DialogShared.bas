@@ -5,7 +5,7 @@ Option Explicit
 ' @Category: UI
 ' @Description: Shared helper functions and scope-based dialogs for UI prompts.
 ' @ManagedBy: BeaverAddin Agent
-' @Dependencies: Infra_Error, Infra_Interaction, Infra_Config, ActionContext, ScopedRequest, CleanDataRequest, HighlightDataRequest
+' @Dependencies: Infra_Error, Infra_Interaction, Infra_Config, ActionContext, ScopedRequest, CleanDataRequest, HighlightDataRequest, UI_ErrorDialog
 
 ' --- PUBLIC DIALOGS ---
 
@@ -91,6 +91,35 @@ ErrHandler:
     Infra_Error.HandleError "BuildDialogTitle", Err
     Resume CleanExit
 End Function
+
+Public Sub ShowErrorReportDialog(ByVal errorReport As String, Optional ByVal errorTitle As String = "Beaver Error Report")
+    Dim tracker As Object: Set tracker = Infra_Error.Track("ShowErrorReportDialog")
+    On Error GoTo ErrHandler
+
+    Dim isTestRunning As Boolean
+    On Error Resume Next
+    isTestRunning = Test_Runner.IsRunning
+    On Error GoTo ErrHandler
+
+    If Not Application.Visible Or isTestRunning Then GoTo CleanExit
+
+    Dim frm As UI_ErrorDialog
+    Set frm = New UI_ErrorDialog
+    frm.ConfigureErrorReport errorReport, errorTitle
+    frm.Show vbModal
+
+CleanExit:
+    On Error Resume Next
+    If Not frm Is Nothing Then Unload frm
+    On Error GoTo 0
+    Exit Sub
+ErrHandler:
+    Infra_Error.HandleError "ShowErrorReportDialog", Err
+    On Error Resume Next
+    MsgBox errorReport, vbCritical, errorTitle
+    On Error GoTo 0
+    Resume CleanExit
+End Sub
 
 Public Function SafeWorkbookName(ByVal ctx As ActionContext) As String
     Dim tracker As Object: Set tracker = Infra_Error.Track("SafeWorkbookName")

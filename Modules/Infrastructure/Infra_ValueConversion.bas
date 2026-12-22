@@ -296,76 +296,95 @@ Public Function AreaHasSpill(ByVal targetArea As Range) As Boolean
 
     If targetArea Is Nothing Then Exit Function
 
-    Dim hasSpillVal As Variant
-    On Error Resume Next
-    hasSpillVal = targetArea.HasSpill
-    On Error GoTo ErrHandler
-
-    If IsNull(hasSpillVal) Or (hasSpillVal = True) Then
-        AreaHasSpill = True
-        Exit Function
-    End If
-
-    ' Fallback: Check formula cells on the worksheet to see if any spill range intersects targetArea
-    Dim sheetFormulas As Range
-    On Error Resume Next
-    Set sheetFormulas = targetArea.Worksheet.UsedRange.SpecialCells(xlCellTypeFormulas)
-    On Error GoTo ErrHandler
-
-    If Not sheetFormulas Is Nothing Then
-        Dim sheetSpillState As Variant
-        sheetSpillState = False
-        On Error Resume Next
-        sheetSpillState = sheetFormulas.HasSpill
-        On Error GoTo ErrHandler
-
-        ' Fast short-circuit: 1 COM check skips scanning thousands of non-spill formula cells
-        If Not IsNull(sheetSpillState) Then
-            If sheetSpillState = False Then
-                AreaHasSpill = False
-                Exit Function
-            End If
-        End If
-
-        Dim fArea As Range
-        For Each fArea In sheetFormulas.Areas
-            Dim areaSpillState As Variant
-            areaSpillState = False
-            On Error Resume Next
-            areaSpillState = fArea.HasSpill
-            On Error GoTo ErrHandler
-
-            If IsNull(areaSpillState) Or (areaSpillState = True) Then
-                Dim fCell As Range
-                For Each fCell In fArea.Cells
-                    Dim isSpill As Boolean: isSpill = False
-                    On Error Resume Next
-                    isSpill = fCell.HasSpill
-                    On Error GoTo ErrHandler
-
-                    If isSpill Then
-                        Dim spRange As Range
-                        On Error Resume Next
-                        Set spRange = fCell.SpillingToRange
-                        On Error GoTo ErrHandler
-
-                        If Not spRange Is Nothing Then
-                            If Not Application.Intersect(targetArea, spRange) Is Nothing Then
-                                AreaHasSpill = True
-                                Exit Function
-                            End If
-                        End If
-                    End If
-                Next fCell
-            End If
-        Next fArea
-    End If
+    Dim hasSpill As Boolean
+    CollectIntersectingSpills targetArea, True, hasSpill
+    AreaHasSpill = hasSpill
 
 CleanExit:
     Exit Function
 ErrHandler:
     Infra_Error.HandleError "AreaHasSpill", Err
     Resume CleanExit
+End Function
+
+Private Function CollectIntersectingSpills( _
+    ByVal targetArea As Range, _
+    ByVal stopOnFirst As Boolean, _
+    ByRef outHasSpill As Boolean, _
+    Optional ByVal precomputedSheetFormulas As Range = Nothing) As Range
+
+    outHasSpill = False
+    If targetArea Is Nothing Then Exit Function
+
+    If stopOnFirst Then
+        Dim hasSpillVal As Variant
+        On Error Resume Next
+        hasSpillVal = targetArea.HasSpill
+        On Error GoTo 0
+        If IsNull(hasSpillVal) Or (hasSpillVal = True) Then
+            outHasSpill = True
+            Exit Function
+        End If
+    End If
+
+    Dim sheetFormulas As Range
+    If Not precomputedSheetFormulas Is Nothing Then
+        Set sheetFormulas = precomputedSheetFormulas
+    Else
+        On Error Resume Next
+        Set sheetFormulas = targetArea.Worksheet.UsedRange.SpecialCells(xlCellTypeFormulas)
+        On Error GoTo 0
+    End If
+    If sheetFormulas Is Nothing Then Exit Function
+
+    Dim sheetSpillState As Variant
+    sheetSpillState = False
+    On Error Resume Next
+    sheetSpillState = sheetFormulas.HasSpill
+    On Error GoTo 0
+
+    ' Fast short-circuit: 1 COM check skips scanning thousands of non-spill formula cells
+    If Not IsNull(sheetSpillState) Then
+        If sheetSpillState = False Then Exit Function
+    End If
+
+    Dim fArea As Range
+    For Each fArea In sheetFormulas.Areas
+        Dim areaSpillState As Variant
+        areaSpillState = False
+        On Error Resume Next
+        areaSpillState = fArea.HasSpill
+        On Error GoTo 0
+
+        If IsNull(areaSpillState) Or (areaSpillState = True) Then
+            Dim fCell As Range
+            For Each fCell In fArea.Cells
+                Dim isSpill As Boolean: isSpill = False
+                On Error Resume Next
+                isSpill = fCell.HasSpill
+                On Error GoTo 0
+
+                If isSpill Then
+                    Dim spRange As Range
+                    On Error Resume Next
+                    Set spRange = fCell.SpillingToRange
+                    On Error GoTo 0
+
+                    If Not spRange Is Nothing Then
+                        If Not Application.Intersect(targetArea, spRange) Is Nothing Then
+                            outHasSpill = True
+                            If stopOnFirst Then Exit Function
+                            If CollectIntersectingSpills Is Nothing Then
+                                Set CollectIntersectingSpills = spRange
+                            Else
+                                Set CollectIntersectingSpills = Application.Union(CollectIntersectingSpills, spRange)
+                            End If
+                        End If
+                    End If
+                End If
+            Next fCell
+        End If
+    Next fArea
 End Function
 
 Public Sub WaitForCalculation()
@@ -462,94 +481,53 @@ Public Function ResolveSpillExpandedRange(ByVal sourceRange As Range) As Range
         End If
     End If
 
-    ' 2. Expand for dynamic array spill ranges intersecting the selection
-    Dim formulaCount As Long
+    ' 2. Expand for dynamic array spill ranges intersecting the selection in a single pass
     Dim sheetFormulas As Range
     On Error Resume Next
     Set sheetFormulas = ws.UsedRange.SpecialCells(xlCellTypeFormulas)
-    If Not sheetFormulas Is Nothing Then
-        formulaCount = sheetFormulas.Cells.CountLarge
-    End If
     On Error GoTo ErrHandler
 
-    If AreaHasSpill(scanRange) Then
-        Dim processedSpills As Range
-        
-        If formulaCount > 0 Then
-            ' Scan formula cells on the sheet for spill ranges intersecting scanRange
-            Dim formulaArea As Range
-            For Each formulaArea In sheetFormulas.Areas
-                Dim areaSpill As Variant
-                areaSpill = False
-                On Error Resume Next
-                areaSpill = formulaArea.HasSpill
-                On Error GoTo ErrHandler
-                
-                ' Only scan this area if it contains at least one spill parent/cell
-                If IsNull(areaSpill) Or (areaSpill = True) Then
-                    Dim fCell As Range
-                    For Each fCell In formulaArea.Cells
-                        Dim isSpill As Boolean
-                        isSpill = False
-                        On Error Resume Next
-                        isSpill = fCell.HasSpill
-                        On Error GoTo ErrHandler
-                        
-                        If isSpill Then
-                            Dim spRange As Range
-                            On Error Resume Next
-                            Set spRange = fCell.SpillingToRange
-                            On Error GoTo ErrHandler
-                            
-                            If Not spRange Is Nothing Then
-                                ' Check if this spill range intersects our scanRange
-                                If Not Application.Intersect(scanRange, spRange) Is Nothing Then
-                                    Set expanded = Application.Union(expanded, spRange)
-                                End If
-                            End If
-                        End If
-                    Next fCell
-                End If
-            Next formulaArea
-        Else
-            ' Default path: Scan each cell in scanRange
-            For Each cell In scanRange.Cells
-                Dim shouldCheck As Boolean
-                shouldCheck = True
-                
-                If Not processedSpills Is Nothing Then
-                    If Not Application.Intersect(cell, processedSpills) Is Nothing Then
-                        shouldCheck = False
-                    End If
-                End If
-                
-                If shouldCheck Then
-                    Dim spillParentCell As Range
-                    On Error Resume Next
-                    Set spillParentCell = cell.SpillParent
-                    If spillParentCell Is Nothing Then
-                        If cell.HasSpill Then Set spillParentCell = cell
-                    End If
-                    On Error GoTo ErrHandler
-                    
-                    If Not spillParentCell Is Nothing Then
-                        Dim spillRange As Range
-                        On Error Resume Next
-                        Set spillRange = spillParentCell.SpillingToRange
-                        On Error GoTo ErrHandler
-                        
-                        If Not spillRange Is Nothing Then
-                            Set expanded = Application.Union(expanded, spillRange)
-                            If processedSpills Is Nothing Then
-                                Set processedSpills = spillRange
-                            Else
-                                Set processedSpills = Application.Union(processedSpills, spillRange)
-                            End If
-                        End If
-                    End If
-                End If
-            Next cell
+    Dim hasAnySpill As Boolean
+    If Not sheetFormulas Is Nothing Then
+        Dim spillUnion As Range
+        Set spillUnion = CollectIntersectingSpills(scanRange, False, hasAnySpill, sheetFormulas)
+        If Not spillUnion Is Nothing Then
+            Set expanded = Application.Union(expanded, spillUnion)
         End If
+    ElseIf AreaHasSpill(scanRange) Then
+        Dim processedSpills As Range
+        For Each cell In scanRange.Cells
+            Dim shouldCheck As Boolean
+            shouldCheck = True
+            If Not processedSpills Is Nothing Then
+                If Not Application.Intersect(cell, processedSpills) Is Nothing Then
+                    shouldCheck = False
+                End If
+            End If
+            If shouldCheck Then
+                Dim spillParentCell As Range
+                On Error Resume Next
+                Set spillParentCell = cell.SpillParent
+                If spillParentCell Is Nothing Then
+                    If cell.HasSpill Then Set spillParentCell = cell
+                End If
+                On Error GoTo ErrHandler
+                If Not spillParentCell Is Nothing Then
+                    Dim spillRange As Range
+                    On Error Resume Next
+                    Set spillRange = spillParentCell.SpillingToRange
+                    On Error GoTo ErrHandler
+                    If Not spillRange Is Nothing Then
+                        Set expanded = Application.Union(expanded, spillRange)
+                        If processedSpills Is Nothing Then
+                            Set processedSpills = spillRange
+                        Else
+                            Set processedSpills = Application.Union(processedSpills, spillRange)
+                        End If
+                    End If
+                End If
+            End If
+        Next cell
     End If
 
     Set ResolveSpillExpandedRange = expanded

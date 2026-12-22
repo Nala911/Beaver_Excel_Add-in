@@ -237,3 +237,145 @@ ErrHandler:
     Infra_Error.HandleError "Test_FormulaTracer_MultiLevelTreeAndCircularAndHighlight", Err
     Resume CleanExit
 End Sub
+
+Public Sub Test_FormulaParser_BatchAndColCache()
+    Dim tracker As Object: Set tracker = Infra_Error.Track("Test_FormulaParser_BatchAndColCache")
+    On Error GoTo ErrHandler
+
+    ' Verify column cache across boundary columns
+    Test_Runner.AssertEqual Infra_FormulaParser.ColNumberToLetters(1), "A", "Col 1 should be A"
+    Test_Runner.AssertEqual Infra_FormulaParser.ColNumberToLetters(27), "AA", "Col 27 should be AA"
+    Test_Runner.AssertEqual Infra_FormulaParser.ColNumberToLetters(16384), "XFD", "Col 16384 should be XFD"
+    Test_Runner.AssertEqual Infra_FormulaParser.ColNumberToLetters(16384), "XFD", "Cached Col 16384 should match XFD"
+
+    ' Verify ParseFormulaAreaBatch on mixed 2x2 array (formulas + values + blank)
+    Dim arr(1 To 2, 1 To 2) As Variant
+    arr(1, 1) = "=B2+B3"
+    arr(1, 2) = 42
+    arr(2, 1) = Empty
+    arr(2, 2) = "=SUM(C1:C5)"
+
+    Dim outCount As Long
+    Dim entries As Variant
+    entries = Infra_FormulaParser.ParseFormulaAreaBatch(arr, "SheetA", 10, 5, Nothing, 100, outCount)
+
+    Test_Runner.AssertEqual outCount, 2, "Batch parser should extract exactly 2 formula cells"
+    Test_Runner.AssertEqual CLng(entries(1)(0)), 10, "First formula row should be 10"
+    Test_Runner.AssertEqual CLng(entries(1)(1)), 5, "First formula col should be 5"
+    Test_Runner.AssertEqual CStr(entries(1)(2)), "E10", "First formula address should be E10"
+    Test_Runner.AssertEqual entries(1)(4).Count, 2, "First formula should parse 2 precedents (B2, B3)"
+
+    Test_Runner.AssertEqual CStr(entries(2)(2)), "F11", "Second formula address should be F11"
+    Test_Runner.AssertEqual entries(2)(4).Count, 1, "Second formula should parse 1 precedent range (C1:C5)"
+
+CleanExit:
+    Exit Sub
+ErrHandler:
+    Infra_Error.HandleError "Test_FormulaParser_BatchAndColCache", Err
+    Resume CleanExit
+End Sub
+
+Public Sub Test_DependencyIndex_LazyLookupAnd3DAndNamedRange()
+    Dim tracker As Object: Set tracker = Infra_Error.Track("Test_DependencyIndex_LazyLookupAnd3DAndNamedRange")
+    On Error GoTo ErrHandler
+
+    Dim wb As Workbook: Set wb = Workbooks.Add
+    Dim wsJan As Worksheet: Set wsJan = wb.Worksheets(1): wsJan.Name = "Jan"
+    Dim wsFeb As Worksheet: Set wsFeb = wb.Worksheets.Add(After:=wsJan): wsFeb.Name = "Feb"
+    Dim wsMar As Worksheet: Set wsMar = wb.Worksheets.Add(After:=wsFeb): wsMar.Name = "Mar"
+    Dim wsSum As Worksheet: Set wsSum = wb.Worksheets.Add(After:=wsMar): wsSum.Name = "Summary"
+
+    wsFeb.Range("C5").Value2 = 250
+    wb.Names.Add Name:="FebRate", RefersTo:="=Feb!$C$5"
+    wsSum.Range("B2").Formula2 = "=SUM(Jan:Mar!C5)"
+    wsSum.Range("B3").Formula2 = "=FebRate*2"
+    wsSum.Range("B4").Formula2 = "=Feb!C5"
+
+    Dim idx As New Infra_DependencyIndex
+    idx.BuildIndex wb, True
+
+    Test_Runner.AssertEqual idx.IndexedFormulaCount, 3&, "Lazy index should count 3 formula cells"
+
+    ' Lazy GetFormulaEntry on demand
+    Dim entryB2 As Variant
+    entryB2 = idx.GetFormulaEntry("Summary", 2, 2)
+    Test_Runner.AssertTrue Not IsEmpty(entryB2), "Lazy GetFormulaEntry should resolve Summary!B2"
+    Test_Runner.AssertEqual CStr(entryB2(3)), "B2", "Entry address should be B2"
+
+    ' Dependent query must catch 3D span (=SUM(Jan:Mar!C5)), Named Range (=FebRate*2), and trailing single-cell ref (=Feb!C5)
+    Dim deps As Collection
+    Set deps = idx.GetDirectDependentEntries("Feb", 5, 3, 5, 3)
+    Test_Runner.AssertEqual deps.Count, 3&, "Feb!C5 should have 3 dependents (3D span B2 + Named Range B3 + trailing ref B4)"
+
+CleanExit:
+    On Error Resume Next
+    If Not wb Is Nothing Then wb.Close SaveChanges:=False
+    On Error GoTo 0
+    Exit Sub
+ErrHandler:
+    Infra_Error.HandleError "Test_DependencyIndex_LazyLookupAnd3DAndNamedRange", Err
+    Resume CleanExit
+End Sub
+
+Public Sub Test_DependencyIndex_HeavyWorkbookAndFanOutCap()
+    Dim tracker As Object: Set tracker = Infra_Error.Track("Test_DependencyIndex_HeavyWorkbookAndFanOutCap")
+    On Error GoTo ErrHandler
+
+    Dim wb As Workbook: Set wb = Workbooks.Add
+    Dim wsLedger As Worksheet: Set wsLedger = wb.Worksheets(1): wsLedger.Name = "Ledger"
+    Dim wsProj As Worksheet: Set wsProj = wb.Worksheets.Add(After:=wsLedger): wsProj.Name = "Projection"
+    Dim wsLocal As Worksheet: Set wsLocal = wb.Worksheets.Add(After:=wsProj): wsLocal.Name = "Summary"
+
+    ' Seed Ledger data and 2,500 cross-sheet SUMIFS formulas referencing Ledger!B2:B50
+    wsLedger.Range("A1:A50").Value2 = "Rev"
+    wsLedger.Range("B1:B50").Value2 = 100
+    wsLedger.Range("C5").Formula2 = "=B5*2"
+
+    Dim fGrid(1 To 500, 1 To 5) As Variant
+    Dim r As Long, c As Long
+    For r = 1 To 500
+        For c = 1 To 5
+            fGrid(r, c) = "=SUMIFS(Ledger!$B$1:$B$50,Ledger!$A$1:$A$50,""Rev"")+" & CStr(r + c)
+        Next c
+    Next r
+    wsProj.Range("A1:E500").Formula2 = fGrid
+
+    ' Same-sheet and cross-sheet chain on Summary
+    wsLocal.Range("B2").Value2 = 50
+    wsLocal.Range("B3").Formula2 = "=B2*3"
+    wsLocal.Range("B4").Formula2 = "=SUM(B2:B3)"
+
+    Dim tStart As Double: tStart = Timer
+    Dim tracer As New Infra_FormulaTracer
+    Dim rootNode As TraceTreeNode
+    Set rootNode = tracer.StartTrace(wb, wsLedger.Range("B5"), "BOTH", True, 1)
+    Dim elapsed As Double: elapsed = Timer - tStart
+    If elapsed < 0# Then elapsed = elapsed + 86400#
+
+    Test_Runner.AssertTrue Not rootNode Is Nothing, "Heavy fan-out root trace should succeed"
+    Test_Runner.AssertTrue elapsed < 5#, "Heavy 2,500-formula trace should finish quickly (< 5s), got " & Format$(elapsed, "0.00") & "s"
+    Test_Runner.AssertTrue rootNode.Children.Count >= 2, "Unified BOTH trace should create SOURCES and USED BY groups"
+
+    ' USED BY should cap cleanly at 200 items + 1 INFO node (201 children)
+    Dim grpUsedBy As TraceTreeNode
+    Set grpUsedBy = rootNode.Children(2)
+    Test_Runner.AssertEqual grpUsedBy.Children.Count, 201&, "USED BY should cap at 200 dependents plus 1 INFO summary node"
+    Test_Runner.AssertEqual grpUsedBy.Children(201).NodeKind, "INFO", "Last child on capped fan-out should be INFO node"
+
+    ' Same-sheet native Dependent check on Summary!B2 must find B3 and B4
+    Dim idx As New Infra_DependencyIndex
+    idx.BuildIndex wb, True
+    Test_Runner.AssertTrue idx.HasDirectDependent("Summary", 2, 2, 2, 2), "HasDirectDependent should detect same-sheet dependents on Summary!B2"
+    Dim localDeps As Collection
+    Set localDeps = idx.GetDirectDependentEntries("Summary", 2, 2, 2, 2)
+    Test_Runner.AssertEqual localDeps.Count, 2&, "Summary!B2 should have 2 same-sheet dependents (B3, B4)"
+
+CleanExit:
+    On Error Resume Next
+    If Not wb Is Nothing Then wb.Close SaveChanges:=False
+    On Error GoTo 0
+    Exit Sub
+ErrHandler:
+    Infra_Error.HandleError "Test_DependencyIndex_HeavyWorkbookAndFanOutCap", Err
+    Resume CleanExit
+End Sub

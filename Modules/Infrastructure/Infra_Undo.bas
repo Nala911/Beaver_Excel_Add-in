@@ -153,7 +153,7 @@ Public Function SaveState(ByVal Target As Range, ByVal ActionName As String, Opt
                         Dim cellForm As Variant
                         cellForm = formulas(r, col)
                         If VarType(cellForm) = vbString Then
-                            If Left$(cellForm, 1) = "=" And InStr(1, cellForm, "[", vbTextCompare) > 0 Then
+                            If Left$(cellForm, 1) = "=" And InStr(1, cellForm, "[", vbBinaryCompare) > 0 Then
                                 formulas(r, col) = "__BEAVER_UNDO_FORMULA_PREFIX__" & cellForm
                             End If
                         End If
@@ -162,7 +162,7 @@ Public Function SaveState(ByVal Target As Range, ByVal ActionName As String, Opt
                 undoSh.Range(area.Address).Formula2 = formulas
             Else
                 If VarType(formulas) = vbString Then
-                    If Left$(formulas, 1) = "=" And InStr(1, formulas, "[", vbTextCompare) > 0 Then
+                    If Left$(formulas, 1) = "=" And InStr(1, formulas, "[", vbBinaryCompare) > 0 Then
                         formulas = "__BEAVER_UNDO_FORMULA_PREFIX__" & formulas
                     End If
                 End If
@@ -216,7 +216,7 @@ Public Function SaveState(ByVal Target As Range, ByVal ActionName As String, Opt
                 hasUndoExt = False
                 
                 If formulaCells.Cells.CountLarge = 1 Then
-                    If InStr(1, formulaCells.Formula2, "[", vbTextCompare) > 0 Then
+                    If InStr(1, formulaCells.Formula2, "[", vbBinaryCompare) > 0 Then
                         If IsActualExternalLink(formulaCells.Formula2) Then
                             extCells.Add formulaCells
                             hasUndoExt = True
@@ -620,19 +620,19 @@ Private Function IsActualExternalLink(ByVal formulaText As String) As Boolean
     Dim closePos As Long
     Dim innerText As String
     
-    openPos = InStr(1, formulaText, "[", vbTextCompare)
+    openPos = InStr(1, formulaText, "[", vbBinaryCompare)
     Do While openPos > 0
-        closePos = InStr(openPos + 1, formulaText, "]", vbTextCompare)
+        closePos = InStr(openPos + 1, formulaText, "]", vbBinaryCompare)
         If closePos > openPos Then
             innerText = Mid$(formulaText, openPos + 1, closePos - openPos - 1)
             ' Check if it looks like a workbook filename (contains file extension .xls...)
             ' or is followed by ! (which indicates an external sheet reference like [Book1]Sheet1!)
-            If InStr(1, innerText, ".xl", vbTextCompare) > 0 Or InStr(closePos + 1, formulaText, "!", vbTextCompare) = closePos + 1 Then
+            If InStr(1, innerText, ".xl", vbTextCompare) > 0 Or InStr(closePos + 1, formulaText, "!", vbBinaryCompare) = closePos + 1 Then
                 IsActualExternalLink = True
                 Exit Function
             End If
         End If
-        openPos = InStr(openPos + 1, formulaText, "[", vbTextCompare)
+        openPos = InStr(openPos + 1, formulaText, "[", vbBinaryCompare)
     Loop
     IsActualExternalLink = False
 End Function

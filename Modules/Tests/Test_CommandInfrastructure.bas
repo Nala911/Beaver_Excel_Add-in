@@ -223,3 +223,27 @@ ErrHandler:
     Resume CleanExit
 End Sub
 
+Public Sub Test_ErrorCapture_LastErrorReport()
+    Dim tracker As Object: Set tracker = Infra_Error.Track("Test_ErrorCapture_LastErrorReport")
+    On Error GoTo ErrHandler
+
+    Infra_Error.ClearLastError
+    On Error Resume Next
+    Err.Raise 1004, "TestSource", "Simulated test failure"
+    Infra_Error.HandleErrorDetailed "Test_ErrorCapture_LastErrorReport", Err, Nothing, Infra_Error.CATEGORY_TEST, Infra_Error.SEVERITY_WARNING
+    Err.Clear
+    On Error GoTo ErrHandler
+
+    AssertEqual Infra_Error.LastErrorNumber, 1004&, "LastErrorNumber should capture Err.Number"
+    AssertEqual Infra_Error.LastErrorDescription, "Simulated test failure", "LastErrorDescription should capture Err.Description"
+    AssertTrue InStr(1, Infra_Error.LastErrorReport, "Error Number: 1004", vbBinaryCompare) > 0, "LastErrorReport should contain formatted error number"
+    AssertTrue InStr(1, Infra_Error.LastErrorReport, "Path (Breadcrumbs):", vbBinaryCompare) > 0, "LastErrorReport should contain breadcrumbs"
+    Infra_Error.ClearLastError
+
+CleanExit:
+    Exit Sub
+ErrHandler:
+    Infra_Error.HandleError "Test_ErrorCapture_LastErrorReport", Err
+    Resume CleanExit
+End Sub
+

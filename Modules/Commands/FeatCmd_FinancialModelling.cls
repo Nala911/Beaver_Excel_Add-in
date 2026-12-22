@@ -184,7 +184,7 @@ Private Function FormatFormulasInArea(ByVal formulaCells As Range) As Long
                 
                 If formulaText <> vbNullString Then
                     cellAddr = Infra_CommandSupport.GetA1Address(area.Row, area.Column)
-                    If InStr(1, formulaText, "[", vbTextCompare) > 0 Then
+                    If InStr(1, formulaText, "[", vbBinaryCompare) > 0 Then
                         ' External Reference
                         Set redUnion = Infra_CommandSupport.AccumulateUnion(redUnion, parentSheet, redAddrList, cellAddr, False, flushed)
                         If flushed Then
@@ -195,7 +195,7 @@ Private Function FormatFormulasInArea(ByVal formulaCells As Range) As Long
                                 redFlushes = 0
                             End If
                         End If
-                    ElseIf InStr(1, formulaText, "!", vbTextCompare) > 0 Then
+                    ElseIf InStr(1, formulaText, "!", vbBinaryCompare) > 0 Then
                         ' Internal Worksheet Reference
                         Set greenUnion = Infra_CommandSupport.AccumulateUnion(greenUnion, parentSheet, greenAddrList, cellAddr, False, flushed)
                         If flushed Then
@@ -246,7 +246,7 @@ Private Function FormatFormulasInArea(ByVal formulaCells As Range) As Long
                         If fText <> vbNullString Then
                             cellAddr = Infra_CommandSupport.GetA1Address(area.Row + r - 1, area.Column + c - 1)
                             
-                            If InStr(1, fText, "[", vbTextCompare) > 0 Then
+                            If InStr(1, fText, "[", vbBinaryCompare) > 0 Then
                                 Set redUnion = Infra_CommandSupport.AccumulateUnion(redUnion, parentSheet, redAddrList, cellAddr, False, flushed)
                                 If flushed Then
                                     redFlushes = redFlushes + 1
@@ -256,7 +256,7 @@ Private Function FormatFormulasInArea(ByVal formulaCells As Range) As Long
                                         redFlushes = 0
                                     End If
                                 End If
-                            ElseIf InStr(1, fText, "!", vbTextCompare) > 0 Then
+                            ElseIf InStr(1, fText, "!", vbBinaryCompare) > 0 Then
                                 Set greenUnion = Infra_CommandSupport.AccumulateUnion(greenUnion, parentSheet, greenAddrList, cellAddr, False, flushed)
                                 If flushed Then
                                     greenFlushes = greenFlushes + 1
