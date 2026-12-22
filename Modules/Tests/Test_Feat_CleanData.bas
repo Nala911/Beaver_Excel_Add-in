@@ -791,3 +791,65 @@ ErrHandler:
     Infra_Error.HandleError "Test_UnmergeFill_SingleMultiCellMerge_And_NoMerges", Err
     Resume CleanExit
 End Sub
+
+Public Sub Test_ForceNumber_MixedFormats_And_FastUndo()
+    Dim tracker As Object: Set tracker = Infra_Error.Track("Test_ForceNumber_MixedFormats_And_FastUndo")
+    Dim guard As New Infra_AppStateGuard
+    On Error GoTo ErrHandler
+
+    Dim wb As Workbook: Set wb = Workbooks.Add
+    Dim ws As Worksheet: Set ws = wb.Worksheets(1)
+
+    Dim vals(1 To 201, 1 To 3) As Variant
+    vals(1, 1) = "Amount"
+    vals(1, 2) = "Label"
+    vals(1, 3) = "Formatted"
+    Dim r As Long
+    For r = 2 To 201
+        vals(r, 1) = "1234.50"
+        vals(r, 2) = "  Revenue Item  "
+        vals(r, 3) = "Rs. 99.50"
+    Next r
+
+    ws.Range("A1:C1").NumberFormat = "General"
+    ws.Range("A2:B201").NumberFormat = "@"
+    ws.Range("C2:C201").NumberFormat = "0.00"
+    ws.Range("A1:C201").Value2 = vals
+
+    AppContainer.Initialize Infra_Config, Infra_Error, ExcelContextProvider
+    ws.Range("A1:C201").Select
+
+    Dim startedAt As Double: startedAt = Timer
+    AppContainer.ExecuteEntryPoint "UI_Ribbon.Ribbon_OnForceNumber", "ForceNumber", "Ribbon"
+    Dim elapsed As Double: elapsed = Infra_Diagnostics.TimerElapsedSeconds(startedAt)
+
+    Test_Runner.AssertTrue elapsed < 1#, "Mixed-format ForceNumber (600 cells) should finish in <1s (elapsed=" & Format$(elapsed, "0.000") & "s)"
+    Test_Runner.AssertEqual ws.Range("A1").Value2, "Amount", "Header A1 should remain unchanged"
+    Test_Runner.AssertEqual ws.Range("A1").NumberFormat, "General", "Header A1 format should remain General"
+    Test_Runner.AssertEqual VarType(ws.Range("A2").Value2), vbDouble, "A2 should convert to Double"
+    Test_Runner.AssertEqual ws.Range("A2").Value2, 1234.5, "A2 value should be 1234.5"
+    Test_Runner.AssertEqual ws.Range("A201").NumberFormat, "General", "A201 format should change from @ to General"
+    Test_Runner.AssertEqual VarType(ws.Range("B2").Value2), vbString, "Non-numeric B2 should remain text"
+    Test_Runner.AssertEqual ws.Range("B2").NumberFormat, "@", "Unconverted B2 should keep @ format"
+    Test_Runner.AssertEqual VarType(ws.Range("C201").Value2), vbDouble, "C201 should convert to Double"
+    Test_Runner.AssertEqual ws.Range("C201").NumberFormat, "0.00", "C201 non-text numeric format 0.00 should be preserved"
+
+    Infra_Undo.RegisterPendingUndo
+    Infra_Undo.PerformUndo
+
+    Test_Runner.AssertEqual VarType(ws.Range("A2").Value2), vbString, "A2 should revert to String after Undo"
+    Test_Runner.AssertEqual ws.Range("A2").Value2, "1234.50", "A2 text should be restored after Undo"
+    Test_Runner.AssertEqual ws.Range("A201").NumberFormat, "@", "A201 @ format should be restored after Undo"
+    Test_Runner.AssertEqual ws.Range("C201").NumberFormat, "0.00", "C201 0.00 format should be restored after Undo"
+
+    wb.Close SaveChanges:=False
+
+CleanExit:
+    Exit Sub
+ErrHandler:
+    On Error Resume Next
+    If Not wb Is Nothing Then wb.Close SaveChanges:=False
+    On Error GoTo 0
+    Infra_Error.HandleError "Test_ForceNumber_MixedFormats_And_FastUndo", Err
+    Resume CleanExit
+End Sub

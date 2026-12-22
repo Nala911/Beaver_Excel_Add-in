@@ -1030,7 +1030,9 @@ End Sub
 Public Function ProcessRangeUnified( _
     ByVal targetRange As Range, _
     ByVal transformer As ICellTransformer, _
-    Optional ByVal valueTypes As Long = 3) As Long ' 3 = xlTextValues Or xlNumbers
+    Optional ByVal valueTypes As Long = 3, _
+    Optional ByVal needsFormats As Boolean = True, _
+    Optional ByVal precomputedTargetCells As Range = Nothing) As Long ' 3 = xlTextValues Or xlNumbers
     
     Dim tracker As Object: Set tracker = Infra_Error.Track("ProcessRangeUnified")
     On Error GoTo ErrHandler
@@ -1038,51 +1040,57 @@ Public Function ProcessRangeUnified( _
     If targetRange Is Nothing Then GoTo CleanExit
     If transformer Is Nothing Then GoTo CleanExit
 
-    ' Intersect with UsedRange to prevent scanning millions of cells
     Dim safeRange As Range
-    Set safeRange = GetSafeProcessingRange(targetRange, 100000, False)
-    If safeRange Is Nothing Then GoTo CleanExit
-
     Dim targetCells As Range
-    If safeRange.CountLarge = 1 Then
-        If Not safeRange.HasFormula Then
-            Dim vt As Integer
-            vt = VarType(safeRange.Value)
-            ' Check if matches expected types
-            Dim matchesType As Boolean
-            matchesType = False
-            If (valueTypes And xlTextValues) And (vt = vbString) Then matchesType = True
-            If (valueTypes And xlNumbers) And (vt = vbDouble Or vt = vbSingle Or vt = vbInteger Or vt = vbLong Or vt = vbDate) Then matchesType = True
-            
-            If matchesType Then Set targetCells = safeRange
-        End If
+    If Not precomputedTargetCells Is Nothing Then
+        Set safeRange = targetRange
+        Set targetCells = precomputedTargetCells
     Else
-        On Error Resume Next
-        Set targetCells = safeRange.SpecialCells(xlCellTypeConstants, valueTypes)
-        On Error GoTo ErrHandler
+        ' Intersect with UsedRange to prevent scanning millions of cells
+        Set safeRange = GetSafeProcessingRange(targetRange, 100000, False)
+        If safeRange Is Nothing Then GoTo CleanExit
+
+        If safeRange.CountLarge = 1 Then
+            If Not safeRange.HasFormula Then
+                Dim vt As Integer
+                vt = VarType(safeRange.Value)
+                Dim matchesType As Boolean
+                matchesType = False
+                If (valueTypes And xlTextValues) And (vt = vbString) Then matchesType = True
+                If (valueTypes And xlNumbers) And (vt = vbDouble Or vt = vbSingle Or vt = vbInteger Or vt = vbLong Or vt = vbDate) Then matchesType = True
+                If matchesType Then Set targetCells = safeRange
+            End If
+        Else
+            On Error Resume Next
+            Set targetCells = safeRange.SpecialCells(xlCellTypeConstants, valueTypes)
+            On Error GoTo ErrHandler
+        End If
     End If
 
     If targetCells Is Nothing Then GoTo CleanExit
 
-    ' Pre-fetch and cache column formats only when the range has mixed formats
+    ' Pre-fetch and cache column formats only when the transformer needs formats and the range has mixed formats
     Dim colFormatCache As Object
-
-    Dim safeFmt As Variant
-    safeFmt = safeRange.NumberFormat
-    If IsNull(safeFmt) Then
-        Set colFormatCache = CreateObject("Scripting.Dictionary")
-        Dim colIdx As Long
-        For colIdx = safeRange.Column To safeRange.Column + safeRange.Columns.Count - 1
-            Dim colFmt As Variant
-            On Error Resume Next
-            colFmt = safeRange.Worksheet.Columns(colIdx).NumberFormat
-            On Error GoTo 0
-            If IsNull(colFmt) Then
-                colFormatCache(colIdx) = "__MIXED__"
-            Else
-                colFormatCache(colIdx) = CStr(colFmt)
-            End If
-        Next colIdx
+    If needsFormats Then
+        Dim safeFmt As Variant
+        safeFmt = safeRange.NumberFormat
+        If IsNull(safeFmt) Then
+            Set colFormatCache = CreateObject("Scripting.Dictionary")
+            Dim colIdx As Long
+            For colIdx = safeRange.Column To safeRange.Column + safeRange.Columns.Count - 1
+                Dim colFmt As Variant
+                On Error Resume Next
+                colFmt = safeRange.Worksheet.Columns(colIdx).NumberFormat
+                On Error GoTo 0
+                If IsNull(colFmt) Then
+                    colFormatCache(colIdx) = "__MIXED__"
+                ElseIf VarType(colFmt) = vbString Then
+                    colFormatCache(colIdx) = CStr(colFmt)
+                Else
+                    colFormatCache(colIdx) = "__MIXED__"
+                End If
+            Next colIdx
+        End If
     End If
 
     Dim changeCount As Long
@@ -1097,17 +1105,27 @@ Public Function ProcessRangeUnified( _
             Dim oldVal As Variant, newVal As Variant
             Dim oldFormat As String, newFormat As String
             oldVal = chunkRange.Value
-            oldFormat = chunkRange.NumberFormat
+            If needsFormats Then
+                Dim singleFmt As Variant
+                singleFmt = chunkRange.NumberFormat
+                If VarType(singleFmt) = vbString Then
+                    oldFormat = CStr(singleFmt)
+                Else
+                    oldFormat = "__MIXED__"
+                End If
+            Else
+                oldFormat = "__SKIP_FORMAT__"
+            End If
             
             If transformer.TransformCell(oldVal, oldFormat, newVal, newFormat) Then
-                If newFormat <> vbNullString And newFormat <> oldFormat Then
+                If needsFormats And newFormat <> vbNullString And newFormat <> oldFormat Then
                     chunkRange.NumberFormat = newFormat
                 End If
                 chunkRange.Value = newVal
                 changeCount = changeCount + 1
             End If
         Else
-            changeCount = changeCount + ProcessChunkArea(chunkRange, transformer, colFormatCache)
+            changeCount = changeCount + ProcessChunkArea(chunkRange, transformer, colFormatCache, needsFormats)
         End If
         
         If Not Infra_Progress.YieldIfDue() Then Exit For
@@ -1123,14 +1141,18 @@ ErrHandler:
     Resume CleanExit
 End Function
 
-Private Function ProcessChunkArea(ByVal area As Range, ByVal transformer As ICellTransformer, ByVal colFormatCache As Object) As Long
+Private Function ProcessChunkArea(ByVal area As Range, ByVal transformer As ICellTransformer, ByVal colFormatCache As Object, Optional ByVal needsFormats As Boolean = True) As Long
     Dim vals As Variant
-    Dim fmts As Variant
     vals = area.Value
-    fmts = area.NumberFormat
-    
-    Dim isFmtsArray As Boolean: isFmtsArray = IsArray(fmts)
-    Dim isFmtsNull As Boolean: isFmtsNull = IsNull(fmts)
+
+    Dim fmts As Variant
+    Dim isFmtsArray As Boolean
+    Dim isFmtsNull As Boolean
+    If needsFormats Then
+        fmts = area.NumberFormat
+        isFmtsArray = IsArray(fmts)
+        isFmtsNull = IsNull(fmts)
+    End If
     
     Dim hasChanged As Boolean
     Dim changeCount As Long
@@ -1148,45 +1170,74 @@ Private Function ProcessChunkArea(ByVal area As Range, ByVal transformer As ICel
     Dim dictRanges As Object
     Dim dictAddrLists As Object
     
-    ' Resolve column formats using the cached column formats passed from the parent range
+    ' Resolve column formats using cached parent column formats or chunk column slices
     Dim colFormats() As String
-    If isFmtsNull Then
+    If needsFormats And isFmtsNull Then
         ReDim colFormats(colMin To colMax)
         Dim colIdx As Long
         For colIdx = colMin To colMax
             Dim absCol As Long
             absCol = area.Column + colIdx - colMin
-            If colFormatCache.Exists(absCol) Then
-                colFormats(colIdx) = colFormatCache(absCol)
+            If Not colFormatCache Is Nothing Then
+                If colFormatCache.Exists(absCol) Then
+                    colFormats(colIdx) = colFormatCache(absCol)
+                Else
+                    colFormats(colIdx) = "__MIXED__"
+                End If
             Else
                 colFormats(colIdx) = "__MIXED__"
             End If
         Next colIdx
     End If
+
+    Dim areaStartRow As Long: areaStartRow = area.Row
+    Dim areaStartCol As Long: areaStartCol = area.Column
+    Dim colRowFormats() As String
+    Dim hasColRowFormats As Boolean
     
-    For r = rowMin To rowMax
-        For c = colMin To colMax
+    For c = colMin To colMax
+        hasColRowFormats = False
+
+        If needsFormats And isFmtsNull Then
+            If colFormats(c) = "__MIXED__" Then
+                ' Fast slice check: often the data chunk in this column is uniform even when the full sheet column (with header) is mixed
+                Dim sliceFmt As Variant
+                sliceFmt = area.Columns(c - colMin + 1).NumberFormat
+                If Not IsNull(sliceFmt) Then
+                    If VarType(sliceFmt) = vbString Then colFormats(c) = CStr(sliceFmt)
+                Else
+                    ReDim colRowFormats(rowMin To rowMax)
+                    PopulateColumnSliceFormats area.Columns(c - colMin + 1), colRowFormats, rowMin, rowMax
+                    hasColRowFormats = True
+                End If
+            End If
+        End If
+
+        Dim activeRunFmt As String
+        Dim activeRunStartRow As Long
+        Dim activeRunEndRow As Long
+        activeRunFmt = vbNullString
+        activeRunStartRow = 0
+        activeRunEndRow = 0
+        Dim colLetter As String
+        colLetter = vbNullString
+
+        For r = rowMin To rowMax
             Dim oldVal As Variant
             Dim oldFormat As String
             oldVal = vals(r, c)
             
-            If isFmtsArray Then
+            If Not needsFormats Then
+                oldFormat = "__SKIP_FORMAT__"
+            ElseIf isFmtsArray Then
                 oldFormat = CStr(fmts(r, c))
             ElseIf isFmtsNull Then
-                Dim colFmtCached As String
-                colFmtCached = colFormats(c)
-                
-                If colFmtCached <> "__MIXED__" Then
-                    oldFormat = colFmtCached
+                If colFormats(c) <> "__MIXED__" Then
+                    oldFormat = colFormats(c)
+                ElseIf hasColRowFormats Then
+                    oldFormat = colRowFormats(r)
                 Else
-                    Dim needsFormat As Boolean
-                    needsFormat = (VarType(oldVal) = vbDate)
-                    
-                    If needsFormat Then
-                        oldFormat = CStr(area.Cells(r, c).NumberFormat)
-                    Else
-                        oldFormat = "__MIXED__"
-                    End If
+                    oldFormat = "__MIXED__"
                 End If
             Else
                 oldFormat = CStr(fmts)
@@ -1200,52 +1251,55 @@ Private Function ProcessChunkArea(ByVal area As Range, ByVal transformer As ICel
                 changeCount = changeCount + 1
                 hasChanged = True
                 
-                ' Resolve lazy/deferred format check if needed
-                If newFormat = "__FORCE_GENERAL_IF_TEXT__" Then
-                    Dim actualFmt As String
-                    If isFmtsArray Then
-                        actualFmt = CStr(fmts(r, c))
-                    ElseIf isFmtsNull And colFormats(c) <> "__MIXED__" Then
-                        actualFmt = colFormats(c)
-                    ElseIf Not isFmtsArray And Not isFmtsNull Then
-                        actualFmt = CStr(fmts)
-                    Else
-                        actualFmt = CStr(area.Cells(r, c).NumberFormat)
+                If needsFormats Then
+                    If newFormat = "__FORCE_GENERAL_IF_TEXT__" Then
+                        Dim actualFmt As String
+                        actualFmt = oldFormat
+                        If actualFmt = "__MIXED__" Then
+                            Dim cellFmtVar As Variant
+                            cellFmtVar = area.Cells(r, c).NumberFormat
+                            If VarType(cellFmtVar) = vbString Then actualFmt = CStr(cellFmtVar)
+                        End If
+                        
+                        If InStr(1, actualFmt, "@") > 0 Or LCase$(actualFmt) = "text" Then
+                            newFormat = "General"
+                        Else
+                            newFormat = vbNullString
+                        End If
                     End If
                     
-                    If InStr(1, actualFmt, "@") > 0 Or LCase$(actualFmt) = "text" Then
-                        newFormat = "General"
-                    Else
-                        newFormat = vbNullString
+                    If newFormat <> vbNullString And newFormat <> "__MIXED__" And (oldFormat = "__MIXED__" Or newFormat <> oldFormat) Then
+                        Dim absRow As Long
+                        absRow = areaStartRow + r - rowMin
+                        If activeRunFmt = newFormat And activeRunEndRow = absRow - 1 Then
+                            activeRunEndRow = absRow
+                        Else
+                            If activeRunFmt <> vbNullString Then
+                                If colLetter = vbNullString Then colLetter = GetColLetter(areaStartCol + c - colMin)
+                                FlushColumnFormatRun area.Parent, colLetter, activeRunStartRow, activeRunEndRow, activeRunFmt, formatChangeCount, dictRanges, dictAddrLists
+                            End If
+                            activeRunFmt = newFormat
+                            activeRunStartRow = absRow
+                            activeRunEndRow = absRow
+                        End If
+                    ElseIf activeRunFmt <> vbNullString Then
+                        If colLetter = vbNullString Then colLetter = GetColLetter(areaStartCol + c - colMin)
+                        FlushColumnFormatRun area.Parent, colLetter, activeRunStartRow, activeRunEndRow, activeRunFmt, formatChangeCount, dictRanges, dictAddrLists
+                        activeRunFmt = vbNullString
                     End If
                 End If
-                
-                If newFormat <> vbNullString And newFormat <> "__MIXED__" And (oldFormat = "__MIXED__" Or newFormat <> oldFormat) Then
-                    If formatChangeCount = 0 Then
-                        Set dictRanges = CreateObject("Scripting.Dictionary")
-                        Set dictAddrLists = CreateObject("Scripting.Dictionary")
-                    End If
-                    formatChangeCount = formatChangeCount + 1
-                    Dim cellAddr As String
-                    cellAddr = GetA1Address(area.Row + r - 1, area.Column + c - 1)
-                    
-                    Dim curUnion As Range
-                    Dim curAddrList As String
-                    If dictRanges.Exists(newFormat) Then
-                        Set curUnion = dictRanges(newFormat)
-                        curAddrList = dictAddrLists(newFormat)
-                    Else
-                        Set curUnion = Nothing
-                        curAddrList = vbNullString
-                    End If
-                    
-                    Set curUnion = AccumulateUnion(curUnion, area.Parent, curAddrList, cellAddr)
-                    Set dictRanges(newFormat) = curUnion
-                    dictAddrLists(newFormat) = curAddrList
-                End If
+            ElseIf activeRunFmt <> vbNullString Then
+                If colLetter = vbNullString Then colLetter = GetColLetter(areaStartCol + c - colMin)
+                FlushColumnFormatRun area.Parent, colLetter, activeRunStartRow, activeRunEndRow, activeRunFmt, formatChangeCount, dictRanges, dictAddrLists
+                activeRunFmt = vbNullString
             End If
-        Next c
-    Next r
+        Next r
+
+        If activeRunFmt <> vbNullString Then
+            If colLetter = vbNullString Then colLetter = GetColLetter(areaStartCol + c - colMin)
+            FlushColumnFormatRun area.Parent, colLetter, activeRunStartRow, activeRunEndRow, activeRunFmt, formatChangeCount, dictRanges, dictAddrLists
+        End If
+    Next c
     
     If hasChanged Then
         ' Apply format changes efficiently in batches grouped by format
@@ -1269,6 +1323,83 @@ Private Function ProcessChunkArea(ByVal area As Range, ByVal transformer As ICel
     
     ProcessChunkArea = changeCount
 End Function
+
+' Resolves NumberFormat values for a single column slice via binary subdivision (O(log N) COM calls instead of O(N)).
+Private Sub PopulateColumnSliceFormats(ByVal colSlice As Range, ByRef outFormats() As String, ByVal startIdx As Long, ByVal endIdx As Long)
+    Dim sliceFmt As Variant
+    sliceFmt = colSlice.NumberFormat
+    If Not IsNull(sliceFmt) Then
+        Dim resolved As String
+        If VarType(sliceFmt) = vbString Then
+            resolved = CStr(sliceFmt)
+        Else
+            resolved = "__MIXED__"
+        End If
+        Dim k As Long
+        For k = startIdx To endIdx
+            outFormats(k) = resolved
+        Next k
+        Exit Sub
+    End If
+
+    Dim cnt As Long
+    cnt = endIdx - startIdx + 1
+    If cnt > 8 Then
+        Dim midCnt As Long
+        midCnt = cnt \ 2
+        PopulateColumnSliceFormats colSlice.Resize(midCnt), outFormats, startIdx, startIdx + midCnt - 1
+        PopulateColumnSliceFormats colSlice.Offset(midCnt).Resize(cnt - midCnt), outFormats, startIdx + midCnt, endIdx
+    Else
+        Dim offsetIdx As Long
+        For offsetIdx = 1 To cnt
+            Dim cellFmt As Variant
+            cellFmt = colSlice.Cells(offsetIdx, 1).NumberFormat
+            If VarType(cellFmt) = vbString Then
+                outFormats(startIdx + offsetIdx - 1) = CStr(cellFmt)
+            Else
+                outFormats(startIdx + offsetIdx - 1) = "__MIXED__"
+            End If
+        Next offsetIdx
+    End If
+End Sub
+
+Private Sub FlushColumnFormatRun( _
+    ByVal ws As Worksheet, _
+    ByVal colLetter As String, _
+    ByVal startRow As Long, _
+    ByVal endRow As Long, _
+    ByVal fmt As String, _
+    ByRef formatChangeCount As Long, _
+    ByRef dictRanges As Object, _
+    ByRef dictAddrLists As Object)
+
+    If formatChangeCount = 0 Then
+        Set dictRanges = CreateObject("Scripting.Dictionary")
+        Set dictAddrLists = CreateObject("Scripting.Dictionary")
+    End If
+    formatChangeCount = formatChangeCount + 1
+
+    Dim runAddr As String
+    If startRow = endRow Then
+        runAddr = colLetter & startRow
+    Else
+        runAddr = colLetter & startRow & ":" & colLetter & endRow
+    End If
+
+    Dim curUnion As Range
+    Dim curAddrList As String
+    If dictRanges.Exists(fmt) Then
+        Set curUnion = dictRanges(fmt)
+        curAddrList = dictAddrLists(fmt)
+    Else
+        Set curUnion = Nothing
+        curAddrList = vbNullString
+    End If
+
+    Set curUnion = AccumulateUnion(curUnion, ws, curAddrList, runAddr)
+    Set dictRanges(fmt) = curUnion
+    dictAddrLists(fmt) = curAddrList
+End Sub
 
 ' Finds the target bottom row index (1-indexed) to fill down from a source cell.
 ' Returns 0 if no target boundary is found or if the boundary does not exceed the source cell's row.

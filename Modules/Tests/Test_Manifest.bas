@@ -33,6 +33,7 @@ Public Sub RunGeneratedTests(Optional ByVal filterPattern As String = "")
     If MatchesFilter("Test_Feat_CleanData.Test_CleanData_TrimmingAndNumericalFixing", filterPattern) Then Test_Feat_CleanData.Test_CleanData_TrimmingAndNumericalFixing
     If MatchesFilter("Test_Feat_CleanData.Test_CleanData_UserRequestedEnhancements", filterPattern) Then Test_Feat_CleanData.Test_CleanData_UserRequestedEnhancements
     If MatchesFilter("Test_Feat_CleanData.Test_ForceNumber_Execution_And_Undo", filterPattern) Then Test_Feat_CleanData.Test_ForceNumber_Execution_And_Undo
+    If MatchesFilter("Test_Feat_CleanData.Test_ForceNumber_MixedFormats_And_FastUndo", filterPattern) Then Test_Feat_CleanData.Test_ForceNumber_MixedFormats_And_FastUndo
     If MatchesFilter("Test_Feat_CleanData.Test_TryConvertToNumber_Unification", filterPattern) Then Test_Feat_CleanData.Test_TryConvertToNumber_Unification
     If MatchesFilter("Test_Feat_CleanData.Test_UnifiedHelpers_And_CleanDataDisjoint", filterPattern) Then Test_Feat_CleanData.Test_UnifiedHelpers_And_CleanDataDisjoint
     If MatchesFilter("Test_Feat_CleanData.Test_UnmergeFill_40RowsMixedAndUndo", filterPattern) Then Test_Feat_CleanData.Test_UnmergeFill_40RowsMixedAndUndo
@@ -79,12 +80,6 @@ Public Sub RunGeneratedTests(Optional ByVal filterPattern As String = "")
     If MatchesFilter("Test_Feat_HighlightData.Test_HighlightData_HardcodedValues", filterPattern) Then Test_Feat_HighlightData.Test_HighlightData_HardcodedValues
     If MatchesFilter("Test_Feat_HighlightData.Test_HighlightData_InconsistentFormulasAndDuplicates", filterPattern) Then Test_Feat_HighlightData.Test_HighlightData_InconsistentFormulasAndDuplicates
     If MatchesFilter("Test_Feat_HighlightData.Test_HighlightData_NamedRanges", filterPattern) Then Test_Feat_HighlightData.Test_HighlightData_NamedRanges
-    If MatchesFilter("Test_Feat_ModelExplorer.Test_DependencyIndex_CrossSheetAndRangeContainment", filterPattern) Then Test_Feat_ModelExplorer.Test_DependencyIndex_CrossSheetAndRangeContainment
-    If MatchesFilter("Test_Feat_ModelExplorer.Test_DependencyIndex_HeavyWorkbookAndFanOutCap", filterPattern) Then Test_Feat_ModelExplorer.Test_DependencyIndex_HeavyWorkbookAndFanOutCap
-    If MatchesFilter("Test_Feat_ModelExplorer.Test_DependencyIndex_LazyLookupAnd3DAndNamedRange", filterPattern) Then Test_Feat_ModelExplorer.Test_DependencyIndex_LazyLookupAnd3DAndNamedRange
-    If MatchesFilter("Test_Feat_ModelExplorer.Test_FormulaParser_AllReferenceTypes", filterPattern) Then Test_Feat_ModelExplorer.Test_FormulaParser_AllReferenceTypes
-    If MatchesFilter("Test_Feat_ModelExplorer.Test_FormulaParser_BatchAndColCache", filterPattern) Then Test_Feat_ModelExplorer.Test_FormulaParser_BatchAndColCache
-    If MatchesFilter("Test_Feat_ModelExplorer.Test_FormulaTracer_MultiLevelTreeAndCircularAndHighlight", filterPattern) Then Test_Feat_ModelExplorer.Test_FormulaTracer_MultiLevelTreeAndCircularAndHighlight
     If MatchesFilter("Test_Feat_ModifyData.Test_ModifyData_BulkFormattingOverride", filterPattern) Then Test_Feat_ModifyData.Test_ModifyData_BulkFormattingOverride
     If MatchesFilter("Test_Feat_ModifyData.Test_ModifyData_Casing", filterPattern) Then Test_Feat_ModifyData.Test_ModifyData_Casing
     If MatchesFilter("Test_Feat_ModifyData.Test_ModifyData_DateStandardization", filterPattern) Then Test_Feat_ModifyData.Test_ModifyData_DateStandardization
@@ -106,7 +101,6 @@ Public Sub RunGeneratedTests(Optional ByVal filterPattern As String = "")
     If MatchesFilter("Test_UI.Test_CommandResolution_NewMenus", filterPattern) Then Test_UI.Test_CommandResolution_NewMenus
     If MatchesFilter("Test_UI.Test_UdfRegistry_And_HelpCenter", filterPattern) Then Test_UI.Test_UdfRegistry_And_HelpCenter
     If MatchesFilter("Test_UI.Test_UI_ErrorDialog_LoadsAndConfigures", filterPattern) Then Test_UI.Test_UI_ErrorDialog_LoadsAndConfigures
-    If MatchesFilter("Test_UI.Test_UI_ModelExplorer_HeadlessAndReRoot", filterPattern) Then Test_UI.Test_UI_ModelExplorer_HeadlessAndReRoot
     If MatchesFilter("Test_UI.Test_UI_OptionPicker_DynamicLayout", filterPattern) Then Test_UI.Test_UI_OptionPicker_DynamicLayout
     If MatchesFilter("Test_UI.Test_UI_OptionPicker_KeyboardNavigation", filterPattern) Then Test_UI.Test_UI_OptionPicker_KeyboardNavigation
 

@@ -112,6 +112,7 @@ Public Function TryConvertToNumber(ByVal rawVal As Variant, ByRef outVal As Vari
     txt = Trim$(txt)
     
     If txt = vbNullString Then Exit Function
+    If Not HasAsciiDigit(txt) Then Exit Function
     
     ' Exclude hexadecimal/octal syntax which IsNumeric allows but are not standard numeric strings
     If Left$(txt, 2) = "&H" Or Left$(txt, 2) = "&h" Or Left$(txt, 2) = "&O" Or Left$(txt, 2) = "&o" Then
@@ -151,14 +152,14 @@ Public Function TryConvertToNumber(ByVal rawVal As Variant, ByRef outVal As Vari
         txt = Trim$(txt)
     End If
     
-    ' 5. Remove currency symbols and formatting characters
-    txt = Replace(txt, ChrW$(8377), "") ' ₹ (Indian Rupee)
-    txt = Replace(txt, "$", "")
-    txt = Replace(txt, "€", "")
-    txt = Replace(txt, "£", "")
-    txt = Replace(txt, "¥", "")
-    txt = Replace(txt, ChrW$(160), "")  ' Non-breaking space
-    txt = Replace(txt, " ", "")
+    ' 5. Remove currency symbols and formatting characters (skip Replace allocations when absent)
+    If InStr(1, txt, ChrW$(8377), vbBinaryCompare) > 0 Then txt = Replace(txt, ChrW$(8377), "") ' ₹ (Indian Rupee)
+    If InStr(1, txt, "$", vbBinaryCompare) > 0 Then txt = Replace(txt, "$", "")
+    If InStr(1, txt, "€", vbBinaryCompare) > 0 Then txt = Replace(txt, "€", "")
+    If InStr(1, txt, "£", vbBinaryCompare) > 0 Then txt = Replace(txt, "£", "")
+    If InStr(1, txt, "¥", vbBinaryCompare) > 0 Then txt = Replace(txt, "¥", "")
+    If InStr(1, txt, ChrW$(160), vbBinaryCompare) > 0 Then txt = Replace(txt, ChrW$(160), "") ' Non-breaking space
+    If InStr(1, txt, " ", vbBinaryCompare) > 0 Then txt = Replace(txt, " ", "")
 
     ' Common rupee/currency suffix (e.g. "69,927 INR")
     If Len(txt) > 3 And LCase$(Right$(txt, 3)) = "inr" Then
@@ -250,6 +251,18 @@ Private Function StripIndianGroupingCommas(ByVal txt As String) As String
     Else
         StripIndianGroupingCommas = signPrefix & cleanInt
     End If
+End Function
+
+Private Function HasAsciiDigit(ByRef text As String) As Boolean
+    Dim i As Long
+    Dim chCode As Integer
+    For i = 1 To Len(text)
+        chCode = AscW(Mid$(text, i, 1))
+        If chCode >= 48 And chCode <= 57 Then
+            HasAsciiDigit = True
+            Exit Function
+        End If
+    Next i
 End Function
 
 Private Function IsAsciiDigitsOnly(ByVal text As String) As Boolean

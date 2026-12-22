@@ -122,12 +122,6 @@ Public Function ResolveCommandName(ByVal entryMacro As String) As String
             ResolveCommandName = "BankStatementCleaner"
         Case "BTNBANKSTATEMENTCLEANER"
             ResolveCommandName = "BankStatementCleaner"
-        Case "UI_RIBBON.RIBBON_ONMODELEXPLORER"
-            ResolveCommandName = "ModelExplorer"
-        Case "BTNMODELEXPLORER"
-            ResolveCommandName = "ModelExplorer"
-        Case "UI_HOTKEYS.HOTKEY_MODELEXPLORER"
-            ResolveCommandName = "ModelExplorer"
         Case "UI_HOTKEYS.HOTKEY_APPLYDEFAULTFORMAT"
             ResolveCommandName = "ApplyDefaultFormat"
         Case "UI_HOTKEYS.HOTKEY_APPLYCUSTOMNUMBERFORMAT"
@@ -223,8 +217,6 @@ Public Function CreateCommand(ByVal commandName As String) As ICommand
             Set CreateCommand = New FeatCmd_CreateNamedRanges
         Case "BANKSTATEMENTCLEANER"
             Set CreateCommand = New FeatCmd_BankStatementCleaner
-        Case "MODELEXPLORER"
-            Set CreateCommand = New FeatCmd_ModelExplorer
         Case "APPLYDEFAULTFORMAT"
             Set CreateCommand = New FeatCmd_ApplyDefaultFormat
         Case "APPLYCUSTOMNUMBERFORMAT"

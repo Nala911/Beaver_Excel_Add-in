@@ -225,70 +225,10 @@ Public Sub Test_CommandResolution_NewMenus()
     Test_Runner.AssertEqual Not cmdDuplicate Is Nothing, True, "Duplicate command should resolve"
     Test_Runner.AssertEqual TypeName(cmdDuplicate), "FeatCmd_Duplicate", "Duplicate should resolve to FeatCmd_Duplicate"
 
-    ' 6. Test ModelExplorer command & registry resolution
-    Dim cmdExplorer As ICommand
-    Set cmdExplorer = AppContainer.ResolveCommand("ModelExplorer")
-    Test_Runner.AssertEqual Not cmdExplorer Is Nothing, True, "ModelExplorer command should resolve"
-    Test_Runner.AssertEqual TypeName(cmdExplorer), "FeatCmd_ModelExplorer", "ModelExplorer should resolve to FeatCmd_ModelExplorer"
-    Test_Runner.AssertEqual Infra_CommandRegistry.ResolveCommandName("BtnModelExplorer"), "ModelExplorer", "BtnModelExplorer should map to ModelExplorer"
-    Test_Runner.AssertEqual Infra_CommandRegistry.ResolveCommandName("UI_Hotkeys.Hotkey_ModelExplorer"), "ModelExplorer", "Hotkey_ModelExplorer should map to ModelExplorer"
-
 CleanExit:
     Exit Sub
 ErrHandler:
     Infra_Error.HandleError "Test_CommandResolution_NewMenus", Err
-    Resume CleanExit
-End Sub
-
-Public Sub Test_UI_ModelExplorer_HeadlessAndReRoot()
-    Dim tracker As Object: Set tracker = Infra_Error.Track("Test_UI_ModelExplorer_HeadlessAndReRoot")
-    On Error GoTo ErrHandler
-
-    Dim ws As Worksheet
-    Set ws = ThisWorkbook.Worksheets.Add
-    ws.Name = "Test_UI_Explorer"
-    ws.Range("A2").Value2 = "Rate"
-    ws.Range("B2").Value2 = 10
-    ws.Range("A3").Value2 = "Qty"
-    ws.Range("B3").Value2 = 5
-    ws.Range("A4").Value2 = "Sales"
-    ws.Range("B4").Formula2 = "=B2*B3"
-
-    Dim frm As Object
-    On Error Resume Next
-    Set frm = VBA.UserForms.Add("UI_ModelExplorer")
-    On Error GoTo ErrHandler
-
-    Test_Runner.AssertTrue Not frm Is Nothing, "UI_ModelExplorer form should load cleanly"
-
-    frm.ConfigureExplorer ThisWorkbook, ws.Range("B4"), "BOTH"
-    Test_Runner.AssertEqual frm.CurrentDirection, "BOTH", "Initial mode should be unified BOTH"
-    Test_Runner.AssertEqual frm.VisibleRowCount, 4, "SOURCES + B2 + B3 + USED BY (0) should show 4 rows"
-
-    ' Row 0 is SOURCES group (Enter toggles expansion instead of re-rooting); Row 1 is B2 (Enter re-roots!)
-    frm.SelectRowAndNavigate 1, False
-    frm.ReRootOnSelectedNode
-    Test_Runner.AssertEqual InStr(1, frm.CurrentRootLocation, "B2", vbTextCompare) > 0, True, "Re-root should move root to B2"
-    Test_Runner.AssertEqual frm.CurrentDirection, "BOTH", "Re-rooted mode should remain unified BOTH"
-    ' For B2: SOURCES (None) + USED BY (B4) = 3 rows
-    Test_Runner.AssertEqual frm.VisibleRowCount, 3, "B2 unified view should show SOURCES (0), USED BY (1), and B4"
-
-    ' Navigate Back -> restores B4 root, Forward -> returns to B2
-    frm.NavigateBack
-    Test_Runner.AssertEqual InStr(1, frm.CurrentRootLocation, "B4", vbTextCompare) > 0, True, "NavigateBack should restore root to B4"
-    frm.NavigateForward
-    Test_Runner.AssertEqual InStr(1, frm.CurrentRootLocation, "B2", vbTextCompare) > 0, True, "NavigateForward should return to B2"
-
-CleanExit:
-    On Error Resume Next
-    If Not frm Is Nothing Then Unload frm
-    Application.DisplayAlerts = False
-    If Not ws Is Nothing Then ws.Delete
-    Application.DisplayAlerts = True
-    On Error GoTo 0
-    Exit Sub
-ErrHandler:
-    Infra_Error.HandleError "Test_UI_ModelExplorer_HeadlessAndReRoot", Err
     Resume CleanExit
 End Sub
 

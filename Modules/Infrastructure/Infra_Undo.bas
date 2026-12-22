@@ -13,6 +13,7 @@ Private Const UNDO_META_WORKSHEET_NAME As String = "BeaverUndoWorksheet"
 Private Const UNDO_META_ADDRESS_NAME As String = "BeaverUndoAddress"
 Private Const UNDO_META_ACTION_NAME As String = "BeaverUndoAction"
 Private Const UNDO_META_CAPTURE_MODE As String = "BeaverUndoCaptureMode"
+Private Const MEMORY_UNDO_MAX_CELLS As Long = 250000
 Private m_PendingUndoAction As String
 Private m_UseMemoryUndo As Boolean
 Private m_MemoryValues As Collection
@@ -21,6 +22,12 @@ Private m_MemoryFormats As Collection
 Private m_MemoryHasFormulas As Collection
 Private m_MemoryMergeAddresses As Collection
 Private m_LastUndoAddress As String
+Private m_MemWorkbookName As String
+Private m_MemWorksheetName As String
+Private m_MemAddress As String
+Private m_MemActionName As String
+Private m_MemCaptureMode As UndoCaptureMode
+Private m_HasWorksheetUndoMetadata As Boolean
 
 ' Captures the state of a range and registers an Undo action.
 ' Call this BEFORE modifying the range.
@@ -74,8 +81,12 @@ Public Function SaveState(ByVal Target As Range, ByVal ActionName As String, Opt
     Dim targetWb As Workbook
     Set targetWb = Target.Worksheet.Parent
     
+    If actualCaptureMode = UndoCaptureValueAndFormat And captureRange.Cells.CountLarge > MEMORY_UNDO_MAX_CELLS Then
+        actualCaptureMode = UndoCaptureFull
+    End If
+
     m_UseMemoryUndo = False
-    If (actualCaptureMode = UndoCaptureFormulaOnly Or actualCaptureMode = UndoCaptureFormatOnly Or actualCaptureMode = UndoCaptureValueOnly Or actualCaptureMode = UndoCaptureMergeAndValues) And captureRange.Cells.CountLarge <= 20000 Then
+    If (actualCaptureMode = UndoCaptureFormulaOnly Or actualCaptureMode = UndoCaptureFormatOnly Or actualCaptureMode = UndoCaptureValueOnly Or actualCaptureMode = UndoCaptureMergeAndValues Or actualCaptureMode = UndoCaptureValueAndFormat) And captureRange.Cells.CountLarge <= MEMORY_UNDO_MAX_CELLS Then
         m_UseMemoryUndo = True
         Set m_MemoryValues = New Collection
         Set m_MemoryFormulas = New Collection
@@ -101,8 +112,44 @@ Public Function SaveState(ByVal Target As Range, ByVal ActionName As String, Opt
             ElseIf actualCaptureMode = UndoCaptureFormatOnly Then
                 m_MemoryValues.Add Empty
                 m_MemoryFormulas.Add Empty
-                m_MemoryFormats.Add area.NumberFormat
+                Dim fmtOnlyVal As Variant
+                fmtOnlyVal = area.NumberFormat
+                If IsNull(fmtOnlyVal) Then
+                    Dim fmtOnlyRuns As New Collection
+                    CaptureAreaFormatsRecursive area, fmtOnlyRuns
+                    m_MemoryFormats.Add fmtOnlyRuns
+                Else
+                    m_MemoryFormats.Add CStr(fmtOnlyVal)
+                End If
                 m_MemoryHasFormulas.Add False
+            ElseIf actualCaptureMode = UndoCaptureValueAndFormat Then
+                m_MemoryValues.Add area.Value2
+                m_MemoryFormulas.Add Empty
+                Dim valFmt As Variant
+                valFmt = area.NumberFormat
+                If IsNull(valFmt) Then
+                    Dim valFmtRuns As New Collection
+                    CaptureAreaFormatsRecursive area, valFmtRuns
+                    m_MemoryFormats.Add valFmtRuns
+                Else
+                    m_MemoryFormats.Add CStr(valFmt)
+                End If
+                m_MemoryHasFormulas.Add False
+            ElseIf actualCaptureMode = UndoCaptureFormulaOnly Then
+                m_MemoryValues.Add Empty
+                m_MemoryFormats.Add Empty
+                Dim areaHasFormulaOnly As Variant
+                areaHasFormulaOnly = False
+                On Error Resume Next
+                areaHasFormulaOnly = area.HasFormula
+                On Error GoTo ErrHandler
+                If IsNull(areaHasFormulaOnly) Or (areaHasFormulaOnly = True) Then
+                    m_MemoryHasFormulas.Add True
+                    m_MemoryFormulas.Add area.Formula2
+                Else
+                    m_MemoryHasFormulas.Add False
+                    m_MemoryFormulas.Add area.Value2
+                End If
             ElseIf actualCaptureMode = UndoCaptureMergeAndValues Then
                 m_MemoryValues.Add area.Value
                 Dim areaHasF As Variant
@@ -123,7 +170,11 @@ Public Function SaveState(ByVal Target As Range, ByVal ActionName As String, Opt
             End If
         Next area
 
-        StoreUndoMetadata Target.Worksheet.Parent.Name, Target.Worksheet.Name, captureRange.Address, ActionName, actualCaptureMode
+        m_MemWorkbookName = Target.Worksheet.Parent.Name
+        m_MemWorksheetName = Target.Worksheet.Name
+        m_MemAddress = captureRange.Address
+        m_MemActionName = ActionName
+        m_MemCaptureMode = actualCaptureMode
         m_PendingUndoAction = ActionName
         SaveState = True
         GoTo CleanExit
@@ -259,6 +310,7 @@ Public Function SaveState(ByVal Target As Range, ByVal ActionName As String, Opt
     End If
 
     StoreUndoMetadata Target.Worksheet.Parent.Name, Target.Worksheet.Name, captureRange.Address, ActionName, actualCaptureMode
+    m_HasWorksheetUndoMetadata = True
     
     ' Stage the Undo macro (registration happens later)
     m_PendingUndoAction = ActionName
@@ -351,6 +403,11 @@ Public Sub ClearPendingUndo()
     
     m_PendingUndoAction = ""
     m_UseMemoryUndo = False
+    m_MemWorkbookName = vbNullString
+    m_MemWorksheetName = vbNullString
+    m_MemAddress = vbNullString
+    m_MemActionName = vbNullString
+    m_MemCaptureMode = UndoCaptureFull
     Set m_MemoryValues = Nothing
     Set m_MemoryFormulas = Nothing
     Set m_MemoryFormats = Nothing
@@ -369,6 +426,87 @@ Public Sub PerformUndo()
     Dim tracker As Object: Set tracker = Infra_Error.Track("PerformUndo")
     On Error GoTo ErrHandler
     
+    ' Fast path for in-memory undo (no metadata Name evaluation or _BeaverUndo sheet touch)
+    If m_UseMemoryUndo And Not m_MemoryValues Is Nothing And Len(m_MemWorkbookName) > 0 And Len(m_MemWorksheetName) > 0 And Len(m_MemAddress) > 0 Then
+        Dim memWb As Workbook
+        On Error Resume Next
+        Set memWb = Workbooks(m_MemWorkbookName)
+        If memWb Is Nothing Then Set memWb = ActiveWorkbook
+        Dim memWs As Worksheet
+        If Not memWb Is Nothing Then Set memWs = memWb.Worksheets(m_MemWorksheetName)
+        On Error GoTo ErrHandler
+        If memWs Is Nothing Then GoTo CleanExit
+
+        Dim memRange As Range
+        Set memRange = memWs.Range(m_MemAddress)
+
+        Dim memGuard As New Infra_AppStateGuard
+        memGuard.ApplySilent
+        memGuard.TrackWorksheet memWs
+
+        If m_MemCaptureMode = UndoCaptureMergeAndValues Then
+            memRange.UnMerge
+        End If
+
+        Dim areaObj As Range
+        Dim areaIdx As Long
+        areaIdx = 1
+        For Each areaObj In memRange.Areas
+            If m_MemCaptureMode = UndoCaptureFormulaOnly Then
+                If m_MemoryHasFormulas(areaIdx) = True Then
+                    areaObj.Formula2 = m_MemoryFormulas(areaIdx)
+                Else
+                    areaObj.Value2 = m_MemoryFormulas(areaIdx)
+                End If
+            ElseIf m_MemCaptureMode = UndoCaptureFormatOnly Then
+                RestoreFormatEntry memWs, areaObj, m_MemoryFormats(areaIdx)
+            ElseIf m_MemCaptureMode = UndoCaptureValueOnly Then
+                areaObj.Value2 = m_MemoryValues(areaIdx)
+            ElseIf m_MemCaptureMode = UndoCaptureValueAndFormat Then
+                RestoreFormatEntry memWs, areaObj, m_MemoryFormats(areaIdx)
+                areaObj.Value2 = m_MemoryValues(areaIdx)
+            ElseIf m_MemCaptureMode = UndoCaptureMergeAndValues Then
+                If m_MemoryHasFormulas(areaIdx) = True Then
+                    areaObj.Formula2 = m_MemoryFormulas(areaIdx)
+                Else
+                    areaObj.Value = m_MemoryValues(areaIdx)
+                End If
+            Else
+                areaObj.Value = m_MemoryValues(areaIdx)
+                RestoreFormatEntry memWs, areaObj, m_MemoryFormats(areaIdx)
+            End If
+            areaIdx = areaIdx + 1
+        Next areaObj
+
+        If m_MemCaptureMode = UndoCaptureMergeAndValues And Not m_MemoryMergeAddresses Is Nothing Then
+            Dim mAddr As Variant
+            For Each mAddr In m_MemoryMergeAddresses
+                memWs.Range(CStr(mAddr)).Merge
+            Next mAddr
+        End If
+
+        Set m_MemoryValues = Nothing
+        Set m_MemoryFormulas = Nothing
+        Set m_MemoryFormats = Nothing
+        Set m_MemoryHasFormulas = Nothing
+        Set m_MemoryMergeAddresses = Nothing
+        m_UseMemoryUndo = False
+        m_MemWorkbookName = vbNullString
+        m_MemWorksheetName = vbNullString
+        m_MemAddress = vbNullString
+        m_MemActionName = vbNullString
+        m_MemCaptureMode = UndoCaptureFull
+        If m_HasWorksheetUndoMetadata Then
+            ClearUndoMetadata
+            m_HasWorksheetUndoMetadata = False
+        End If
+
+        On Error Resume Next
+        memRange.Select
+        On Error GoTo ErrHandler
+        GoTo CleanExit
+    End If
+
     Dim actionName As String: actionName = GetUndoMetadataValue(UNDO_META_ACTION_NAME)
     Dim wbName As String: wbName = GetUndoMetadataValue(UNDO_META_WORKBOOK_NAME)
     
@@ -441,56 +579,6 @@ Public Sub PerformUndo()
     undoGuard.ApplySilent
     undoGuard.TrackWorksheet targetWs
 
-    If m_UseMemoryUndo And Not m_MemoryValues Is Nothing Then
-        If capMode = UndoCaptureMergeAndValues Then
-            targetRange.UnMerge
-        End If
-
-        Dim areaObj As Range
-        Dim areaIdx As Long
-        areaIdx = 1
-        For Each areaObj In targetRange.Areas
-            If capMode = UndoCaptureFormulaOnly Then
-                areaObj.Formula2 = m_MemoryFormulas(areaIdx)
-            ElseIf capMode = UndoCaptureFormatOnly Then
-                areaObj.NumberFormat = m_MemoryFormats(areaIdx)
-            ElseIf capMode = UndoCaptureValueOnly Then
-                areaObj.Value2 = m_MemoryValues(areaIdx)
-            ElseIf capMode = UndoCaptureMergeAndValues Then
-                If m_MemoryHasFormulas(areaIdx) = True Then
-                    areaObj.Formula2 = m_MemoryFormulas(areaIdx)
-                Else
-                    areaObj.Value = m_MemoryValues(areaIdx)
-                End If
-            Else
-                areaObj.Value = m_MemoryValues(areaIdx)
-                areaObj.NumberFormat = m_MemoryFormats(areaIdx)
-            End If
-            areaIdx = areaIdx + 1
-        Next areaObj
-
-        If capMode = UndoCaptureMergeAndValues And Not m_MemoryMergeAddresses Is Nothing Then
-            Dim mAddr As Variant
-            For Each mAddr In m_MemoryMergeAddresses
-                targetWs.Range(CStr(mAddr)).Merge
-            Next mAddr
-        End If
-
-        Set m_MemoryValues = Nothing
-        Set m_MemoryFormulas = Nothing
-        Set m_MemoryFormats = Nothing
-        Set m_MemoryHasFormulas = Nothing
-        Set m_MemoryMergeAddresses = Nothing
-        m_UseMemoryUndo = False
-        ClearUndoMetadata
-        Application.CutCopyMode = False
-
-        On Error Resume Next
-        targetRange.Select
-        On Error GoTo ErrHandler
-        GoTo CleanExit
-    End If
-
     ' Restore data
     Dim area As Range
     For Each area In targetRange.Areas
@@ -554,6 +642,69 @@ Private Function GetUndoSheet() As Worksheet
     End If
     On Error GoTo 0
 End Function
+
+Private Sub CaptureAreaFormatsRecursive(ByVal subRange As Range, ByVal fmtRuns As Collection)
+    If subRange Is Nothing Then Exit Sub
+
+    Dim fmtVal As Variant
+    fmtVal = subRange.NumberFormat
+    If Not IsNull(fmtVal) Then
+        If VarType(fmtVal) = vbString Then
+            fmtRuns.Add Array(subRange.Address(False, False), CStr(fmtVal))
+        End If
+        Exit Sub
+    End If
+
+    If subRange.Cells.CountLarge = 1 Then Exit Sub
+
+    Dim rowCnt As Long, colCnt As Long
+    rowCnt = subRange.Rows.Count
+    colCnt = subRange.Columns.Count
+
+    If colCnt > 1 Then
+        If rowCnt > 1 And colCnt <= 16 Then
+            Dim cIdx As Long
+            For cIdx = 1 To colCnt
+                CaptureAreaFormatsRecursive subRange.Columns(cIdx), fmtRuns
+            Next cIdx
+        Else
+            Dim midCol As Long
+            midCol = colCnt \ 2
+            CaptureAreaFormatsRecursive subRange.Resize(, midCol), fmtRuns
+            CaptureAreaFormatsRecursive subRange.Offset(, midCol).Resize(, colCnt - midCol), fmtRuns
+        End If
+        Exit Sub
+    End If
+
+    If rowCnt > 16 Then
+        Dim midRow As Long
+        midRow = rowCnt \ 2
+        CaptureAreaFormatsRecursive subRange.Resize(midRow), fmtRuns
+        CaptureAreaFormatsRecursive subRange.Offset(midRow).Resize(rowCnt - midRow), fmtRuns
+    Else
+        Dim rIdx As Long
+        For rIdx = 1 To rowCnt
+            Dim cellRng As Range
+            Set cellRng = subRange.Cells(rIdx, 1)
+            Dim cellFmt As Variant
+            cellFmt = cellRng.NumberFormat
+            If VarType(cellFmt) = vbString Then
+                fmtRuns.Add Array(cellRng.Address(False, False), CStr(cellFmt))
+            End If
+        Next rIdx
+    End If
+End Sub
+
+Private Sub RestoreFormatEntry(ByVal targetWs As Worksheet, ByVal areaObj As Range, ByVal fmtEntry As Variant)
+    If IsObject(fmtEntry) Then
+        Dim fmtRun As Variant
+        For Each fmtRun In fmtEntry
+            targetWs.Range(CStr(fmtRun(0))).NumberFormat = CStr(fmtRun(1))
+        Next fmtRun
+    ElseIf VarType(fmtEntry) = vbString Then
+        areaObj.NumberFormat = CStr(fmtEntry)
+    End If
+End Sub
 
 Private Sub StoreUndoMetadata(ByVal WorkbookName As String, ByVal WorksheetName As String, ByVal AddressText As String, ByVal ActionName As String, ByVal CaptureMode As UndoCaptureMode)
     Dim tracker As Object: Set tracker = Infra_Error.Track("StoreUndoMetadata")

@@ -16,13 +16,6 @@
       ]
     },
     {
-      "Id": "GrpAudit",
-      "Label": "Model Audit",
-      "Features": [
-        "BtnModelExplorer"
-      ]
-    },
-    {
       "Id": "GrpCleanup",
       "Label": "Data Tools",
       "Features": [
@@ -485,28 +478,9 @@
       "Screentip": "Bank Statement Cleaner",
       "Supertip": "Cleans downloaded bank statement for Zoho Books import by trimming rows outside the Column E data range and saving the file.",
       "RuntimeTestMode": "interactive"
-    },
-    {
-      "ControlId": "BtnModelExplorer",
-      "Label": "Model Explorer",
-      "OnAction": "Ribbon_OnModelExplorer",
-      "Macro": "UI_Ribbon.Ribbon_OnModelExplorer",
-      "CommandName": "ModelExplorer",
-      "CommandClass": "FeatCmd_ModelExplorer",
-      "Icon": "TracePrecedents",
-      "Keytip": "T",
-      "Screentip": "Model Explorer (Precedents & Dependents)",
-      "Supertip": "Opens a floating dependency tree to trace where figures come from (precedents) and where they are referenced (dependents) across sheets.",
-      "RuntimeTestMode": "interactive"
     }
   ],
   "Hotkeys": [
-    {
-      "Key": "^+t",
-      "Macro": "UI_Hotkeys.Hotkey_ModelExplorer",
-      "CommandName": "ModelExplorer",
-      "Description": "Open Model Explorer (Formula Tree)"
-    },
     {
       "Key": "^+4",
       "Macro": "UI_Hotkeys.Hotkey_ApplyDefaultFormat",

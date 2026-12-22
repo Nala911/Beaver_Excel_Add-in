@@ -97,8 +97,15 @@ Private Sub ExecuteCleanData(ByVal request As CleanDataRequest)
     
     Set m_CurrentRequest = request
     
+    Dim captureMode As UndoCaptureMode
+    If request.CleanFormats Or request.CleanComments Or request.CleanValidation Or request.CleanConditionalFormatting Then
+        captureMode = UndoCaptureFull
+    Else
+        captureMode = UndoCaptureValueOnly
+    End If
+
     Dim totalCleaned As Long
-    totalCleaned = Infra_BatchProcessor.Execute(request.Context, request.Scope, Me, "Clean Data", False, UndoCaptureFormulaOnly)
+    totalCleaned = Infra_BatchProcessor.Execute(request.Context, request.Scope, Me, "Clean Data", False, captureMode)
     
     Dim scopeLabel As String
     Select Case request.Scope
@@ -353,7 +360,7 @@ Private Function ProcessRangeForClean(ByRef targetRange As Range, ByVal request 
                              request.CleanStandardizeDashes Or request.CleanRemoveAccents
 
     If hasTextCleaningOptions Then
-        changeCount = changeCount + Infra_CommandSupport.ProcessRangeUnified(targetRange, Me, xlTextValues)
+        changeCount = changeCount + Infra_CommandSupport.ProcessRangeUnified(targetRange, Me, xlTextValues, False)
     End If
 
     ' Restore previous request
@@ -376,55 +383,109 @@ Private Function CleanTextValue(ByVal rawValue As Variant, ByVal request As Clea
         CleanTextValue = textValue
         Exit Function
     End If
+
+    ' Single-pass UTF-16 byte scan to short-circuit clean ASCII strings without repeated InStr/ChrW$ work
+    Dim bytes() As Byte
+    bytes = textValue
+    Dim bLen As Long
+    bLen = UBound(bytes)
+    Dim idx As Long
+    Dim ch As Long
+    Dim prevSpace As Boolean
+    Dim hasControl As Boolean
+    Dim hasTab As Boolean
+    Dim hasLineBreak As Boolean
+    Dim hasHighChar As Boolean
+    Dim hasDoubleSpace As Boolean
+    Dim hasEdgeSpace As Boolean
+    Dim hasDigit As Boolean
+
+    For idx = 0 To bLen Step 2
+        ch = CLng(bytes(idx)) Or (CLng(bytes(idx + 1)) * 256&)
+        If ch < 32 Then
+            hasControl = True
+            If ch = 9 Then
+                hasTab = True
+            ElseIf ch = 10 Or ch = 13 Then
+                hasLineBreak = True
+            End If
+            prevSpace = False
+        ElseIf ch = 32 Then
+            If idx = 0 Or idx = bLen - 1 Then hasEdgeSpace = True
+            If prevSpace Then hasDoubleSpace = True
+            prevSpace = True
+        Else
+            prevSpace = False
+            If ch >= 48 And ch <= 57 Then
+                hasDigit = True
+            ElseIf ch > 127 Then
+                hasHighChar = True
+            End If
+        End If
+    Next idx
+
+    If Not hasControl And Not hasHighChar And Not hasEdgeSpace And Not hasDoubleSpace Then
+        If request.CleanConvertNumbers And hasDigit Then
+            Dim quickNum As Variant
+            If Infra_ValueConversion.TryConvertToNumber(textValue, quickNum) Then
+                CleanTextValue = quickNum
+                Exit Function
+            End If
+        End If
+        CleanTextValue = textValue
+        Exit Function
+    End If
+
+    ' Cache Unicode characters once so tight loops avoid repeated ChrW$ BSTR allocations
+    Static sInit As Boolean
+    Static sZwsp As String, sZwnj As String, sZwj As String, sBom As String
+    Static sThinSp As String, sNarrowNbsp As String, sEnSp As String, sEmSp As String
+    Static sNbsp As String, sBullet As String, sTm As String, sReg As String, sCopy As String
+    Static sEnDash As String, sEmDash As String, sMinus As String
+    If Not sInit Then
+        sZwsp = ChrW$(8203): sZwnj = ChrW$(8204): sZwj = ChrW$(8205): sBom = ChrW$(65279)
+        sThinSp = ChrW$(8201): sNarrowNbsp = ChrW$(8239): sEnSp = ChrW$(8194): sEmSp = ChrW$(8195)
+        sNbsp = ChrW$(160): sBullet = ChrW$(8226): sTm = ChrW$(8482): sReg = ChrW$(174): sCopy = ChrW$(169)
+        sEnDash = ChrW$(8211): sEmDash = ChrW$(8212): sMinus = ChrW$(8722)
+        sInit = True
+    End If
     
     ' --- 1. Standardize Invisible Characters ---
-    If request.CleanInvisibleChars Then
-        ' Zero-width characters & BOM -> remove
-        If InStr(1, textValue, ChrW$(8203)) > 0 Then textValue = Replace(textValue, ChrW$(8203), vbNullString)
-        If InStr(1, textValue, ChrW$(8204)) > 0 Then textValue = Replace(textValue, ChrW$(8204), vbNullString)
-        If InStr(1, textValue, ChrW$(8205)) > 0 Then textValue = Replace(textValue, ChrW$(8205), vbNullString)
-        If InStr(1, textValue, ChrW$(65279)) > 0 Then textValue = Replace(textValue, ChrW$(65279), vbNullString)
-        
-        ' Unicode spaces -> replace with standard space
-        If InStr(1, textValue, ChrW$(8201)) > 0 Then textValue = Replace(textValue, ChrW$(8201), " ") ' U+2009 thin space
-        If InStr(1, textValue, ChrW$(8239)) > 0 Then textValue = Replace(textValue, ChrW$(8239), " ") ' U+202F narrow no-break space
-        If InStr(1, textValue, ChrW$(8194)) > 0 Then textValue = Replace(textValue, ChrW$(8194), " ") ' U+2002 en space
-        If InStr(1, textValue, ChrW$(8195)) > 0 Then textValue = Replace(textValue, ChrW$(8195), " ") ' U+2003 em space
+    If request.CleanInvisibleChars And hasHighChar Then
+        If InStr(1, textValue, sZwsp, vbBinaryCompare) > 0 Then textValue = Replace(textValue, sZwsp, vbNullString)
+        If InStr(1, textValue, sZwnj, vbBinaryCompare) > 0 Then textValue = Replace(textValue, sZwnj, vbNullString)
+        If InStr(1, textValue, sZwj, vbBinaryCompare) > 0 Then textValue = Replace(textValue, sZwj, vbNullString)
+        If InStr(1, textValue, sBom, vbBinaryCompare) > 0 Then textValue = Replace(textValue, sBom, vbNullString)
+        If InStr(1, textValue, sThinSp, vbBinaryCompare) > 0 Then textValue = Replace(textValue, sThinSp, " ")
+        If InStr(1, textValue, sNarrowNbsp, vbBinaryCompare) > 0 Then textValue = Replace(textValue, sNarrowNbsp, " ")
+        If InStr(1, textValue, sEnSp, vbBinaryCompare) > 0 Then textValue = Replace(textValue, sEnSp, " ")
+        If InStr(1, textValue, sEmSp, vbBinaryCompare) > 0 Then textValue = Replace(textValue, sEmSp, " ")
     End If
 
     ' --- 2. Replace Non-Breaking Spaces (Chr 160) ---
-    If request.CleanTrimSpaces Then
-        If InStr(1, textValue, ChrW$(160)) > 0 Then
-            textValue = Replace(textValue, ChrW$(160), " ")
+    If request.CleanTrimSpaces And hasHighChar Then
+        If InStr(1, textValue, sNbsp, vbBinaryCompare) > 0 Then
+            textValue = Replace(textValue, sNbsp, " ")
         End If
     End If
 
     ' --- 3. Line Breaks Processing ---
-    Dim hasLineBreaks As Boolean
-    Dim containsLF As Boolean, containsCR As Boolean
-    containsLF = (InStr(1, textValue, vbLf) > 0)
-    containsCR = (InStr(1, textValue, vbCr) > 0)
-    hasLineBreaks = containsLF Or containsCR
-
-    ' Temporary placeholder for LF to protect it from Application.Clean if needed
     Const LF_PLACEHOLDER As String = "" ' Private Use Area character U+E000
     Dim lineBreaksProtected As Boolean
     lineBreaksProtected = False
 
-    If hasLineBreaks Then
+    If hasLineBreak Then
         If request.CleanReplaceLineBreaksWithSpace Then
-            textValue = Replace(textValue, vbCrLf, " ")
-            textValue = Replace(textValue, vbCr, " ")
-            textValue = Replace(textValue, vbLf, " ")
-            hasLineBreaks = False
+            If InStr(1, textValue, vbCrLf, vbBinaryCompare) > 0 Then textValue = Replace(textValue, vbCrLf, " ")
+            If InStr(1, textValue, vbCr, vbBinaryCompare) > 0 Then textValue = Replace(textValue, vbCr, " ")
+            If InStr(1, textValue, vbLf, vbBinaryCompare) > 0 Then textValue = Replace(textValue, vbLf, " ")
         ElseIf request.CleanRemoveLineBreaks Then
-            textValue = Replace(textValue, vbCrLf, vbNullString)
-            textValue = Replace(textValue, vbCr, vbNullString)
-            textValue = Replace(textValue, vbLf, vbNullString)
-            hasLineBreaks = False
+            If InStr(1, textValue, vbCrLf, vbBinaryCompare) > 0 Then textValue = Replace(textValue, vbCrLf, vbNullString)
+            If InStr(1, textValue, vbCr, vbBinaryCompare) > 0 Then textValue = Replace(textValue, vbCr, vbNullString)
+            If InStr(1, textValue, vbLf, vbBinaryCompare) > 0 Then textValue = Replace(textValue, vbLf, vbNullString)
         ElseIf request.CleanStandardizeLineBreaks Then
-            textValue = Replace(textValue, vbCrLf, vbLf)
-            textValue = Replace(textValue, vbCr, vbLf)
+            If InStr(1, textValue, vbCrLf, vbBinaryCompare) > 0 Then textValue = Replace(textValue, vbCrLf, vbLf)
+            If InStr(1, textValue, vbCr, vbBinaryCompare) > 0 Then textValue = Replace(textValue, vbCr, vbLf)
             
             Do While InStr(1, textValue, vbLf & vbLf) > 0
                 textValue = Replace(textValue, vbLf & vbLf, vbLf)
@@ -438,11 +499,17 @@ Private Function CleanTextValue(ByVal rawValue As Variant, ByVal request As Clea
     End If
 
     ' --- 4. Clean Non-Printable & Trim Spaces via native VBA ---
-    If request.CleanNonPrintables And NeedsClean(textValue) Then
-        textValue = Infra_ValueConversion.CleanNonPrintablesVBA(textValue)
+    If request.CleanNonPrintables And hasControl Then
+        If NeedsClean(textValue) Then
+            textValue = Infra_ValueConversion.CleanNonPrintablesVBA(textValue)
+        End If
     End If
-    If request.CleanTrimSpaces And NeedsTrim(textValue) Then
-        textValue = Infra_ValueConversion.TrimSpacesVBA(textValue)
+    If request.CleanTrimSpaces Then
+        If hasEdgeSpace Or hasDoubleSpace Or hasControl Or hasHighChar Then
+            If NeedsTrim(textValue) Then
+                textValue = Infra_ValueConversion.TrimSpacesVBA(textValue)
+            End If
+        End If
     End If
 
     ' --- 5. Restore Line Breaks ---
@@ -451,30 +518,34 @@ Private Function CleanTextValue(ByVal rawValue As Variant, ByVal request As Clea
     End If
 
     ' --- 5b. Remove Special Symbols ---
-    If request.CleanSpecialSymbols Then
-        If InStr(1, textValue, Chr$(9)) > 0 Then textValue = Replace(textValue, Chr$(9), vbNullString)
-        If InStr(1, textValue, ChrW$(8226)) > 0 Then textValue = Replace(textValue, ChrW$(8226), vbNullString)
-        If InStr(1, textValue, ChrW$(8482)) > 0 Then textValue = Replace(textValue, ChrW$(8482), vbNullString)
-        If InStr(1, textValue, ChrW$(174)) > 0 Then textValue = Replace(textValue, ChrW$(174), vbNullString)
-        If InStr(1, textValue, ChrW$(169)) > 0 Then textValue = Replace(textValue, ChrW$(169), vbNullString)
+    If request.CleanSpecialSymbols And (hasTab Or hasHighChar) Then
+        If hasTab Then
+            If InStr(1, textValue, vbTab, vbBinaryCompare) > 0 Then textValue = Replace(textValue, vbTab, vbNullString)
+        End If
+        If hasHighChar Then
+            If InStr(1, textValue, sBullet, vbBinaryCompare) > 0 Then textValue = Replace(textValue, sBullet, vbNullString)
+            If InStr(1, textValue, sTm, vbBinaryCompare) > 0 Then textValue = Replace(textValue, sTm, vbNullString)
+            If InStr(1, textValue, sReg, vbBinaryCompare) > 0 Then textValue = Replace(textValue, sReg, vbNullString)
+            If InStr(1, textValue, sCopy, vbBinaryCompare) > 0 Then textValue = Replace(textValue, sCopy, vbNullString)
+        End If
     End If
 
     ' --- 5c. Standardize Dashes ---
-    If request.CleanStandardizeDashes Then
-        If InStr(1, textValue, ChrW$(8211)) > 0 Then textValue = Replace(textValue, ChrW$(8211), "-")
-        If InStr(1, textValue, ChrW$(8212)) > 0 Then textValue = Replace(textValue, ChrW$(8212), "-")
-        If InStr(1, textValue, ChrW$(8722)) > 0 Then textValue = Replace(textValue, ChrW$(8722), "-")
+    If request.CleanStandardizeDashes And hasHighChar Then
+        If InStr(1, textValue, sEnDash, vbBinaryCompare) > 0 Then textValue = Replace(textValue, sEnDash, "-")
+        If InStr(1, textValue, sEmDash, vbBinaryCompare) > 0 Then textValue = Replace(textValue, sEmDash, "-")
+        If InStr(1, textValue, sMinus, vbBinaryCompare) > 0 Then textValue = Replace(textValue, sMinus, "-")
     End If
 
     ' --- 5d. Remove Accents ---
-    If request.CleanRemoveAccents Then
+    If request.CleanRemoveAccents And hasHighChar Then
         If HasNonAscii(textValue) Then
             textValue = RemoveAccents(textValue)
         End If
     End If
 
     ' --- 6. Convert Numeric Text ---
-    If request.CleanConvertNumbers Then
+    If request.CleanConvertNumbers And hasDigit Then
         Dim numericVal As Variant
         If Infra_ValueConversion.TryConvertToNumber(textValue, numericVal) Then
             CleanTextValue = numericVal
